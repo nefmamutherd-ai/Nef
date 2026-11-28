@@ -363,6 +363,7 @@ function confeti() {
 
 function girar() {
   elegido = elegir(deSeccion(), antojo); // ← decidido aquí, antes de animar
+  $('maquina').classList.remove('lista'); $('g-girar').hidden = true;
   $('e-pregunta').hidden = true;
   $('g-cambiar').hidden = true;
   $('g-acciones').hidden = true;
@@ -427,13 +428,41 @@ function girar() {
     $('g-cambiar').hidden = false;
   }, { once: true });
 }
-$('otra-vez').addEventListener('click', girar);
+$('otra-vez').addEventListener('click', preparar);
+$('g-girar').addEventListener('click', girar);
+// La máquina lista: muestra unos platos de la sección y espera que bajen la palanca (28/11/2026, Jacobo: "si se puede
+// bajar la palanca para jugar sería severo"). El resultado se sigue decidiendo en girar(), antes de animar.
+function preparar() {
+  const c = candidatos(deSeccion(), antojo);
+  if (!c.length) { girar(); return; }
+  $('e-pregunta').hidden = true; $('g-cambiar').hidden = false; $('g-acciones').hidden = true; $('g-resultado').hidden = true; $('g-frase').hidden = true;
+  $('g-vacio').hidden = true; $('giro').hidden = false; $('g-girar').hidden = false;
+  $('e-titulo').textContent = '¡Baja la palanca!';
+  const rollo = $('rollo'); rollo.textContent = '';
+  [...c].sort(() => Math.random() - 0.5).slice(0, 3).forEach((p) => rollo.append(fila(p))); // tres distintos de la sección
+  rollo.style.transition = 'none'; rollo.style.transform = 'none';
+  const maquina = $('maquina'); maquina.classList.remove('gano', 'frenando', 'girando'); maquina.classList.add('lista');
+}
+// Arrastrar la palanca hacia abajo (dedo o mouse): pasada la mitad, al soltar gira; si no, vuelve a su sitio
+(function () {
+  const p = $('palanca'); let y0 = null, tiro = 0;
+  const poner = (v) => { tiro = Math.max(0, Math.min(1, v)); p.style.setProperty('--tiro', String(tiro)); };
+  p.addEventListener('pointerdown', (e) => { if (!$('maquina').classList.contains('lista')) return; y0 = e.clientY; p.setPointerCapture(e.pointerId); p.classList.add('agarrada'); });
+  p.addEventListener('pointermove', (e) => { if (y0 === null) return; poner((e.clientY - y0) / 110); });
+  const soltar = () => {
+    if (y0 === null) return; y0 = null; p.classList.remove('agarrada');
+    if (tiro > 0.5) { poner(0); $('maquina').classList.remove('lista'); $('g-girar').hidden = true; girar(); } else poner(0);
+  };
+  p.addEventListener('pointerup', soltar); p.addEventListener('pointercancel', soltar);
+  // Teclado o un toque sin arrastrar: también gira
+  p.addEventListener('click', () => { if ($('maquina').classList.contains('lista') && tiro === 0) { $('maquina').classList.remove('lista'); $('g-girar').hidden = true; girar(); } });
+})();
 $('g-cambiar').addEventListener('click', preguntar);
 $('e-pregunta').addEventListener('click', (e) => {
   const b = e.target.closest('[data-seccion]');
   if (!b) return;
   seccion = b.dataset.seccion;
-  girar();
+  preparar();
 });
 // Curiosidad (Jacobo, 27/11): al salir el plato, tocarlo (en la ventana de la máquina o en "Ver el plato") lo abre con su foto y su 3D
 function verElegido() {

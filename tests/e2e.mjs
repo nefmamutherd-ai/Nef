@@ -723,12 +723,16 @@ await caso('"Elige por mí": pregunta qué se le antoja (secciones), sugiere de 
   assert.ok((await p.locator('#e-pregunta .pt-antojo').allTextContents()).includes('Sorpréndeme'));
   assert.equal(await p.getAttribute('#e-sonido', 'aria-pressed'), 'true');
   await p.click('#e-pregunta .pt-antojo:text-is("Cafés")');
+  // Queda lista y se gira bajando la palanca (aquí: un toque en la palanca)
+  assert.equal(await p.textContent('#e-titulo'), '¡Baja la palanca!');
+  await p.click('#palanca');
   await p.waitForSelector('#g-acciones:not([hidden])', { timeout: 8000 });
   const elegido = await p.$eval('#rollo [data-elegido]', (d) => d.textContent);
   assert.match(elegido, /^Café /, 'eligió "Cafés" y sugirió un café');
   await p.click('#g-cambiar');
   assert.equal(await p.isVisible('#e-pregunta'), true, '"Se me antoja otra cosa" vuelve a la pregunta');
   await p.click('#e-pregunta .pt-antojo.sorpresa');
+  await p.click('#g-girar');
   await p.waitForSelector('#g-acciones:not([hidden])', { timeout: 8000 });
   assert.notEqual(await p.$eval('#rollo [data-elegido]', (d) => d.textContent), 'Postre 2', 'sugirió un agotado');
   await p.click('#e-sonido');

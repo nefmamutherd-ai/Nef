@@ -13,24 +13,48 @@ function leerCookie(request, nombre) {
   return null;
 }
 
-export async function onRequestGet({ params, request, env }) {
+// Chip rápido (28/11/2026): el destino de cada chip se guarda 60 s en la caché del servidor de Cloudflare más cercano.
+// Si ya está, se redirige de una (≈ 0,05 s) y el toque se registra por detrás (waitUntil), sin hacer esperar al cliente.
+// Un cambio de destino en el admin tarda como mucho 1 minuto en verse.
+const SEGUNDOS_CACHE = 60;
+const llaveCache = (codigo) => new Request(`https://cache.nef.interno/t/${encodeURIComponent(codigo)}`);
+
+export async function onRequestGet({ params, request, env, waitUntil }) {
   const url = new URL(request.url);
   const codigo = String(params.codigo || '').toLowerCase();
   const medio = url.searchParams.has('q') ? 'qr' : 'nfc';
   let disp = leerCookie(request, 'nef_d');
   if (!disp || !UUID.test(disp)) disp = crypto.randomUUID();
+  const registrar = () => rpc(env, 'resolver_toque', {
+    p_codigo: codigo,
+    p_medio: medio,
+    p_dispositivo: dispositivo(request.headers.get('user-agent')),
+    p_dispositivo_id: disp,
+  });
+  // TOQUES_SIN_CACHE=1 (sitio local de pruebas): sin caché, para que apagar un negocio se vea al instante
+  const cache = !env.TOQUES_SIN_CACHE && typeof caches !== 'undefined' && caches.default ? caches.default : null;
 
-  let r;
-  try {
-    r = await rpc(env, 'resolver_toque', {
-      p_codigo: codigo,
-      p_medio: medio,
-      p_dispositivo: dispositivo(request.headers.get('user-agent')),
-      p_dispositivo_id: disp,
-    });
-  } catch (e) {
-    console.error(e);
-    return paginaError(env);
+  let r = null;
+  if (cache) {
+    try { const guardado = await cache.match(llaveCache(codigo)); if (guardado) r = await guardado.json(); } catch (e) { r = null; }
+  }
+  if (r && r.estado === 'ok') {
+    // De la caché: se redirige ya y el toque se cuenta por detrás
+    const p = registrar().catch((e) => console.error(e));
+    if (waitUntil) waitUntil(p);
+  } else {
+    try {
+      r = await registrar();
+    } catch (e) {
+      console.error(e);
+      return paginaError(env);
+    }
+    if (cache && r && r.estado === 'ok') {
+      const guardar = cache.put(llaveCache(codigo), new Response(JSON.stringify(r), {
+        headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${SEGUNDOS_CACHE}` },
+      })).catch(() => {});
+      if (waitUntil) waitUntil(guardar);
+    }
   }
 
   let res;
