@@ -23,7 +23,7 @@ Hasta 10 puntos NFC + QR (mesas, consultorios, máquinas…), placa de caja y tu
 - Estudio estadístico trimestral: **$150.000**. El primero es gratis con el plan Club.
 
 ## Fundadores — solo 3 cupos
-Instalación a **$120.000** y mensualidad congelada por 12 meses.
+Instalación a **$120.000**. (Desde el 28/11/2026 ya no se congela la mensualidad.)
 
 ## Gimnasios (27/11/2026, la opción más atractiva para el dueño)
 - **Primera sede:** Plan Club, $95.000 al mes (o $950.000 al año).
@@ -32,12 +32,11 @@ Instalación a **$120.000** y mensualidad congelada por 12 meses.
   ("Encuentra tu máquina"). **Sin cobro mensual por máquina.**
 - **Cómo se usa cada máquina:** el video de una persona usándola (lo graba el gimnasio o se acuerda grabarlo).
   Las máquinas en 3D de la demo son solo para mostrar; en 3D irán en el **plano 3D de cada piso: próximamente** (Jacobo, 27/11).
-- Fundadores: instalación a $120.000 **solo en la primera sede** (las demás a $250.000) y mensualidad congelada 12 meses.
+- Fundadores: instalación a $120.000 **solo en la primera sede** (las demás a $250.000).
 - Ejemplo REPS (3 sedes): **$235.000 al mes**; instalación de fundador $120.000 + $250.000 + $250.000 = $620.000. Cuenta completa: `docs/ventas/precios-gimnasios-reps.md`.
 
 ## Condiciones
 - Plan mensual sin permanencia. El plan anual se paga por adelantado.
-- Garantía de 30 días: si no te sirve, te devolvemos la plata.
 - Precios en pesos colombianos.
 
 ## Lo que NO va en los planes (todavía)

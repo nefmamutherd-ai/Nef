@@ -55,18 +55,32 @@ function tarjeta(titulo, subtitulo) {
 }
 
 // Barras sin librerías: cada una con --v (0–1)
-function barras(valores, etiquetas, destacar) {
+// tips: el texto de cada barra al pasar el mouse o tocarla (28/11/2026: "al pasar el mouse, cuántos fueron")
+function barras(valores, etiquetas, destacar, tips = [], clase = '') {
   const max = Math.max(1, ...valores);
-  const caja = el('div', 'n-barras');
+  const caja = el('div', 'n-barras' + (clase ? ' ' + clase : ''));
   valores.forEach((v, i) => {
     const b = el('div', destacar === i ? 'destacada' : '');
     b.style.setProperty('--v', String(v / max));
-    b.title = `${etiquetas[i] || ''}: ${fmt.format(v)}`;
+    const tip = tips[i] || `${etiquetas[i] || ''}: ${fmt.format(v)}`;
+    b.dataset.tip = tip;
+    b.tabIndex = 0;
+    b.setAttribute('aria-label', tip);
     b.append(el('i'), el('span', '', etiquetas[i] || ''));
     caja.append(b);
   });
+  // En el celular no hay mouse: tocar una barra muestra su cifra
+  caja.addEventListener('click', (e) => {
+    const b = e.target.closest('.n-barras > div');
+    caja.querySelectorAll('.tocada').forEach((x) => x !== b && x.classList.remove('tocada'));
+    if (b) b.classList.toggle('tocada');
+  });
   return caja;
 }
+const plural = (n, uno, varios) => `${fmt.format(n)} ${n === 1 ? uno : varios}`;
+const DIA_CORTO = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaBonita = (iso) => { const d = new Date(iso + 'T12:00:00Z'); return `${DIA_CORTO[d.getUTCDay()]} ${d.getUTCDate()} ${MES[d.getUTCMonth()]}`; };
 
 function fila(nombre, valor) {
   const li = el('li');
@@ -112,22 +126,40 @@ export async function renderStats(cont, s) {
   if (serie.length) {
     const t = tarjeta('Visitas al portal por día', `Del ${serie[0].dia} al ${serie[serie.length - 1].dia}.`);
     const paso = serie.length > 14 ? 7 : 1;
-    t.append(barras(serie.map((x) => x.n), serie.map((x, i) => (i % paso === 0 || i === serie.length - 1 ? x.dia.slice(8, 10) : ''))));
+    t.append(barras(serie.map((x) => x.n), serie.map((x, i) => (i % paso === 0 || i === serie.length - 1 ? x.dia.slice(8, 10) : '')),
+      -1, serie.map((x) => `${fechaBonita(x.dia)} · ${plural(x.n, 'visita', 'visitas')}`)));
+    t.append(el('p', 'n-leyenda', 'Pasa el mouse (o toca) una barra para ver cuántas visitas hubo ese día.'));
     raiz.append(t);
   }
 
-  // Horas pico (suma de los días de la semana)
+  // ¿Cuándo vienen? (28/11/2026: el mapa de "Horas pico" no se entendía). Dos gráficas simples: por hora y por día.
   const hp = n1.horas_pico || [];
   if (hp.length === 7) {
     const porHora = Array.from({ length: 24 }, (_, h) => hp.reduce((a, fila) => a + (fila[h] || 0), 0));
-    let mejor = { d: 0, h: 0, n: -1 };
-    hp.forEach((f, d) => f.forEach((n, h) => { if (n > mejor.n) mejor = { d, h, n }; }));
-    const maxH = porHora.indexOf(Math.max(...porHora));
-    const t = tarjeta('Horas pico', mejor.n > 0 ? `El momento con más visitas: ${DIAS[mejor.d]} a las ${hora12(mejor.h)}`.replace(/([^.])$/, '$1.') : 'Aún no hay visitas registradas en el periodo.');
+    const porDia = hp.map((f) => f.reduce((a, n) => a + (n || 0), 0));
+    const total = porHora.reduce((a, n) => a + n, 0);
+    const t = tarjeta('¿Cuándo vienen?', total ? '' : 'Aún no hay visitas registradas en el periodo.');
     const def = el('button', 'n-def', '?');
     def.type = 'button'; def.dataset.def = DEF.horas_pico; def.setAttribute('aria-label', DEF.horas_pico);
     t.firstChild.append(' ', def);
-    t.append(barras(porHora, porHora.map((_, h) => (h % 3 === 0 ? String(h) : '')), mejor.n > 0 ? maxH : -1));
+    if (total) {
+      const hMax = porHora.indexOf(Math.max(...porHora));
+      const dMax = porDia.indexOf(Math.max(...porDia));
+      t.querySelector('p') && t.querySelector('p').remove();
+      t.append(el('p', '', `La hora con más visitas es ${hora12(hMax)} y el día, el ${DIAS[dMax]}.`));
+      // Solo las horas en que abre (de la primera a la última con visitas), para que se lea fácil
+      const conDatos = porHora.map((n, h) => (n ? h : -1)).filter((h) => h >= 0);
+      const desde = Math.max(0, Math.min(...conDatos) - 1), hasta = Math.min(23, Math.max(...conDatos) + 1);
+      const horas = Array.from({ length: hasta - desde + 1 }, (_, k) => desde + k);
+      t.append(el('div', 'n-grafica-titulo', 'Por hora del día'));
+      t.append(barras(horas.map((h) => porHora[h]), horas.map((h) => (h % 3 === 0 ? hora12(h) : '')), horas.indexOf(hMax),
+        horas.map((h) => `${hora12(h)} · ${plural(porHora[h], 'visita', 'visitas')}`)));
+      const orden = [1, 2, 3, 4, 5, 6, 0]; // de lunes a domingo
+      t.append(el('div', 'n-grafica-titulo', 'Por día de la semana'));
+      t.append(barras(orden.map((d) => porDia[d]), orden.map((d) => DIA_CORTO[d]), orden.indexOf(dMax),
+        orden.map((d) => `${DIAS[d]} · ${plural(porDia[d], 'visita', 'visitas')}`), 'chicas'));
+      t.append(el('p', 'n-leyenda', 'Cuenta las visitas registradas en la caja (las de tus clientes del club).'));
+    }
     raiz.append(t);
   }
 
@@ -140,7 +172,7 @@ export async function renderStats(cont, s) {
     dos.append(t);
   }
   if ((s.clicks || []).length) {
-    const nombres = { menu: 'Carta', resena: 'Reseña en Google', whatsapp: 'WhatsApp', instagram: 'Instagram', wifi: 'WiFi' };
+    const nombres = { menu: 'Carta', resena: 'Reseña en Google', whatsapp: 'WhatsApp', instagram: 'Instagram', wifi: 'WiFi', club: 'Club de monedas', entrada: 'Entrada' };
     const t = tarjeta('Qué tocan en el portal', 'Clics en cada enlace.');
     const ul = el('ul', 'n-lista');
     s.clicks.forEach((x) => {

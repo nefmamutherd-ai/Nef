@@ -221,38 +221,50 @@ CLIENTES.forEach(([nom, visitas, dias, cada], i) => {
   sql += `insert into public.clientes (id, telefono, nombre) values (${q(cli)}, '${tel}', ${q(nom)}) on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values (${q(mem)}, ${q(cli)}, ${q(N)}, md5('fuertes-${i + 1}'), ${50 + visitas * 10}, ${50 + visitas * 10}, ${visitas}, now() - interval '${dias + visitas * cada} days',
-  now() - interval '${dias} days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '${dias} days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = ${q(mem)} and op_id in (select md5('fuertes-${i + 1}-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select ${q(mem)}, ${q(N)}, 'visita', 10, md5('fuertes-${i + 1}-' || k)::uuid, now() - make_interval(days => ${dias} + k * ${cada}, hours => 19 - k % 6)
+select ${q(mem)}, ${q(N)}, 'visita', 10, md5('fuertes-${i + 1}-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (${dias} + k * ${cada}))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + ${i}) % 7], mins => (k * 17 + ${i} * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, ${visitas - 1}) k on conflict (op_id) do nothing;
 `;
 });
 
 // Mesas de ejemplo y 45 días de toques y clics inventados: así el "Resumen" del panel (horas pico, NFC/QR, qué tocan,
 // conversión a reseña) se ve como el de un restaurante de verdad. Se cargan una sola vez (si la Mesa 1 ya tiene toques, no).
-const MESAS = Array.from({ length: 8 }, (_, i) => [id('f6', i + 3), `Mesa ${i + 1}`, `demofuertesm${i + 1}`]);
+// Mesa 5 y Mesa 2 son los dos puntos que ya existían ("demofuertes" y "demofuertescarta"): no se repiten.
+const MESAS = Array.from({ length: 8 }, (_, i) => [i === 4 ? id('f6', 1) : i === 1 ? id('f6', 2) : id('f6', i + 3), `Mesa ${i + 1}`, `demofuertesm${i + 1}`]);
+const NUEVAS = MESAS.filter(([t]) => t !== id('f6', 1) && t !== id('f6', 2));
 sql += `\n-- Mesas de ejemplo (8) y 45 días de toques y clics inventados para el Resumen del panel\n` +
   'insert into public.tags (id, codigo, negocio_id, nombre) values\n' +
-  MESAS.map(([t, nom, cod]) => `  (${q(t)}, '${cod}', ${q(N)}, '${nom}')`).join(',\n') + '\non conflict (id) do nothing;\n';
+  NUEVAS.map(([t, nom, cod]) => `  (${q(t)}, '${cod}', ${q(N)}, '${nom}')`).join(',\n') + '\non conflict (id) do nothing;\n' +
+  // Las "Mesa 2" y "Mesa 5" repetidas de la primera versión se borran (sus toques se van con ellas)
+  `delete from public.tags where id in (${q(id('f6', 4))}, ${q(id('f6', 7))});\n` +
+  // Cada carga renueva el movimiento de ejemplo hasta hoy: así la demo nunca se ve vieja
+  `delete from public.toques where tag_id in (${MESAS.map(([t]) => q(t)).join(', ')});\ndelete from public.clicks where negocio_id = ${q(N)};\n`;
 sql += `with t as (select array[${MESAS.map(([t]) => q(t) + '::uuid').join(', ')}] as m),
-dia as (select d, 6 + abs(hashtext('c' || d)) % 10 as n from generate_series(1, 45) d),
+dia as (select d, 6 + abs(hashtext('c' || d)) % 10 as n from generate_series(0, 44) d),
 x as (
   select d, k, (select m from t)[1 + abs(hashtext('t' || d || '-' || k)) % 8] as tag,
     ((now() at time zone 'America/Bogota')::date - d)::timestamp
       + make_interval(hours => (array[12, 12, 13, 13, 13, 14, 18, 19, 19, 20, 20, 21])[1 + abs(hashtext('h' || d || '-' || k)) % 12],
                       mins => abs(hashtext('n' || d || '-' || k)) % 60) as local
   from dia cross join lateral generate_series(1, dia.n) k
-  where not exists (select 1 from public.toques where tag_id = ${q(MESAS[0][0])})
 ),
+-- Hoy, solo lo que ya pasó (nada en el futuro)
+x0 as (select * from x where local < (now() at time zone 'America/Bogota')),
 toq as (
   insert into public.toques (tag_id, negocio_id, medio, dispositivo, creado)
   select tag, ${q(N)}, case when abs(hashtext('m' || d || '-' || k)) % 10 < 7 then 'nfc' else 'qr' end,
     case when abs(hashtext('d' || d || '-' || k)) % 5 < 2 then 'ios' else 'android' end, local at time zone 'America/Bogota'
-  from x returning 1
+  from x0 returning 1
 )
 insert into public.clicks (negocio_id, tag_id, boton, creado)
 select ${q(N)}, tag, b, (local at time zone 'America/Bogota') + interval '40 seconds'
-from x cross join lateral (select case abs(hashtext('b' || d || '-' || k)) % 20
+from x0 cross join lateral (select case abs(hashtext('b' || d || '-' || k)) % 20
     when 0 then 'resena' when 1 then 'resena' when 2 then 'whatsapp' when 3 then 'link0'
     when 4 then 'club' when 5 then 'club' when 6 then 'club' when 7 then 'club' else 'menu' end as b) bb
 where abs(hashtext('s' || d || '-' || k)) % 10 < 8;

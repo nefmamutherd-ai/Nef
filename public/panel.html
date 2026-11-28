@@ -95,10 +95,16 @@
     <section id="tab-catalogo" hidden>
       <div class="n-herramientas">
         <p class="n-ayuda">"Agotado hoy" se marca de un toque y el portal lo muestra al instante.</p>
-        <span class="n-espacio"></span>
-        <button class="n-btn" id="k-nuevo">Agregar</button>
       </div>
-      <div class="n-tarjeta" id="k-categorias">
+      <div class="n-herramientas k-barra">
+        <div class="n-campo k-buscar"><label for="k-buscar">Buscar en el catálogo</label><input type="search" id="k-buscar" placeholder="Nombre, categoría o ingrediente" autocomplete="off"><div class="n-ayuda" id="k-buscar-cuenta" aria-live="polite"></div></div>
+        <button class="n-btn" id="k-nuevo">Agregar al catálogo</button>
+      </div>
+      <div class="n-tabla-caja"><table class="n-tabla">
+        <thead><tr><th>Nombre</th><th>Tipo</th><th>Detalle</th><th>Agotado / mantenimiento</th><th>Activo</th><th></th></tr></thead>
+        <tbody id="lista-productos"></tbody>
+      </table></div>
+      <div class="n-tarjeta k-categorias" id="k-categorias">
         <h2>Categorías de la carta</h2>
         <div class="n-herramientas">
           <div class="n-campo"><label for="k-cat-nueva">Nueva categoría</label><input id="k-cat-nueva" maxlength="60" placeholder="Desayunos"></div>
@@ -106,11 +112,6 @@
         </div>
         <ul class="n-lista" id="k-cat-lista"></ul>
       </div>
-      <div class="n-campo k-buscar"><label for="k-buscar">Buscar en el catálogo</label><input type="search" id="k-buscar" placeholder="Nombre, categoría o ingrediente" autocomplete="off"><div class="n-ayuda" id="k-buscar-cuenta" aria-live="polite"></div></div>
-      <div class="n-tabla-caja"><table class="n-tabla">
-        <thead><tr><th>Nombre</th><th>Tipo</th><th>Detalle</th><th>Agotado / mantenimiento</th><th>Activo</th><th></th></tr></thead>
-        <tbody id="lista-productos"></tbody>
-      </table></div>
     </section>
 
     <!-- CLUB: premios, devolución y PIN de la caja -->
@@ -134,6 +135,15 @@
             <div class="n-campo"><label for="pin">PIN nuevo (4 a 6 números)</label><input id="pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="off" required></div>
             <button type="submit" class="n-btn">Guardar PIN</button>
             <p class="n-ayuda">Cambiarlo cierra la caja en los celulares donde esté abierta.</p>
+          </form>
+          <form class="n-tarjeta n-form" id="form-rapido">
+            <h2>Modo rápido (hora pico)</h2>
+            <p>Cuando hay fila, la caja muestra un QR que cambia cada 30 segundos: el cliente lo escanea y gana monedas fijas, sin buscar su número.</p>
+            <label class="n-interruptor"><div><b>Activar el modo rápido</b><span>Aparece el botón "Modo rápido" en la caja</span></div><input type="checkbox" id="r-activo"></label>
+            <div class="n-campo"><label for="r-monedas">Monedas por escaneo</label><input id="r-monedas" type="number" min="0" max="1000" inputmode="numeric" required></div>
+            <div class="n-herramientas"><div class="n-campo"><label for="r-desde">Desde</label><input id="r-desde" type="time"></div><div class="n-campo"><label for="r-hasta">Hasta</label><input id="r-hasta" type="time"></div></div>
+            <p class="n-ayuda">Sin horas, funciona todo el día. Ejemplo: de 12:00 a 2:30 p. m., la hora del almuerzo.</p>
+            <button type="submit" class="n-btn">Guardar modo rápido</button>
           </form>
         </div>
       </div>

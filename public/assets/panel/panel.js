@@ -142,8 +142,11 @@ function ir(tab) {
 // ---------------- Resumen y clientes ----------------
 async function cargarStats() {
   const id = actual.id;
+  const zonas = ['#r-stats', '#r-riesgo', '#c-riesgo'].map((s) => $(s));
+  zonas.forEach((z) => z.setAttribute('aria-busy', 'true')); // "Cargando…" mientras llegan los números
   const { data, error } = await sb.rpc('stats_dueno', { p_negocio: id, p_dias: +$('#dias').value });
   if (id !== actual.id) return; // cambiaron de sede mientras cargaba
+  zonas.forEach((z) => z.removeAttribute('aria-busy'));
   if (error || !data) { toast('No pudimos cargar las estadísticas'); return; }
   await renderStats($('#r-stats'), data.stats);
   const g = data.stats.gimnasio;
@@ -169,7 +172,9 @@ montarImportador({ sb, toast, negocioActual: () => actual && actual.id, negocios
 async function cargarInformes() {
   const ul = $('#lista-informes');
   ul.textContent = '';
+  ul.setAttribute('aria-busy', 'true');
   const { data, error } = await sb.from('informes').select('id, periodo, ruta, creado').eq('negocio_id', actual.id).order('creado', { ascending: false });
+  ul.removeAttribute('aria-busy');
   if (error) { toast('No se cargaron los informes'); return; }
   if (!data.length) {
     const li = document.createElement('li');

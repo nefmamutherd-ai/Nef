@@ -132,7 +132,7 @@ Abre `nef-73r.pages.dev/caja/demo-los-fuertes` → PIN **1234**.
 - **¿El WhatsApp se manda solo?** No. Tú decides a quién escribir, y solo en horario permitido (Ley 2300).
 - **¿Pueden hacer trampa con las monedas?** Las monedas solo se dan desde la caja (con PIN) y una vez por visita.
 - **¿Nef cobra o maneja la plata del restaurante?** No. Nef no toca la plata: los premios los entrega el restaurante.
-- **¿Cuánto cuesta?** Instalación **$250.000** (fundadores: **$120.000** y mensualidad congelada 12 meses).
+- **¿Cuánto cuesta?** Instalación **$250.000** (fundadores: **$120.000**).
   Plan **Portal** $55.000/mes · Plan **Club** (recomendado) **$95.000/mes**. Punto adicional $15.000. Fotos de la carta incluidas; plato en 3D adicional $40.000 (5 incluidos en la instalación). Detalle: `docs/ventas/precios.md`.
 - **¿Cuántos puntos trae?** Los de la instalación (una por mesa); los adicionales a $15.000.
 - **¿Y si un cliente pierde o cambia el celular?** Escribe el mismo nombre y celular y recupera sus monedas.

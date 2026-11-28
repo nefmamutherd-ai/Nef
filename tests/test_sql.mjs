@@ -1073,6 +1073,21 @@ await caso('productos: A edita su carta; no lee, no crea ni mueve nada a la de B
   await q(`insert into categorias (negocio_id, nombre) values ($1, 'Panadería')`, [na.id]);
   await assert.rejects(q(`insert into categorias (negocio_id, nombre) values ($1, 'x')`, [nb.id]), /row-level security/);
 });
+await caso('modo rápido desde el panel: dueño y gerente lo configuran; otra empresa y visitantes no', async () => {
+  await como('authenticated', DUENO_A);
+  await q("select fijar_modo_rapido($1, true, 15, '12:00', '14:30')", [na.id]);
+  assert.deepEqual((await q('select panel_modo_rapido($1) r', [na.id]))[0].r, { activo: true, monedas: 15, desde: '12:00', hasta: '14:30' });
+  await assert.rejects(q("select fijar_modo_rapido($1, true, 15, null, null)", [nb.id]), /no autorizado/, 'el dueño de A no toca B');
+  await assert.rejects(q('select panel_modo_rapido($1) r', [nb.id]), /no autorizado/);
+  await assert.rejects(q("select fijar_modo_rapido($1, true, 5000, null, null)", [na.id]), /0 a 1.000/);
+  await assert.rejects(q("select fijar_modo_rapido($1, true, 10, '12:00', null)", [na.id]), /dos horas/);
+  await como('authenticated', DUENO_B);
+  await q("select fijar_modo_rapido($1, false, 10, null, null)", [nb.id]);
+  await como('anon');
+  await assert.rejects(q("select fijar_modo_rapido($1, false, 10, null, null)", [na.id]), /permission denied/, 'un visitante no puede');
+  await db.exec('reset role;');
+  assert.equal((await q('select rapido_activo from negocios where id = $1', [na.id]))[0].rapido_activo, true);
+});
 await caso('"En mantenimiento": solo dueño, gerente o admin lo cambian; nadie más; solo máquinas; el público ve solo el aviso', async () => {
   await db.exec('reset role;');
   const [ma] = await q(`insert into productos (negocio_id, tipo, nombre) values ($1, 'maquina', 'Prensa A') returning id`, [na.id]);

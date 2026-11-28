@@ -11,8 +11,9 @@ const PASOS = [
   { tab: 'resumen', sel: '#periodo-caja', titulo: 'El periodo', texto: 'Cambia entre los últimos 7, 30 o 90 días.' },
   { tab: 'clientes', sel: '#c-riesgo', titulo: 'Clientes en riesgo', texto: 'Quienes dejaron de venir. En horario permitido aparece un botón de WhatsApp para escribirles con un mensaje listo.' },
   { tab: 'clientes', sel: '#i-subir', titulo: 'Entradas del torniquete', texto: 'Sube aquí el archivo de entradas que exporta tu torniquete o huellero. Nef reconoce las columnas solo.' },
-  { tab: 'catalogo', sel: '#tab-catalogo .n-tabla-caja', titulo: '¿Se acabó algo?', texto: 'Marca la casilla "Agotado hoy" del producto. El portal lo muestra en gris al instante y "Elige por mí" deja de sugerirlo. Mañana lo desmarcas.' },
-  { tab: 'catalogo', sel: '#k-nuevo', titulo: 'Agregar o cambiar', texto: 'Con "Agregar" creas un plato, una clase o una máquina. Con "Editar" cambias el precio, la foto o lo apagas.' },
+  { tab: 'catalogo', sel: '#lista-productos tr:not([hidden])', titulo: '¿Se acabó algo?', texto: 'Marca la casilla "Agotado / mantenimiento" del producto. El portal lo muestra tachado al instante y "Elige por mí" deja de sugerirlo. Queda así hasta que la desmarques.' },
+  { tab: 'catalogo', sel: '#tab-catalogo .k-barra', titulo: 'Buscar, agregar o cambiar', texto: 'Busca un producto por su nombre o un ingrediente. Con "Agregar al catálogo" creas uno nuevo; con "Editar" cambias el precio, la foto o lo apagas.' },
+  { tab: 'club', sel: '#form-rapido', titulo: 'Modo rápido', texto: 'En hora pico, la caja muestra un QR que el cliente escanea para ganar monedas sin dar su número. Lo prendes y le pones horario aquí.' },
   { tab: 'club', sel: '#p-agregar', titulo: 'Tus premios', texto: 'Escribe el premio y cuánto vale en pesos. Nef calcula cuántas monedas cuesta.' },
   { tab: 'club', sel: '#form-pin', titulo: 'El PIN de la caja', texto: 'Con este PIN tu cajero entra a la caja para sumar monedas. Si alguien que no debe lo conoce, cámbialo aquí.' },
   { tab: 'informes', sel: '#tab-informes .n-tarjeta', titulo: 'Informes', texto: 'Cada trimestre llega aquí el análisis de tus datos, en PDF y en palabras simples.' },
@@ -57,8 +58,15 @@ export function montarTutorial({ ir, pestanaVisible = () => true, pasos: lista =
       caja.style.removeProperty('top'); caja.style.removeProperty('left');
       return;
     }
+    // Solo la parte que se ve, por debajo de la barra de arriba (28/11/2026: con una tabla larga el recuadro se montaba
+    // sobre el encabezado y la cajita con el texto quedaba fuera de la pantalla)
+    const r0 = el.getBoundingClientRect();
+    const barra = document.querySelector('.n-barra-sup, header');
+    const arriba = Math.max(8, barra ? barra.getBoundingClientRect().bottom + 8 : 8);
+    const top = Math.max(r0.top, arriba), bottom = Math.min(r0.bottom, window.innerHeight - 8);
+    if (bottom - top < 24) { foco.hidden = true; caja.dataset.lugar = 'centro'; caja.style.removeProperty('top'); caja.style.removeProperty('left'); return; }
     foco.hidden = false;
-    const r = el.getBoundingClientRect();
+    const r = { left: r0.left, width: r0.width, top, height: bottom - top };
     const m = 8;
     const techo = movil ? window.innerHeight - caja.offsetHeight - 24 - Math.max(4, r.top - m) : window.innerHeight * 0.55;
     const alto = Math.max(40, Math.min(r.height + m * 2, techo));
@@ -72,7 +80,10 @@ export function montarTutorial({ ir, pestanaVisible = () => true, pasos: lista =
     const debajo = r.top + alto + 12;
     const cabe = debajo + caja.offsetHeight + 16 < window.innerHeight;
     caja.style.left = left + 'px';
-    caja.style.top = (cabe ? debajo : Math.max(16, r.top - caja.offsetHeight - 20)) + 'px';
+    const encima = r.top - caja.offsetHeight - 20;
+    // Debajo si cabe; si no, encima; si tampoco, abajo de la pantalla. Nunca fuera de la pantalla.
+    const y = cabe ? debajo : encima >= 16 ? encima : window.innerHeight - caja.offsetHeight - 16;
+    caja.style.top = Math.max(16, Math.min(y, window.innerHeight - caja.offsetHeight - 16)) + 'px';
   }
 
   async function pintar() {
@@ -90,7 +101,8 @@ export function montarTutorial({ ir, pestanaVisible = () => true, pasos: lista =
     const llevar = () => {
       const el = p.sel && document.querySelector(p.sel);
       if (!el || !visible(el)) return;
-      if (window.innerWidth < 640) window.scrollBy({ top: el.getBoundingClientRect().top - 84, behavior: 'instant' }); // arriba: la tarjeta tapa la parte de abajo
+      const alto = el.getBoundingClientRect().height;
+      if (window.innerWidth < 640 || alto > window.innerHeight * 0.5) window.scrollBy({ top: el.getBoundingClientRect().top - 110, behavior: 'instant' }); // lo alto, desde su inicio
       else el.scrollIntoView({ block: 'center', behavior: 'instant' });
     };
     llevar();

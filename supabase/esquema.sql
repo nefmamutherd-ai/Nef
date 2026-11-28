@@ -2569,3 +2569,30 @@ revoke execute on function public.club_maquina_empezar(text, text, uuid) from pu
 revoke execute on function public.club_maquina_terminar(text, text, uuid) from public;
 grant  execute on function public.club_maquina_empezar(text, text, uuid) to anon, authenticated;
 grant  execute on function public.club_maquina_terminar(text, text, uuid) to anon, authenticated;
+
+-- =====================================================================
+--  Modo rápido desde el panel del dueño (28/11/2026: antes solo se configuraba en /admin)
+--  Mismo candado que el PIN: el admin o el dueño/gerente de ese negocio. Lee y cambia solo estos 4 campos.
+-- =====================================================================
+create or replace function public.panel_modo_rapido(p_negocio uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (public.es_admin() or public.es_mi_negocio(p_negocio)) then raise exception 'no autorizado'; end if;
+  return (select json_build_object('activo', n.rapido_activo, 'monedas', n.rapido_monedas,
+    'desde', to_char(n.rapido_desde, 'HH24:MI'), 'hasta', to_char(n.rapido_hasta, 'HH24:MI'))
+    from public.negocios n where n.id = p_negocio);
+end $$;
+
+create or replace function public.fijar_modo_rapido(p_negocio uuid, p_activo boolean, p_monedas int, p_desde time, p_hasta time)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not (public.es_admin() or public.es_mi_negocio(p_negocio)) then raise exception 'no autorizado'; end if;
+  if p_monedas is null or p_monedas < 0 or p_monedas > 1000 then raise exception 'Las monedas van de 0 a 1.000'; end if;
+  if (p_desde is null) <> (p_hasta is null) then raise exception 'Pon las dos horas o ninguna'; end if;
+  update public.negocios set rapido_activo = coalesce(p_activo, false), rapido_monedas = p_monedas,
+    rapido_desde = p_desde, rapido_hasta = p_hasta where id = p_negocio;
+end $$;
+revoke execute on function public.panel_modo_rapido(uuid) from public, anon;
+grant  execute on function public.panel_modo_rapido(uuid) to authenticated;
+revoke execute on function public.fijar_modo_rapido(uuid, boolean, int, time, time) from public, anon;
+grant  execute on function public.fijar_modo_rapido(uuid, boolean, int, time, time) to authenticated;

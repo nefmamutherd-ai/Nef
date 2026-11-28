@@ -13,11 +13,9 @@
 | **Estudio estadístico trimestral** | El primero gratis con el Plan Club · luego $150.000 |
 | **Plano en 3D de cada piso** | Próximamente (con la tecnología de Antesala) |
 
-**Fundadores (solo 3 cupos):** instalación a $120.000 **en la primera sede** (las demás a $250.000) y mensualidad
-congelada por 12 meses.
+**Fundadores (solo 3 cupos):** instalación a $120.000 **en la primera sede** (las demás a $250.000).
 
-**Condiciones:** plan mensual sin permanencia · el plan anual se paga por adelantado · garantía de 30 días: si no le
-sirve, se le devuelve la plata.
+**Condiciones:** plan mensual sin permanencia · el plan anual se paga por adelantado.
 
 ### Qué incluye el Plan Club en un gimnasio
 - Portal del gimnasio con sus colores y su estilo (como la demo de REPS).
@@ -38,7 +36,7 @@ Sedes: Suba Salitre, Santa Rosita y Candelaria La Nueva.
 | | Precio normal | Como fundador |
 |---|---|---|
 | Instalación | 3 × $250.000 = **$750.000** | $120.000 + $250.000 + $250.000 = **$620.000** |
-| Mensualidad | $95.000 + $70.000 + $70.000 = **$235.000 al mes** | **$235.000 al mes**, congelada 12 meses |
+| Mensualidad | $95.000 + $70.000 + $70.000 = **$235.000 al mes** | **$235.000 al mes** |
 | Plan anual (opcional) | $950.000 + 2 × $700.000 = **$2.350.000 al año** | igual |
 
 ### Lo que cuesta instalarlo (estimado: cambiar por los costos reales)
@@ -71,6 +69,6 @@ grabar los videos de las máquinas.
 - **Demo con su estilo:** https://nef-73r.pages.dev/n/demo-reps
   - Una máquina, como si tocaran el NFC: https://nef-73r.pages.dev/t/demorepsprensa
   - Encuentra tu máquina: https://nef-73r.pages.dev/n/demo-reps/recorrido
-- **Fundador:** solo 3 cupos. Con la instalación de fundador y la mensualidad congelada 12 meses, entra a $620.000 +
+- **Fundador:** solo 3 cupos. Con la instalación de fundador entra a $620.000 +
   $235.000 al mes.
-- **Sin permanencia** y con **garantía de 30 días**: el riesgo para ellos es cero.
+- **Sin permanencia**: pagan mes a mes y pueden cancelar cuando quieran.

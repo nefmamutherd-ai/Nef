@@ -28,7 +28,7 @@ export function montarCatalogo({ sb, toast, esc, negocioActual, alCambiar }) {
     if (p.tipo === 'maquina') return `${(p.pasos || []).length} pasos${p.video_url ? ' · con video' : ' · sin video'}`;
     if (p.tipo === 'clase') return (p.horario || []).map((h) => `${DIAS[h.dia].slice(0, 3)} ${h.hora}`).join(', ') || 'Sin horario';
     const cat = categorias.find((c) => c.id === p.categoria_id);
-    return `${pesos(p.precio)}${cat ? ' · ' + cat.nombre : ''}${p.destacado ? ' · destacado' : ''}`;
+    return `${p.precio > 0 ? pesos(p.precio) : 'Sin precio aparte'}${cat ? ' · ' + cat.nombre : ''}${p.destacado ? ' · destacado' : ''}`;
   };
 
   async function cargarCategorias(id) {
@@ -61,10 +61,15 @@ export function montarCatalogo({ sb, toast, esc, negocioActual, alCambiar }) {
     const id = negocioActual();
     const tb = $('#lista-productos');
     if (!id) { tb.innerHTML = '<tr><td colspan="6"><div class="n-vacio"><b>Primero crea un negocio</b></div></td></tr>'; return; }
+    tb.setAttribute('aria-busy', 'true');
     const { data, error } = await sb.from('productos').select('*').eq('negocio_id', id).order('tipo').order('orden').order('nombre');
+    tb.removeAttribute('aria-busy');
     if (error) { toast('No se cargó el catálogo: ' + error.message); return; }
     lista = data;
     await cargarCategorias(id);
+    // En el mismo orden de la carta: sección por sección (28/11/2026: antes salía todo mezclado)
+    const posCat = (p) => { const k = categorias.findIndex((c) => c.id === p.categoria_id); return k < 0 ? 999 : k; };
+    lista.sort((a, b) => posCat(a) - posCat(b) || (a.orden || 0) - (b.orden || 0) || a.nombre.localeCompare(b.nombre, 'es'));
     if (!lista.length) { tb.innerHTML = '<tr><td colspan="6"><div class="n-vacio"><b>Aún no hay nada</b>Agrega un plato, una máquina o una clase.</div></td></tr>'; return; }
     tb.innerHTML = lista.map((p) => `<tr data-id="${esc(p.id)}">
       <td><b>${esc(p.nombre)}</b>${p.descripcion ? `<br>${esc(p.descripcion)}` : ''}</td>

@@ -178,97 +178,144 @@ on conflict (id) do nothing;
 insert into public.clientes (id, telefono, nombre) values ('d0000000-0000-4000-8000-00000f400001', '573000002001', 'Andrea M.') on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values ('d0000000-0000-4000-8000-00000f500001', 'd0000000-0000-4000-8000-00000f400001', 'd0000000-0000-4000-8000-0000000000f1', md5('fuertes-1'), 140, 140, 9, now() - interval '97 days',
-  now() - interval '34 days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '34 days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = 'd0000000-0000-4000-8000-00000f500001' and op_id in (select md5('fuertes-1-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select 'd0000000-0000-4000-8000-00000f500001', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-1-' || k)::uuid, now() - make_interval(days => 34 + k * 7, hours => 19 - k % 6)
+select 'd0000000-0000-4000-8000-00000f500001', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-1-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (34 + k * 7))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + 0) % 7], mins => (k * 17 + 0 * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, 8) k on conflict (op_id) do nothing;
 insert into public.clientes (id, telefono, nombre) values ('d0000000-0000-4000-8000-00000f400002', '573000002002', 'Carlos R.') on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values ('d0000000-0000-4000-8000-00000f500002', 'd0000000-0000-4000-8000-00000f400002', 'd0000000-0000-4000-8000-0000000000f1', md5('fuertes-2'), 110, 110, 6, now() - interval '63 days',
-  now() - interval '27 days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '27 days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = 'd0000000-0000-4000-8000-00000f500002' and op_id in (select md5('fuertes-2-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select 'd0000000-0000-4000-8000-00000f500002', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-2-' || k)::uuid, now() - make_interval(days => 27 + k * 6, hours => 19 - k % 6)
+select 'd0000000-0000-4000-8000-00000f500002', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-2-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (27 + k * 6))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + 1) % 7], mins => (k * 17 + 1 * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, 5) k on conflict (op_id) do nothing;
 insert into public.clientes (id, telefono, nombre) values ('d0000000-0000-4000-8000-00000f400003', '573000002003', 'Paola G.') on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values ('d0000000-0000-4000-8000-00000f500003', 'd0000000-0000-4000-8000-00000f400003', 'd0000000-0000-4000-8000-0000000000f1', md5('fuertes-3'), 170, 170, 12, now() - interval '101 days',
-  now() - interval '41 days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '41 days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = 'd0000000-0000-4000-8000-00000f500003' and op_id in (select md5('fuertes-3-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select 'd0000000-0000-4000-8000-00000f500003', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-3-' || k)::uuid, now() - make_interval(days => 41 + k * 5, hours => 19 - k % 6)
+select 'd0000000-0000-4000-8000-00000f500003', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-3-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (41 + k * 5))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + 2) % 7], mins => (k * 17 + 2 * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, 11) k on conflict (op_id) do nothing;
 insert into public.clientes (id, telefono, nombre) values ('d0000000-0000-4000-8000-00000f400004', '573000002004', 'Julián T.') on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values ('d0000000-0000-4000-8000-00000f500004', 'd0000000-0000-4000-8000-00000f400004', 'd0000000-0000-4000-8000-0000000000f1', md5('fuertes-4'), 100, 100, 5, now() - interval '63 days',
-  now() - interval '23 days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '23 days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = 'd0000000-0000-4000-8000-00000f500004' and op_id in (select md5('fuertes-4-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select 'd0000000-0000-4000-8000-00000f500004', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-4-' || k)::uuid, now() - make_interval(days => 23 + k * 8, hours => 19 - k % 6)
+select 'd0000000-0000-4000-8000-00000f500004', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-4-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (23 + k * 8))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + 3) % 7], mins => (k * 17 + 3 * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, 4) k on conflict (op_id) do nothing;
 insert into public.clientes (id, telefono, nombre) values ('d0000000-0000-4000-8000-00000f400005', '573000002005', 'Diana L.') on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values ('d0000000-0000-4000-8000-00000f500005', 'd0000000-0000-4000-8000-00000f400005', 'd0000000-0000-4000-8000-0000000000f1', md5('fuertes-5'), 120, 120, 7, now() - interval '93 days',
-  now() - interval '30 days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '30 days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = 'd0000000-0000-4000-8000-00000f500005' and op_id in (select md5('fuertes-5-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select 'd0000000-0000-4000-8000-00000f500005', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-5-' || k)::uuid, now() - make_interval(days => 30 + k * 9, hours => 19 - k % 6)
+select 'd0000000-0000-4000-8000-00000f500005', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-5-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (30 + k * 9))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + 4) % 7], mins => (k * 17 + 4 * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, 6) k on conflict (op_id) do nothing;
 insert into public.clientes (id, telefono, nombre) values ('d0000000-0000-4000-8000-00000f400006', '573000002006', 'Felipe O.') on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values ('d0000000-0000-4000-8000-00000f500006', 'd0000000-0000-4000-8000-00000f400006', 'd0000000-0000-4000-8000-0000000000f1', md5('fuertes-6'), 130, 130, 8, now() - interval '34 days',
-  now() - interval '2 days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '2 days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = 'd0000000-0000-4000-8000-00000f500006' and op_id in (select md5('fuertes-6-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select 'd0000000-0000-4000-8000-00000f500006', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-6-' || k)::uuid, now() - make_interval(days => 2 + k * 4, hours => 19 - k % 6)
+select 'd0000000-0000-4000-8000-00000f500006', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-6-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (2 + k * 4))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + 5) % 7], mins => (k * 17 + 5 * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, 7) k on conflict (op_id) do nothing;
 insert into public.clientes (id, telefono, nombre) values ('d0000000-0000-4000-8000-00000f400007', '573000002007', 'Mónica S.') on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values ('d0000000-0000-4000-8000-00000f500007', 'd0000000-0000-4000-8000-00000f400007', 'd0000000-0000-4000-8000-0000000000f1', md5('fuertes-7'), 90, 90, 4, now() - interval '33 days',
-  now() - interval '5 days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '5 days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = 'd0000000-0000-4000-8000-00000f500007' and op_id in (select md5('fuertes-7-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select 'd0000000-0000-4000-8000-00000f500007', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-7-' || k)::uuid, now() - make_interval(days => 5 + k * 7, hours => 19 - k % 6)
+select 'd0000000-0000-4000-8000-00000f500007', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-7-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (5 + k * 7))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + 6) % 7], mins => (k * 17 + 6 * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, 3) k on conflict (op_id) do nothing;
 insert into public.clientes (id, telefono, nombre) values ('d0000000-0000-4000-8000-00000f400008', '573000002008', 'Andrés C.') on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values ('d0000000-0000-4000-8000-00000f500008', 'd0000000-0000-4000-8000-00000f400008', 'd0000000-0000-4000-8000-0000000000f1', md5('fuertes-8'), 150, 150, 10, now() - interval '31 days',
-  now() - interval '1 days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '1 days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = 'd0000000-0000-4000-8000-00000f500008' and op_id in (select md5('fuertes-8-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select 'd0000000-0000-4000-8000-00000f500008', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-8-' || k)::uuid, now() - make_interval(days => 1 + k * 3, hours => 19 - k % 6)
+select 'd0000000-0000-4000-8000-00000f500008', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-8-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (1 + k * 3))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + 7) % 7], mins => (k * 17 + 7 * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, 9) k on conflict (op_id) do nothing;
 insert into public.clientes (id, telefono, nombre) values ('d0000000-0000-4000-8000-00000f400009', '573000002009', 'Laura P.') on conflict (id) do nothing;
 insert into public.membresias (id, cliente_id, negocio_id, token, saldo, total_ganado, visitas, acepto_datos_at, ultima_visita, vence)
 values ('d0000000-0000-4000-8000-00000f500009', 'd0000000-0000-4000-8000-00000f400009', 'd0000000-0000-4000-8000-0000000000f1', md5('fuertes-9'), 80, 80, 3, now() - interval '39 days',
-  now() - interval '9 days', now() + interval '12 months') on conflict (id) do nothing;
+  now() - interval '9 days', now() + interval '12 months')
+on conflict (id) do update set ultima_visita = excluded.ultima_visita, acepto_datos_at = excluded.acepto_datos_at;
+-- Sus visitas, a la hora del almuerzo o la comida (hora Bogotá); se renuevan en cada carga para que la demo no envejezca
+delete from public.movimientos where membresia_id = 'd0000000-0000-4000-8000-00000f500009' and op_id in (select md5('fuertes-9-' || k)::uuid from generate_series(0, 60) k);
 insert into public.movimientos (membresia_id, negocio_id, tipo, monedas, op_id, creado)
-select 'd0000000-0000-4000-8000-00000f500009', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-9-' || k)::uuid, now() - make_interval(days => 9 + k * 10, hours => 19 - k % 6)
+select 'd0000000-0000-4000-8000-00000f500009', 'd0000000-0000-4000-8000-0000000000f1', 'visita', 10, md5('fuertes-9-' || k)::uuid,
+  (((now() at time zone 'America/Bogota')::date - (9 + k * 10))::timestamp
+    + make_interval(hours => (array[12, 13, 13, 19, 20, 20, 21])[1 + (k + 8) % 7], mins => (k * 17 + 8 * 7) % 60)) at time zone 'America/Bogota'
 from generate_series(0, 2) k on conflict (op_id) do nothing;
 
 -- Mesas de ejemplo (8) y 45 días de toques y clics inventados para el Resumen del panel
 insert into public.tags (id, codigo, negocio_id, nombre) values
   ('d0000000-0000-4000-8000-00000f600003', 'demofuertesm1', 'd0000000-0000-4000-8000-0000000000f1', 'Mesa 1'),
-  ('d0000000-0000-4000-8000-00000f600004', 'demofuertesm2', 'd0000000-0000-4000-8000-0000000000f1', 'Mesa 2'),
   ('d0000000-0000-4000-8000-00000f600005', 'demofuertesm3', 'd0000000-0000-4000-8000-0000000000f1', 'Mesa 3'),
   ('d0000000-0000-4000-8000-00000f600006', 'demofuertesm4', 'd0000000-0000-4000-8000-0000000000f1', 'Mesa 4'),
-  ('d0000000-0000-4000-8000-00000f600007', 'demofuertesm5', 'd0000000-0000-4000-8000-0000000000f1', 'Mesa 5'),
   ('d0000000-0000-4000-8000-00000f600008', 'demofuertesm6', 'd0000000-0000-4000-8000-0000000000f1', 'Mesa 6'),
   ('d0000000-0000-4000-8000-00000f600009', 'demofuertesm7', 'd0000000-0000-4000-8000-0000000000f1', 'Mesa 7'),
   ('d0000000-0000-4000-8000-00000f600010', 'demofuertesm8', 'd0000000-0000-4000-8000-0000000000f1', 'Mesa 8')
 on conflict (id) do nothing;
-with t as (select array['d0000000-0000-4000-8000-00000f600003'::uuid, 'd0000000-0000-4000-8000-00000f600004'::uuid, 'd0000000-0000-4000-8000-00000f600005'::uuid, 'd0000000-0000-4000-8000-00000f600006'::uuid, 'd0000000-0000-4000-8000-00000f600007'::uuid, 'd0000000-0000-4000-8000-00000f600008'::uuid, 'd0000000-0000-4000-8000-00000f600009'::uuid, 'd0000000-0000-4000-8000-00000f600010'::uuid] as m),
-dia as (select d, 6 + abs(hashtext('c' || d)) % 10 as n from generate_series(1, 45) d),
+delete from public.tags where id in ('d0000000-0000-4000-8000-00000f600004', 'd0000000-0000-4000-8000-00000f600007');
+delete from public.toques where tag_id in ('d0000000-0000-4000-8000-00000f600003', 'd0000000-0000-4000-8000-00000f600002', 'd0000000-0000-4000-8000-00000f600005', 'd0000000-0000-4000-8000-00000f600006', 'd0000000-0000-4000-8000-00000f600001', 'd0000000-0000-4000-8000-00000f600008', 'd0000000-0000-4000-8000-00000f600009', 'd0000000-0000-4000-8000-00000f600010');
+delete from public.clicks where negocio_id = 'd0000000-0000-4000-8000-0000000000f1';
+with t as (select array['d0000000-0000-4000-8000-00000f600003'::uuid, 'd0000000-0000-4000-8000-00000f600002'::uuid, 'd0000000-0000-4000-8000-00000f600005'::uuid, 'd0000000-0000-4000-8000-00000f600006'::uuid, 'd0000000-0000-4000-8000-00000f600001'::uuid, 'd0000000-0000-4000-8000-00000f600008'::uuid, 'd0000000-0000-4000-8000-00000f600009'::uuid, 'd0000000-0000-4000-8000-00000f600010'::uuid] as m),
+dia as (select d, 6 + abs(hashtext('c' || d)) % 10 as n from generate_series(0, 44) d),
 x as (
   select d, k, (select m from t)[1 + abs(hashtext('t' || d || '-' || k)) % 8] as tag,
     ((now() at time zone 'America/Bogota')::date - d)::timestamp
       + make_interval(hours => (array[12, 12, 13, 13, 13, 14, 18, 19, 19, 20, 20, 21])[1 + abs(hashtext('h' || d || '-' || k)) % 12],
                       mins => abs(hashtext('n' || d || '-' || k)) % 60) as local
   from dia cross join lateral generate_series(1, dia.n) k
-  where not exists (select 1 from public.toques where tag_id = 'd0000000-0000-4000-8000-00000f600003')
 ),
+-- Hoy, solo lo que ya pasó (nada en el futuro)
+x0 as (select * from x where local < (now() at time zone 'America/Bogota')),
 toq as (
   insert into public.toques (tag_id, negocio_id, medio, dispositivo, creado)
   select tag, 'd0000000-0000-4000-8000-0000000000f1', case when abs(hashtext('m' || d || '-' || k)) % 10 < 7 then 'nfc' else 'qr' end,
     case when abs(hashtext('d' || d || '-' || k)) % 5 < 2 then 'ios' else 'android' end, local at time zone 'America/Bogota'
-  from x returning 1
+  from x0 returning 1
 )
 insert into public.clicks (negocio_id, tag_id, boton, creado)
 select 'd0000000-0000-4000-8000-0000000000f1', tag, b, (local at time zone 'America/Bogota') + interval '40 seconds'
-from x cross join lateral (select case abs(hashtext('b' || d || '-' || k)) % 20
+from x0 cross join lateral (select case abs(hashtext('b' || d || '-' || k)) % 20
     when 0 then 'resena' when 1 then 'resena' when 2 then 'whatsapp' when 3 then 'link0'
     when 4 then 'club' when 5 then 'club' when 6 then 'club' when 7 then 'club' else 'menu' end as b) bb
 where abs(hashtext('s' || d || '-' || k)) % 10 < 8;

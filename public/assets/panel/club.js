@@ -12,10 +12,13 @@ export function montarClub({ sb, toast, esc, negocio, alCambiarPin }) {
   async function cargar() {
     const n = negocio();
     $('#pin-estado').textContent = n.tiene_pin ? 'La caja ya tiene PIN. Si alguien más lo conoce, cámbialo.' : 'Tu caja todavía no tiene PIN: ponle uno para empezar a dar monedas.';
+    $('#lista-premios').setAttribute('aria-busy', 'true');
     const { data, error } = await sb.from('premios').select('*').eq('negocio_id', n.id).order('valor_pesos');
+    $('#lista-premios').removeAttribute('aria-busy');
     if (error) { toast('No se cargaron los premios'); return; }
     premios = data;
     pintar();
+    cargarRapido();
   }
 
   function pintar() {
@@ -52,6 +55,26 @@ export function montarClub({ sb, toast, esc, negocio, alCambiarPin }) {
     $('#p-nombre').value = ''; $('#p-valor').value = '';
     toast(`Premio agregado: cuesta ${costo(valor)} monedas`);
     cargar();
+  });
+
+  // Modo rápido (28/11/2026): la dueña lo prende y le pone horario desde aquí (antes solo en /admin)
+  async function cargarRapido() {
+    const f = $('#form-rapido'); if (!f) return;
+    f.setAttribute('aria-busy', 'true');
+    const { data, error } = await sb.rpc('panel_modo_rapido', { p_negocio: negocio().id });
+    f.removeAttribute('aria-busy');
+    if (error || !data) return;
+    $('#r-activo').checked = !!data.activo; $('#r-monedas').value = data.monedas ?? 10;
+    $('#r-desde').value = data.desde || ''; $('#r-hasta').value = data.hasta || '';
+  }
+  if ($('#form-rapido')) $('#form-rapido').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const desde = $('#r-desde').value || null, hasta = $('#r-hasta').value || null;
+    if (!desde !== !hasta) { toast('Pon las dos horas, o ninguna para todo el día'); return; }
+    const { error } = await sb.rpc('fijar_modo_rapido', { p_negocio: negocio().id, p_activo: $('#r-activo').checked,
+      p_monedas: Math.min(1000, Math.max(0, parseInt($('#r-monedas').value, 10) || 0)), p_desde: desde, p_hasta: hasta });
+    if (error) { toast('No se guardó: ' + error.message); return; }
+    toast($('#r-activo').checked ? 'Modo rápido activado. La caja ya lo muestra.' : 'Modo rápido apagado.');
   });
 
   $('#form-pin').addEventListener('submit', async (e) => {

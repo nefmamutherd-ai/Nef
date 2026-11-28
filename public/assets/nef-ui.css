@@ -238,3 +238,37 @@ a.n-btn:not(.principal):not(.secundario):not(.fantasma) { color: var(--n-papel);
 /* Panel visto por el admin */
 .n-aviso-admin { max-width: 1100px; margin: 12px auto 0; background: var(--n-mandarina-suave, #FFE3D6); font-weight: 600; }
 .k-mant { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+
+/* ── Revisión del panel (28/11/2026, comentarios de Jacobo) ── */
+/* Gráficas: todas las barras arrancan en la misma línea (la etiqueta ocupa siempre su espacio) y al pasar el mouse o tocar
+   una barra se ve su cifra */
+.n-barras span { display: block; height: 14px; line-height: 14px; white-space: nowrap; }
+.n-barras > div { position: relative; cursor: default; outline: none; }
+.n-barras > div:hover i, .n-barras > div:focus-visible i, .n-barras > div.tocada i { background: var(--n-mandarina); }
+.n-barras > div[data-tip]:hover::after, .n-barras > div[data-tip]:focus-visible::after, .n-barras > div[data-tip].tocada::after {
+  content: attr(data-tip); position: absolute; bottom: calc(var(--v, 0) * (100% - 20px) + 26px); left: 50%; transform: translateX(-50%);
+  padding: 6px 10px; border-radius: 8px; background: var(--n-tinta); color: var(--n-papel); font-size: 13px; font-weight: 600;
+  white-space: nowrap; pointer-events: none; z-index: 2; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .5); }
+.n-barras > div:first-child[data-tip]::after { left: 0; transform: none; }
+.n-barras > div:last-child[data-tip]::after { left: auto; right: 0; transform: none; }
+.n-barras.chicas { height: 110px; }
+.n-grafica-titulo { margin: 18px 0 6px; font-size: 14px; font-weight: 700; color: var(--n-gris); }
+.n-leyenda { margin-top: 10px; font-size: 13px; color: var(--n-gris); }
+/* Las tarjetas lado a lado quedan parejas arriba (antes la segunda bajaba 16 px) */
+.n-rejilla > .n-tarjeta + .n-tarjeta { margin-top: 0; }
+/* "En riesgo" separado de las estadísticas de arriba */
+#r-riesgo:not(:empty), #c-riesgo:not(:empty) { margin-top: 24px; }
+#r-riesgo > .n-tarjeta, #c-riesgo > .n-tarjeta { box-shadow: inset 0 4px 0 var(--n-mandarina); }
+/* Cargando: todo lo que espera datos muestra un brillo (si está vacío) o se atenúa (si ya tenía algo) */
+[aria-busy="true"] { position: relative; }
+[aria-busy="true"]:empty, tbody[aria-busy="true"]:empty { display: block; min-height: 120px; border-radius: 20px;
+  background: linear-gradient(90deg, var(--n-arena) 0 40%, #F0EADF 50%, var(--n-arena) 60% 100%); background-size: 300% 100%; animation: n-brillo 1.2s linear infinite; }
+[aria-busy="true"]:not(:empty) > * { opacity: .45; transition: opacity .2s; }
+[aria-busy="true"]:not(:empty)::after { content: "Cargando…"; position: absolute; top: 12px; right: 16px; padding: 4px 12px; border-radius: 99px;
+  background: var(--n-tinta); color: var(--n-papel); font-size: 13px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { [aria-busy="true"]:empty { animation: none; } }
+/* Catálogo: buscador y "Agregar" juntos encima de la lista; categorías debajo */
+.k-barra { align-items: flex-end; margin-top: 8px; }
+.k-barra .k-buscar { flex: 1 1 260px; margin: 0; }
+.k-barra .k-buscar input { width: 100%; }
+.k-categorias { margin-top: 16px; }
