@@ -127,9 +127,14 @@ await caso('landing: 8 secciones, WhatsApp y sin scroll horizontal', async () =>
     await p.setViewportSize({ width: w, height: h });
     await p.goto(BASE + '/');
     await p.waitForLoadState('networkidle');
-    for (const sel of ['.hero', '#como-funciona', '#carta-3d', '#cafes', '#gimnasios', '.estudio', '#precios', '#preguntas', '#cierre']) assert.ok(await p.$(sel), 'falta ' + sel);
+    for (const sel of ['.hero', '#como-funciona', '#negocios', '#carta-3d', '#gimnasios', '.estudio', '#precios', '#preguntas', '#cierre']) assert.ok(await p.$(sel), 'falta ' + sel);
     assert.match(await p.getAttribute('#cta', 'href'), /^https:\/\/wa\.me\/57\d{10}\?text=/);
     assert.equal(await p.locator('.faq details').count(), 6);
+    // Tu negocio (28/11/2026): una pestaña por tipo; la de gimnasios muestra el plano
+    await p.click('#neg-tab-gimnasios');
+    assert.ok(await p.isVisible('#gimnasios .neg-plano img'), 'la pestaña Gimnasios muestra el plano');
+    assert.ok(!(await p.isVisible('#carta-3d')), 'y esconde la de restaurantes');
+    await p.click('#neg-tab-restaurantes');
     assert.ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'scroll horizontal a ' + w);
     await p.screenshot({ path: DIR + nombre, fullPage: true });
     await p.close();

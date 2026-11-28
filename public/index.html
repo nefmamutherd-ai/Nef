@@ -125,6 +125,16 @@ nav .entrar:hover { text-decoration: underline; text-underline-offset: 4px; }
 .extras div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--arena); }
 .extras span { color: var(--texto-2); }
 .etiqueta-pronto { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 99px; background: var(--arena); color: var(--tinta); font-size: 12px; font-weight: 800; letter-spacing: .04em; vertical-align: middle; }
+.neg-pestanas { margin: 22px 0 26px; }
+.neg-titulo { font: 800 28px/1.15 var(--titulos); letter-spacing: -.02em; margin: 0 0 8px; }
+.neg-ventajas { margin-top: 20px; }
+.neg-ventajas h3 { margin-top: 0; }
+.neg-demos { margin: 18px 0 0; font-weight: 700; }
+.neg-demos a { color: var(--tinta); }
+.neg-plano .neg-tel { display: flex; justify-content: center; padding: 22px 0; border-radius: 20px; background: var(--arena); }
+.neg-plano .neg-tel img { width: min(62%, 230px); height: auto; aspect-ratio: 416 / 870; border-radius: 26px; border: 7px solid var(--tinta); background: var(--tinta); box-shadow: 0 18px 36px -18px rgba(29, 27, 24, .5); }
+.vt.fila img[src*="/assets/img/"] { object-fit: cover; object-position: top; }
+#negocios .neg-panel[hidden] { display: none; }
 .etiqueta-pronto.en-lista { display: table; margin: 8px 0 0; white-space: normal; line-height: 1.3; padding: 4px 12px; }
 .precio-gym { margin-top: 20px; padding: 20px; border-radius: 18px; background: var(--tinta); color: var(--papel); }
 .precio-gym h3 { margin: 0 0 12px; font: 800 22px var(--titulos, system-ui); }
@@ -381,7 +391,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
 <div class="w">
   <nav aria-label="Principal">
     <a class="logo" href="/" aria-label="Nef, inicio"><img src="/assets/marca/logo-nef.svg" alt="nef" width="96" height="36"></a>
-    <div class="links"><a href="#demos">Demos</a><a href="#como-funciona">Cómo funciona</a><a href="#carta-3d">Carta 3D</a><a href="#gimnasios">Gimnasios</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a></div>
+    <div class="links"><a href="#demos">Demos</a><a href="#como-funciona">Cómo funciona</a><a href="#negocios">Tu negocio</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a></div>
     <div class="acc"><a class="entrar" href="/panel">Entrar</a><a class="btn s js-wa" href="#cierre">Escríbenos</a></div>
   </nav>
 
@@ -460,12 +470,22 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     </div>
   </section>
 
-  <!-- 2b. La carta en 3D -->
-  <section class="sec" id="carta-3d">
-    <div class="et">Tu carta, como nunca la han visto <span class="etiqueta-nuevo">Nuevo</span></div>
-    <h2 class="t1">Tu carta en 3D.</h2>
-    <p class="lead-sec">Tus clientes giran el plato con el dedo antes de pedirlo. Hacemos tus platos estrella en 3D a partir de fotos: la instalación incluye 5 y cada plato adicional cuesta $40.000 (5 más por $150.000). Las fotos de la carta van incluidas.</p>
-    <div class="vitrina">
+  <!-- 3. Tu negocio: una pestaña por tipo de negocio, cada una con lo suyo (28/11/2026). Para agregar un tipo nuevo:
+       un botón en .neg-pestanas y su panel .neg-panel. -->
+  <section class="sec" id="negocios">
+    <div class="et">Tu negocio</div>
+    <h2 class="t1">Lo mismo que hace volver a tus clientes, con lo especial de tu negocio.</h2>
+    <p class="lead-sec">De un local o con varias sedes, todo en un mismo panel. Elige el tuyo:</p>
+    <div class="pr-pestanas neg-pestanas" role="tablist" aria-label="Tipo de negocio">
+      <button type="button" role="tab" aria-selected="true" aria-controls="carta-3d" id="neg-tab-restaurantes">Restaurantes y cafés</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="gimnasios" id="neg-tab-gimnasios">Gimnasios <span class="etiqueta-nuevo">Nuevo</span></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="otros-negocios" id="neg-tab-otros">Otro negocio</button>
+    </div>
+
+    <div class="neg-panel" id="carta-3d" role="tabpanel" aria-labelledby="neg-tab-restaurantes">
+      <h3 class="neg-titulo">Tu carta en 3D, siempre al día. <span class="etiqueta-nuevo">Nuevo</span></h3>
+      <p class="lead-sec">Tus clientes giran el plato con el dedo antes de pedirlo. Hacemos tus platos estrella en 3D a partir de fotos: la instalación incluye 5 y cada plato adicional cuesta $40.000 (5 más por $150.000). Las fotos de la carta van incluidas.</p>
+  <div class="vitrina">
       <article class="vt grande">
         <div class="visor3d" id="visor3d" style="--poster:url('/assets/demo/malteada.webp')">
           <span class="sello">3D</span>
@@ -483,36 +503,52 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
           <div><h3>Monedas con un QR</h3><p>El cajero marca lo que compró; el cliente escanea y gana por el valor real.</p></div></article>
       </div>
     </div>
-  </section>
-
-  <!-- 3. Para quién -->
-  <section class="sec" id="cafes">
-    <div class="et">Para quién</div>
-    <h2 class="t1">Para negocios que quieren que sus clientes vuelvan.</h2>
-    <p class="lead-sec">De un local o con varias sedes: restaurantes, cafés, gimnasios y más. Cada sede con sus puntos, y todo en un mismo panel. Veterinarias, muy pronto.</p>
-    <div class="nichos">
-      <article class="nicho cafe">
-        <div class="et">Restaurantes, cafés y panaderías</div>
+      <div class="nicho cafe neg-ventajas">
         <h3>La reseña llega justo después del postre.</h3>
-        <ul>
-          <li>Tu carta siempre al día: marcas "agotado" desde el celular y todas las mesas cambian.</li>
-          <li><span>Club de monedas que el cajero suma en tres segundos, con el número del cliente. <span class="etiqueta-pronto en-lista">Próximamente: la tarjeta del club en Google Wallet y Apple Wallet</span></span></li>
-          <li>El botón de reseña de Google aparece en el momento justo, después de su visita. Nunca a cambio de un premio.</li>
-          <li>WiFi, Instagram y WhatsApp en un toque: nadie vuelve a dictar la clave.</li>
-        </ul>
-        <div class="frase">"Este mes volvieron 184 clientes."<small>Así te lo dice el panel (ejemplo).</small></div>
-      </article>
-      <article class="nicho gym" id="gimnasios">
-        <div class="et">Gimnasios <span class="etiqueta-nuevo">Nuevo</span></div>
-        <h3>Sabe quién se va antes de que cancele.</h3>
-        <ul>
-          <li>Cada máquina con su punto NFC + QR: el socio acerca el celular y ve el video de cómo se usa.</li>
-          <li><span>"Encuentra tu máquina": el plano de tu gimnasio le dice dónde está cada una. <span class="etiqueta-pronto en-lista">Próximamente: plano 3D por piso</span></span></li>
-          <li>Monedas por llegar y por entrenar con el tutorial; premios que se cambian en recepción.</li>
-          <li><span>Con los colores y el estilo de tu gimnasio. <a href="/n/demo-gym">Mira la demo de Forja Gym</a> · <a href="#precios" data-gym>Ver precios para gimnasios</a>.</span></li>
-        </ul>
-        <div class="frase">"Estos 12 socios llevan 10 días sin venir."<small>Así te lo dice el panel (ejemplo).</small></div>
-      </article>
+          <ul>
+            <li>Tu carta siempre al día: marcas "agotado" desde el celular y todas las mesas cambian.</li>
+            <li><span>Club de monedas que el cajero suma en tres segundos, con el número del cliente. <span class="etiqueta-pronto en-lista">Próximamente: la tarjeta del club en Google Wallet y Apple Wallet</span></span></li>
+            <li>El botón de reseña de Google aparece en el momento justo, después de su visita. Nunca a cambio de un premio.</li>
+            <li>WiFi, Instagram y WhatsApp en un toque: nadie vuelve a dictar la clave.</li>
+          </ul>
+          <div class="frase">"Este mes volvieron 184 clientes."<small>Así te lo dice el panel (ejemplo).</small></div>
+      </div>
+      <p class="neg-demos">Pruébalo: <a href="/n/demo-cafe">Café Luna</a> · <a href="/n/demo-los-fuertes">Los Fuertes (pizzas y pastas)</a></p>
+    </div>
+
+    <div class="neg-panel" id="gimnasios" role="tabpanel" aria-labelledby="neg-tab-gimnasios" hidden>
+      <h3 class="neg-titulo">Sabe quién se va antes de que cancele.</h3>
+      <p class="lead-sec">Cada máquina con su punto: el socio acerca el celular, sabe dónde está y cómo se usa. Y tú ves quién dejó de venir.</p>
+      <div class="vitrina">
+        <article class="vt grande neg-plano">
+          <div class="neg-tel"><img src="/assets/img/plano-gym.webp" alt="Plano del gimnasio con cada máquina numerada" width="416" height="870" loading="lazy"></div>
+          <div><h3>"Encuentra tu máquina"</h3><p>El plano de tu gimnasio: "Estás aquí", cada máquina con su número y el camino para llegar. <span class="etiqueta-pronto">Próximamente: plano 3D por piso</span></p></div>
+        </article>
+        <div class="vt-lado">
+          <article class="vt fila"><img src="/assets/img/portal-gym.webp" alt="" width="416" height="870" loading="lazy">
+            <div><h3>Cada máquina con su video</h3><p>Acerca el celular a la máquina y ve cómo se usa. Si está dañada, marcas "En mantenimiento" y el socio lo ve.</p></div></article>
+          <article class="vt fila oscura"><div class="dado" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div>
+            <div><h3>Clases de toda la semana</h3><p>Hoy, mañana y cada día, con su hora, duración y cupo.</p></div></article>
+          <article class="vt fila amarilla"><div class="dado" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></div>
+            <div><h3>Tu gimnasio como app</h3><p>Con un toque queda en el celular del socio, con tus colores, para ver clases y su racha.</p></div></article>
+        </div>
+      </div>
+      <div class="nicho gym neg-ventajas">
+        <h3>Lo que gana tu gimnasio</h3>
+          <ul>
+            <li>Cada máquina con su punto NFC + QR: el socio acerca el celular y ve el video de cómo se usa.</li>
+            <li><span>"Encuentra tu máquina": el plano de tu gimnasio le dice dónde está cada una. <span class="etiqueta-pronto en-lista">Próximamente: plano 3D por piso</span></span></li>
+            <li>Monedas por llegar y por entrenar con el tutorial; premios que se cambian en recepción.</li>
+            <li><span>Con los colores y el estilo de tu gimnasio. <a href="/n/demo-gym">Mira la demo de Forja Gym</a> · <a href="#precios" data-gym>Ver precios para gimnasios</a>.</span></li>
+          </ul>
+          <div class="frase">"Estos 12 socios llevan 10 días sin venir."<small>Así te lo dice el panel (ejemplo).</small></div>
+      </div>
+    </div>
+
+    <div class="neg-panel" id="otros-negocios" role="tabpanel" aria-labelledby="neg-tab-otros" hidden>
+      <h3 class="neg-titulo">Veterinarias, barberías, salones y más: muy pronto.</h3>
+      <p class="lead-sec">Nef se adapta a cada tipo de negocio: su portal, su catálogo y su club. Si el tuyo no está aquí, cuéntanos y lo armamos contigo.</p>
+      <a class="btn p js-wa" href="#cierre">Quiero Nef para mi negocio</a>
     </div>
   </section>
 
@@ -726,6 +762,19 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     }, { rootMargin: '-45% 0px -50% 0px' });
     enlacesMenu.forEach(function (a) { var sec = document.querySelector(a.getAttribute('href')); if (sec) marcar.observe(sec); });
   }
+
+  // ── Tu negocio: una pestaña por tipo ──
+  var negTabs = Array.prototype.slice.call(document.querySelectorAll('.neg-pestanas [role=tab]'));
+  function verNegocio(id) {
+    negTabs.forEach(function (o) {
+      var si = o.getAttribute('aria-controls') === id;
+      o.setAttribute('aria-selected', si ? 'true' : 'false');
+      document.getElementById(o.getAttribute('aria-controls')).hidden = !si;
+    });
+  }
+  negTabs.forEach(function (t) { t.addEventListener('click', function () { verNegocio(t.getAttribute('aria-controls')); }); });
+  function porDireccion() { var h = location.hash.slice(1); if (h === 'gimnasios' || h === 'carta-3d' || h === 'otros-negocios') { verNegocio(h); document.getElementById('negocios').scrollIntoView(); } }
+  window.addEventListener('hashchange', porDireccion); porDireccion();
 
   // ── Precios: pestañas Restaurantes / Gimnasios ──
   var pestanas = Array.prototype.slice.call(document.querySelectorAll('.pr-pestanas [role=tab]'));
