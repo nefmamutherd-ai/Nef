@@ -272,3 +272,7 @@ a.n-btn:not(.principal):not(.secundario):not(.fantasma) { color: var(--n-papel);
 .k-barra .k-buscar { flex: 1 1 260px; margin: 0; }
 .k-barra .k-buscar input { width: 100%; }
 .k-categorias { margin-top: 16px; }
+/* Todas las barras del mismo ancho: el número de abajo ya no ensancha la suya (en celular aplastaba a las demás) */
+.n-barras > div { flex: 1 1 0; min-width: 0; }
+.n-barras span { width: 0; overflow: visible; display: flex; justify-content: center; }
+@media (max-width: 640px) { .n-barras { gap: 3px; } }

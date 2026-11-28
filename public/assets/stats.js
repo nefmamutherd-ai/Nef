@@ -126,7 +126,7 @@ export async function renderStats(cont, s) {
   if (serie.length) {
     const t = tarjeta('Visitas al portal por día', `Del ${serie[0].dia} al ${serie[serie.length - 1].dia}.`);
     const paso = serie.length > 14 ? 7 : 1;
-    t.append(barras(serie.map((x) => x.n), serie.map((x, i) => (i % paso === 0 || i === serie.length - 1 ? x.dia.slice(8, 10) : '')),
+    t.append(barras(serie.map((x) => x.n), serie.map((x, i) => ((i % paso === 0 && i < serie.length - 3) || i === serie.length - 1 ? x.dia.slice(8, 10) : '')),
       -1, serie.map((x) => `${fechaBonita(x.dia)} · ${plural(x.n, 'visita', 'visitas')}`)));
     t.append(el('p', 'n-leyenda', 'Pasa el mouse (o toca) una barra para ver cuántas visitas hubo ese día.'));
     raiz.append(t);
