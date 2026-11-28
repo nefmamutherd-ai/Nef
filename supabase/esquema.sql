@@ -2596,3 +2596,10 @@ revoke execute on function public.panel_modo_rapido(uuid) from public, anon;
 grant  execute on function public.panel_modo_rapido(uuid) to authenticated;
 revoke execute on function public.fijar_modo_rapido(uuid, boolean, int, time, time) from public, anon;
 grant  execute on function public.fijar_modo_rapido(uuid, boolean, int, time, time) to authenticated;
+
+-- =====================================================================
+--  Instalación de muchos chips (28/11/2026): cuándo se grabó y cuándo se colocó cada uno, para saber cuáles faltan.
+--  Los marca el admin (RLS de tags: solo admin escribe). Null = falta.
+-- =====================================================================
+alter table public.tags add column if not exists grabado_at timestamptz;
+alter table public.tags add column if not exists colocado_at timestamptz;

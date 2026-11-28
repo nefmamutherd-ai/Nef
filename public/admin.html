@@ -68,20 +68,26 @@
           <div class="n-campo"><label for="c-negocio">Para el negocio</label><select id="c-negocio"></select></div>
           <div class="n-campo"><label for="c-base">Nombre base</label><input id="c-base" value="Mesa"></div>
           <button class="n-btn" id="crear-tags">Crear</button>
+          <button class="n-btn secundario" id="crear-maquinas" title="Un chip por cada máquina del gimnasio que aún no tenga, ya apuntando a su video">Uno por máquina</button>
         </div>
+        <p class="n-ayuda">"Nombre base" Mesa → Mesa 1, Mesa 2… (sigue la numeración que ya exista). "Uno por máquina": para gimnasios, con el nombre de cada máquina.</p>
       </div>
       <div class="n-herramientas">
         <div class="n-campo"><label for="f-negocio">Mostrar</label><select id="f-negocio"></select></div>
+        <div class="n-campo"><label for="f-faltan">Estado</label><select id="f-faltan"><option value="">Todos</option><option value="grabar">Faltan por grabar</option><option value="colocar">Faltan por colocar</option></select></div>
         <span class="n-espacio"></span>
+        <button class="n-btn" id="b-grabar-serie" hidden title="Chrome en Android: acercas cada chip y queda grabado">Grabar en serie</button>
         <div class="n-campo"><label for="b-negocio">Asignar seleccionados a</label><select id="b-negocio"></select></div>
         <button class="n-btn secundario" id="b-asignar">Asignar</button>
         <button class="n-btn secundario" id="b-copiar">Copiar links NFC</button>
         <button class="n-btn" id="b-imprimir">Imprimir QR</button>
       </div>
+      <p class="n-ayuda" id="tags-cuenta" aria-live="polite"></p>
+      <div class="n-grabando" id="grabando" hidden role="status"><b id="grabando-nombre"></b><span id="grabando-texto">Acerca el chip al celular…</span><button class="n-btn secundario chico" id="grabando-parar">Parar</button></div>
       <div class="n-tabla-caja"><table class="n-tabla">
         <thead><tr>
           <th><input type="checkbox" id="sel-todos" aria-label="Seleccionar todos"></th>
-          <th>Código</th><th>Nombre</th><th>Negocio</th><th>Al tocar abre…</th><th>URL (si es personalizada)</th><th>Activo</th><th></th>
+          <th>Código</th><th>Nombre</th><th>Negocio</th><th>Al tocar abre…</th><th>URL (si es personalizada)</th><th>Grabado</th><th>Colocado</th><th>Activo</th><th></th>
         </tr></thead>
         <tbody id="lista-tags"></tbody>
       </table></div>
@@ -718,8 +724,21 @@ $('#n-eliminar').addEventListener('click', async () => {
 
 // ---------------- Tags ----------------
 function tagsFiltrados() {
-  const f = $('#f-negocio').value;
-  return f === '*' ? tags : tags.filter((t) => (t.negocio_id || '') === f);
+  const f = $('#f-negocio').value, falta = $('#f-faltan').value;
+  const delNegocio = f === '*' ? tags : tags.filter((t) => (t.negocio_id || '') === f);
+  const n = delNegocio.length, g = delNegocio.filter((t) => t.grabado_at).length, k = delNegocio.filter((t) => t.colocado_at).length;
+  $('#tags-cuenta').textContent = n ? `${n} chips · ${g} grabados · ${k} colocados${g < n ? ` · faltan ${n - g} por grabar` : ''}${k < n ? ` · faltan ${n - k} por colocar` : ''}` : '';
+  return delNegocio.filter((t) => (falta === 'grabar' ? !t.grabado_at : falta === 'colocar' ? !t.colocado_at : true));
+}
+// Web NFC (solo Chrome en Android): escribe el link del chip y lo marca como grabado
+const conNFC = 'NDEFReader' in window;
+async function grabarChip(t) {
+  const lector = new window.NDEFReader();
+  await lector.write({ records: [{ recordType: 'url', data: linkNFC(t.codigo) }] });
+  const ahora = new Date().toISOString();
+  const { error: err } = await sb.from('tags').update({ grabado_at: ahora }).eq('id', t.id);
+  if (err) throw err;
+  t.grabado_at = ahora;
 }
 // Destino "producto": elegir la máquina del mismo negocio del tag
 function selectProducto(t) {
@@ -731,7 +750,7 @@ function pintarTags() {
   const lista = tagsFiltrados();
   const tb = $('#lista-tags');
   $('#sel-todos').checked = false;
-  if (!lista.length) { tb.innerHTML = '<tr><td colspan="8"><div class="n-vacio"><b>No hay tags aquí</b>Créalos arriba.</div></td></tr>'; return; }
+  if (!lista.length) { tb.innerHTML = '<tr><td colspan="10"><div class="n-vacio"><b>No hay tags aquí</b>Créalos arriba.</div></td></tr>'; return; }
   const optsDest = (sel) => Object.entries(DESTINOS).map(([k, l]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${l}</option>`).join('');
   tb.innerHTML = lista.map((t) => `<tr data-id="${esc(t.id)}">
       <td><input type="checkbox" class="sel" aria-label="Seleccionar"></td>
@@ -740,8 +759,10 @@ function pintarTags() {
       <td><div class="n-campo"><select data-campo="negocio_id" aria-label="Negocio">${opcionesNegocio()}</select></div></td>
       <td><div class="n-campo"><select data-campo="destino" aria-label="Destino">${optsDest(t.destino)}</select></div></td>
       <td><div class="n-campo">${t.destino === 'producto' ? selectProducto(t) : `<input data-campo="url_personalizada" type="url" value="${esc(t.url_personalizada || '')}" placeholder="https://…" aria-label="URL" ${t.destino === 'url' ? '' : 'disabled'}>`}</div></td>
+      <td><input type="checkbox" data-marca="grabado_at" aria-label="Grabado" ${t.grabado_at ? 'checked' : ''}></td>
+      <td><input type="checkbox" data-marca="colocado_at" aria-label="Colocado" ${t.colocado_at ? 'checked' : ''}></td>
       <td><input type="checkbox" data-campo="activo" aria-label="Activo" ${t.activo ? 'checked' : ''}></td>
-      <td><button class="n-btn secundario chico" data-copiar="${esc(t.codigo)}" title="Copiar el link para grabar en el chip">Link NFC</button></td>
+      <td class="n-acciones-fila">${conNFC ? `<button class="n-btn chico" data-grabar="${esc(t.id)}">Grabar</button>` : ''}<button class="n-btn secundario chico" data-copiar="${esc(t.codigo)}" title="Copiar el link para grabar en el chip">Link NFC</button></td>
     </tr>`).join('');
   tb.querySelectorAll('tr[data-id]').forEach((tr) => {
     const t = tags.find((x) => x.id === tr.dataset.id);
@@ -749,6 +770,21 @@ function pintarTags() {
     tr.querySelectorAll('[data-campo]').forEach((el) => el.addEventListener('change', () => guardarTag(tr, el)));
   });
   tb.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', () => copiar(linkNFC(b.dataset.copiar), 'Link NFC copiado — pégalo en NFC Tools')));
+  // Grabado / colocado de un toque (se guarda la fecha; desmarcar la borra)
+  tb.querySelectorAll('[data-marca]').forEach((chk) => chk.addEventListener('change', async () => {
+    const t = tags.find((x) => x.id === chk.closest('tr').dataset.id), campo = chk.dataset.marca;
+    const valor = chk.checked ? new Date().toISOString() : null;
+    const { error: err } = await sb.from('tags').update({ [campo]: valor }).eq('id', t.id);
+    if (err) { chk.checked = !chk.checked; toast('No se guardó: ' + err.message); return; }
+    t[campo] = valor; toast(chk.checked ? (campo === 'grabado_at' ? 'Marcado como grabado' : 'Marcado como colocado') : 'Desmarcado');
+    tagsFiltrados();
+  }));
+  tb.querySelectorAll('[data-grabar]').forEach((b) => b.addEventListener('click', async () => {
+    const t = tags.find((x) => x.id === b.dataset.grabar);
+    b.disabled = true; b.textContent = 'Acerca el chip…';
+    try { await grabarChip(t); toast(`${t.nombre || t.codigo}: grabado`); pintarTags(); }
+    catch (e) { toast('No se grabó: ' + (e.message || e)); b.disabled = false; b.textContent = 'Grabar'; }
+  }));
 }
 
 async function guardarTag(tr, el) {
@@ -766,6 +802,27 @@ async function guardarTag(tr, el) {
 }
 
 $('#f-negocio').addEventListener('change', pintarTags);
+$('#f-faltan').addEventListener('change', pintarTags);
+// Grabar en serie: recorre los que faltan por grabar (de lo que está a la vista), uno tras otro
+$('#b-grabar-serie').hidden = !conNFC;
+let serieViva = false;
+$('#grabando-parar').addEventListener('click', () => { serieViva = false; $('#grabando').hidden = true; });
+$('#b-grabar-serie').addEventListener('click', async () => {
+  const faltan = tagsFiltrados().filter((t) => !t.grabado_at);
+  if (!faltan.length) return toast('No falta ninguno por grabar aquí');
+  serieViva = true; $('#grabando').hidden = false;
+  let hechos = 0;
+  for (const t of faltan) {
+    if (!serieViva) break;
+    $('#grabando-nombre').textContent = `${t.nombre || t.codigo} (${hechos + 1} de ${faltan.length})`;
+    $('#grabando-texto').textContent = 'Acerca el chip al celular…';
+    try { await grabarChip(t); hechos++; try { navigator.vibrate && navigator.vibrate(60); } catch (e) { /* nada */ } }
+    catch (e) { $('#grabando-texto').textContent = 'No se grabó: ' + (e.message || e) + '. Vuelve a acercarlo.'; await new Promise((r) => setTimeout(r, 1500)); if (serieViva) faltan.splice(faltan.indexOf(t) + 1, 0, t); }
+  }
+  serieViva = false; $('#grabando').hidden = true;
+  toast(`${hechos} chip${hechos === 1 ? '' : 's'} grabado${hechos === 1 ? '' : 's'}`);
+  pintarTags();
+});
 $('#sel-todos').addEventListener('change', (e) => document.querySelectorAll('#lista-tags .sel').forEach((c) => (c.checked = e.target.checked)));
 const seleccionados = () => [...document.querySelectorAll('#lista-tags .sel:checked')].map((c) => tags.find((t) => t.id === c.closest('tr').dataset.id));
 
@@ -781,6 +838,21 @@ $('#crear-tags').addEventListener('click', async () => {
   if (err) { toast('No se pudieron crear: ' + err.message); return; }
   toast(`${cant} tag${cant > 1 ? 's' : ''} creado${cant > 1 ? 's' : ''}`);
   $('#f-negocio').value = negocio_id || '';
+  recargar();
+});
+
+$('#crear-maquinas').addEventListener('click', async () => {
+  const negocio_id = $('#c-negocio').value || null;
+  if (!negocio_id) return toast('Elige el gimnasio en "Para el negocio"');
+  const conChip = new Set(tags.filter((t) => t.destino === 'producto').map((t) => t.producto_id));
+  const maquinas = productos.filter((p) => p.negocio_id === negocio_id && p.tipo === 'maquina' && p.activo !== false && !conChip.has(p.id));
+  if (!maquinas.length) return toast('Todas las máquinas de este negocio ya tienen su chip');
+  $('#crear-maquinas').disabled = true;
+  const { error: err } = await sb.from('tags').insert(maquinas.map((p) => ({ negocio_id, nombre: p.nombre, destino: 'producto', producto_id: p.id })));
+  $('#crear-maquinas').disabled = false;
+  if (err) return toast('No se pudieron crear: ' + err.message);
+  toast(`${maquinas.length} chip${maquinas.length === 1 ? '' : 's'} creado${maquinas.length === 1 ? '' : 's'}, uno por máquina`);
+  $('#f-negocio').value = negocio_id;
   recargar();
 });
 

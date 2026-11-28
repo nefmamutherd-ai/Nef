@@ -276,3 +276,10 @@ a.n-btn:not(.principal):not(.secundario):not(.fantasma) { color: var(--n-papel);
 .n-barras > div { flex: 1 1 0; min-width: 0; }
 .n-barras span { width: 0; overflow: visible; display: flex; justify-content: center; }
 @media (max-width: 640px) { .n-barras { gap: 3px; } }
+
+/* Admin › Tags: grabando chips en serie (28/11/2026) */
+.n-grabando { position: sticky; top: 72px; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0; padding: 14px 18px;
+  border-radius: 14px; background: var(--n-tinta); color: var(--n-papel); }
+.n-grabando[hidden] { display: none; }
+.n-grabando span { flex: 1; opacity: .85; }
+.n-acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; }
