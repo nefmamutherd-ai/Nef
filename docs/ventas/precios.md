@@ -41,6 +41,7 @@ Instalación a **$120.000** y mensualidad congelada por 12 meses.
 - Precios en pesos colombianos.
 
 ## Lo que NO va en los planes (todavía)
+- **Tarjeta del club en Google Wallet y Apple Wallet**: **próximamente** (anunciado en la landing el 28/11/2026). Irá en el Plan Club.
 - **"Verlo en tu mesa"** (realidad aumentada): **próximamente**, apagado por ahora (27/11/2026). No se promete en los planes.
 - Nef **no toma pedidos** desde la mesa.
 

@@ -6,7 +6,7 @@ export function onRequestGet({ env }) {
   const marca = esc(env.MARCA || 'Nef');
   const wa = waLink(env.CONTACTO_WHATSAPP);
   const msg = encodeURIComponent(`Hola, vi ${env.MARCA || 'Nef'} en un negocio y quiero información`);
-  return html(`<!doctype html><html lang="es"><head><meta charset="utf-8">
+  return html(`<!doctype html><html lang="es"><head><meta charset="utf-8"><link rel="icon" href="/assets/marca/icono-app-nef.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>${marca}</title>
 <link rel="stylesheet" href="/assets/nef-ui.css">

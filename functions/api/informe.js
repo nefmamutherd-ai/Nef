@@ -4,7 +4,7 @@
 import { rpc, html, redirigir, cabecerasSupabase } from '../../lib/util.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const noDisponible = () => html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const noDisponible = () => html(`<!doctype html><meta charset="utf-8"><link rel="icon" href="/assets/marca/icono-app-nef.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Informe</title><link rel="stylesheet" href="/assets/nef-ui.css"><body class="nef"><main class="n-contenido">
 <div class="n-tarjeta n-vacio"><b>Este informe no está disponible</b>Pídele a Nef un link nuevo.</div></main></body>`, 404);
 

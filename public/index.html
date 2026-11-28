@@ -6,7 +6,7 @@
 <title>Nef · clientes que vuelven</title>
 <meta name="description" content="Un punto NFC y QR en la mesa, la recepción o la máquina. Tu cliente ve tu carta, junta monedas y te deja la reseña. Tú sabes quién dejó de venir. Un producto de Mamut Herd.">
 <meta name="theme-color" content="#F5F1EA">
-<link rel="icon" href="/assets/marca/icono-app-nef.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/marca/icono-app-nef.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/assets/marca/icono-app-nef.png">
 <link rel="preload" href="/assets/fuentes/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/api/config"></script>
@@ -419,6 +419,14 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
         </a>
         <button type="button" class="demo-qr" data-url="/n/demo-cafe" data-nombre="Café Luna" aria-label="Mostrar el QR de Café Luna"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg><span>QR</span></button>
       </div>
+      <!-- TEMPORAL (28/11/2026, pedido de Jacobo para mostrarla a Los Fuertes): quitar o reemplazar cuando sea cliente. -->
+      <div class="demo-item">
+        <a class="demo-card" href="/n/demo-los-fuertes" data-demo>
+          <img src="/assets/demo/pasta.webp" alt="" width="600" height="600" loading="lazy">
+          <div><small>Restaurante · demostración</small><b>Los Fuertes</b><span>Pizzas y pastas: su carta completa con su estilo, platos en 3D y club.</span></div>
+        </a>
+        <button type="button" class="demo-qr" data-url="/n/demo-los-fuertes" data-nombre="Los Fuertes" aria-label="Mostrar el QR de Los Fuertes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg><span>QR</span></button>
+      </div>
       <div class="demo-item">
         <a class="demo-card gym" href="/n/demo-gym" data-demo>
           <img class="demo-gym-img" src="/assets/demo/gym/industrial/prensa-45.webp" alt="" width="240" height="240" loading="lazy">
@@ -488,7 +496,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
         <h3>La reseña llega justo después del postre.</h3>
         <ul>
           <li>Tu carta siempre al día: marcas "agotado" desde el celular y todas las mesas cambian.</li>
-          <li>Club de monedas que el cajero suma en tres segundos, con el número del cliente.</li>
+          <li><span>Club de monedas que el cajero suma en tres segundos, con el número del cliente. <span class="etiqueta-pronto en-lista">Próximamente: la tarjeta del club en Google Wallet y Apple Wallet</span></span></li>
           <li>El botón de reseña de Google aparece en el momento justo, después de su visita. Nunca a cambio de un premio.</li>
           <li>WiFi, Instagram y WhatsApp en un toque: nadie vuelve a dictar la clave.</li>
         </ul>
@@ -567,7 +575,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
           <h3>Plan Club</h3>
           <div class="valor">$95.000 <small>/ mes</small></div>
           <div class="anual">o $950.000 al año · pagas 10 meses</div>
-          <ul class="incluye"><li>Todo lo del Plan Portal</li><li>Club de monedas y premios</li><li>Caja con PIN y cobro con QR</li><li>Clientes en riesgo y WhatsApp listo para escribirles</li></ul>
+          <ul class="incluye"><li>Todo lo del Plan Portal</li><li>Club de monedas y premios</li><li>Tarjeta del club en Google Wallet y Apple Wallet <span class="etiqueta-pronto">Próximamente</span></li><li>Caja con PIN y cobro con QR</li><li>Clientes en riesgo y WhatsApp listo para escribirles</li></ul>
         </article>
       </div>
       <div class="pr-instalacion"><div><b>Instalación</b><span>Pago único · hasta 10 puntos NFC + QR, placa de caja y tu carta montada</span></div><strong>$250.000</strong></div>
