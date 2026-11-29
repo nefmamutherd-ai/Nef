@@ -456,6 +456,10 @@ await caso('máquina sin video → 3D animado; plano del gimnasio: buscar una m�
     await p.fill('#buscar', 'prensa');
     await p.waitForSelector('#elegida:not([hidden])');
     assert.equal(await p.getAttribute('#el-ir', 'href'), `/n/${slug}/p/${prod.id}`);
+    // Modo 3D (29/11/2026): el mismo plano como maqueta, con la máquina elegida resaltada
+    await p.click('.pl-modos [data-modo="3d"]');
+    assert.ok(await p.isVisible('.pl-bloque.activa'), 'en 3D la máquina elegida sale como bloque resaltado');
+    await p.click('.pl-modos [data-modo="2d"]');
     await sinScrollHorizontal(p);
     await p.screenshot({ path: DIR + 'gym-plano.png' });
   }

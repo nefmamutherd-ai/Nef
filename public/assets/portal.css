@@ -1435,3 +1435,147 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 [data-tema="industrial"] .pt-hoja { background: #1D1915; color: var(--tinta); }
 [data-tema="industrial"] .pt-firma img { filter: invert(1) brightness(1.6); }
 @media (prefers-reduced-motion: reduce) { [data-tema="industrial"] body.pt::after, [data-tema="industrial"] .pt-inicio .pt-boton.principal { animation: none; } }
+
+/* ═══════════════ Nichos nuevos (28/11/2026) ═══════════════ */
+/* Tu turno / ¿Cómo va mi moto? (común): tiquete con el número y etapas que se van llenando */
+.pt-turno-tomar { display: grid; gap: 14px; margin-top: 8px; }
+.pt-turno-tomar .pt-campo { display: grid; gap: 6px; }
+.pt-turno-tomar .pt-campo span { font-size: 14px; font-weight: 700; color: var(--tinta-2); }
+.pt-turno-tomar input { min-height: 52px; padding: 0 16px; border-radius: var(--r-medio, 14px); border: 1.5px solid var(--linea); background: var(--tarjeta); color: var(--tinta); font: 500 18px var(--sans); }
+.pt-turno-ficha { position: relative; margin: 8px auto 22px; width: min(100%, 300px); padding: 22px 20px 20px; text-align: center; border-radius: 14px;
+  background: var(--tarjeta); box-shadow: 0 18px 34px -22px rgba(0, 0, 0, .45), inset 0 0 0 1.5px var(--linea); }
+.pt-turno-ficha::before, .pt-turno-ficha::after { content: ""; position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: var(--papel); box-shadow: inset 0 0 0 1.5px var(--linea); }
+.pt-turno-ficha::before { left: -11px; } .pt-turno-ficha::after { right: -11px; }
+.pt-turno-ficha small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--tinta-3); }
+.pt-turno-ficha b { display: block; font: 800 72px/1 var(--serif); letter-spacing: -.02em; color: var(--marca); margin: 6px 0 4px; }
+.pt-turno-ficha span { display: block; font-size: 15px; color: var(--tinta-2); min-height: 1em; }
+.pt-etapas { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 0; }
+.pt-etapas li { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 0 10px 4px; font-weight: 700; color: var(--tinta-3); }
+.pt-etapas li i { position: relative; z-index: 1; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--papel); box-shadow: inset 0 0 0 3px var(--linea); transition: background .3s, box-shadow .3s; }
+.pt-etapas li:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 32px; bottom: -10px; width: 3px; background: var(--linea); }
+.pt-etapas li.hecha { color: var(--tinta-2); }
+.pt-etapas li.hecha i { background: var(--marca); box-shadow: none; }
+.pt-etapas li.hecha:not(:last-child)::before { background: var(--marca); }
+.pt-etapas li.ahora { color: var(--tinta); font-size: 19px; }
+.pt-etapas li.ahora i { background: var(--marca); box-shadow: 0 0 0 6px color-mix(in srgb, var(--marca) 25%, transparent); animation: pt-latido 1.4s ease-in-out infinite; }
+@keyframes pt-latido { 50% { box-shadow: 0 0 0 11px color-mix(in srgb, var(--marca) 8%, transparent); } }
+.pt-turno-estado { font-size: 17px; font-weight: 700; text-align: center; color: var(--tinta-2); min-height: 1.4em; }
+.pt-turno-listo { display: flex; align-items: center; gap: 12px; margin: 8px 0 16px; padding: 16px 18px; border-radius: var(--r-grande, 18px); background: var(--marca); color: var(--sobre-marca); font-size: 18px; animation: pt-sube .5s cubic-bezier(.2, .8, .2, 1) both; }
+.pt-turno-listo[hidden] { display: none; }
+.pt-turno-listo svg { flex: none; width: 28px; height: 28px; }
+.pt-turno.listo .pt-turno-ficha b { animation: pt-latido-num 1s ease-in-out 3; }
+@keyframes pt-latido-num { 50% { transform: scale(1.12); } }
+/* Caja: la lista de turnos de hoy */
+.pt-turno-fila { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.pt-turno-fila b { display: block; font-size: 17px; }
+.pt-turno-fila small { display: block; color: var(--tinta-2); }
+.pt-turno-fila .pt-accion { width: auto; min-height: 44px; padding: 0 14px; font-size: 14px; }
+.pt-turno-fila.fin { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .pt-etapas li.ahora i, .pt-turno.listo .pt-turno-ficha b { animation: none; } }
+
+/* ── Barbería: crema, tinta negra y el rojo y azul del poste de barbero ── */
+[data-tema="barberia"] {
+  --papel: #F3EEE6; --papel-hondo: #E7DFD2; --tarjeta: #FBF8F2; --linea: #D8CDBB; --linea-fina: #E4DACA;
+  --tinta: #14161C; --tinta-2: #4A4A50; --tinta-3: #7C7A78;
+  --marca: #C8312B; --sobre-marca: #FFFFFF; --azul-poste: #23406E;
+  --oro: #C89B3C; --oro-suave: #F3E6C6; --oro-tinta: #5E4512;
+  --ok: #2F7A46; --ok-suave: #DCEFE2; --alerta: #B3261E; --alerta-suave: #F8E3E0;
+  --serif: "Barlow Condensed", system-ui, sans-serif; --peso-titulo: 800;
+  --r-medio: 8px; --r-grande: 10px; --r-chico: 4px;
+  --poste: repeating-linear-gradient(-45deg, #C8312B 0 12px, #FBF8F2 12px 24px, #23406E 24px 36px, #FBF8F2 36px 48px);
+}
+[data-tema="barberia"] body.pt { background: var(--papel); }
+[data-tema="barberia"] :is(.pt-mancha, .pt-doodle) { display: none !important; }
+[data-tema="barberia"] :is(.pt-cabeza h1, .pt-barra h1, .pt-hoja h2, .pt-accion, .pt-categoria) { text-transform: uppercase; letter-spacing: .02em; }
+[data-tema="barberia"] .pt-inicio .pt-portada { position: relative; padding-top: 26px; text-align: center; }
+[data-tema="barberia"] .pt-inicio .pt-portada::before { content: ""; display: block; height: 14px; margin: calc(var(--e-24) * -1) calc(var(--e-24) * -1) 24px; background: var(--poste); background-size: 68px 68px; animation: barberia-poste 6s linear infinite; }
+@keyframes barberia-poste { to { background-position: 68px 0; } }
+[data-tema="barberia"] .pt-inicio .pt-logo { border-radius: 50%; background: var(--tinta); color: var(--papel); box-shadow: 0 0 0 4px var(--papel), 0 0 0 6px var(--tinta); font-family: var(--serif); }
+[data-tema="barberia"] .pt-inicio .pt-cabeza h1 { font: 800 50px/.95 var(--serif); letter-spacing: .01em; }
+[data-tema="barberia"] .pt-inicio .pt-filete { color: var(--marca); }
+[data-tema="barberia"] .pt-inicio .pt-boton { border-radius: var(--r-grande); background: var(--tarjeta); border: 2px solid var(--tinta); box-shadow: 4px 4px 0 var(--tinta); }
+[data-tema="barberia"] .pt-inicio .pt-boton > span { font: 800 22px/1.05 var(--serif); text-transform: uppercase; letter-spacing: .02em; }
+[data-tema="barberia"] .pt-inicio .pt-boton > .pt-ico { border-radius: 50%; background: var(--tinta); color: var(--papel); }
+[data-tema="barberia"] .pt-inicio .pt-boton.principal { position: relative; overflow: hidden; background: var(--tinta); color: var(--papel); padding-left: 34px; }
+[data-tema="barberia"] .pt-inicio .pt-boton.principal::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: var(--poste); background-size: 68px 68px; animation: barberia-poste 4s linear infinite; }
+[data-tema="barberia"] .pt-inicio .pt-boton.principal > .pt-ico { background: var(--marca); color: #fff; }
+[data-tema="barberia"] .pt-baldosa { border: 2px solid var(--tinta); box-shadow: 4px 4px 0 var(--tinta); background: var(--tarjeta); border-radius: var(--r-grande); }
+[data-tema="barberia"] .pt-turno-ficha { border-radius: 4px; box-shadow: 4px 4px 0 var(--tinta), inset 0 0 0 2px var(--tinta); }
+[data-tema="barberia"] .pt-turno-ficha b { color: var(--tinta); }
+[data-tema="barberia"] .pt-turno-ficha::before, [data-tema="barberia"] .pt-turno-ficha::after { box-shadow: inset 0 0 0 2px var(--tinta); }
+[data-tema="barberia"] .pt-turno-ficha small::after { content: ""; display: block; height: 8px; margin: 8px -20px 0; background: var(--poste); background-size: 68px 68px; }
+[data-tema="barberia"] .pt-seccion .pt-prod .pt-foto, [data-tema="barberia"] .pt-estrella img { background: #F3EEE6; }
+@media (prefers-reduced-motion: reduce) { [data-tema="barberia"] .pt-inicio .pt-portada::before, [data-tema="barberia"] .pt-inicio .pt-boton.principal::before { animation: none; } }
+
+/* ── Lavadero: agua, espuma y el amarillo de las señales ── */
+[data-tema="lavadero"] {
+  --papel: #EAF6F8; --papel-hondo: #D6EEF2; --tarjeta: #FFFFFF; --linea: #BFE0E6; --linea-fina: #D3EBEF;
+  --tinta: #0B2A33; --tinta-2: #3C5C66; --tinta-3: #6E8C94;
+  --marca: #0E7C8C; --sobre-marca: #FFFFFF; --senal: #FFD23F;
+  --oro: #FFC21A; --oro-suave: #FFF2C7; --oro-tinta: #5A4200;
+  --ok: #138A4A; --ok-suave: #DDF3E5; --alerta: #C8321E; --alerta-suave: #FBE3DF;
+  --serif: "Kanit", system-ui, sans-serif; --peso-titulo: 700;
+  --r-medio: 16px; --r-grande: 22px;
+}
+[data-tema="lavadero"] body.pt { background: linear-gradient(180deg, #0E7C8C 0 230px, var(--papel) 230px); }
+[data-tema="lavadero"] :is(.pt-mancha, .pt-doodle) { display: none !important; }
+/* Burbujas que suben */
+[data-tema="lavadero"] body.pt::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .95) 0 3px, rgba(255, 255, 255, .25) 4px 9px, transparent 10px),
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .9) 0 2px, rgba(255, 255, 255, .2) 3px 6px, transparent 7px);
+  background-size: 140px 220px, 90px 160px; background-position: 30px 0, 70px 60px; animation: lavadero-burbujas 18s linear infinite; }
+@keyframes lavadero-burbujas { to { background-position: 30px -660px, 70px -420px; } }
+[data-tema="lavadero"] main.pt-pagina { position: relative; z-index: 1; }
+[data-tema="lavadero"] .pt-inicio .pt-portada { color: #fff; text-align: center; padding-bottom: 34px; position: relative; }
+[data-tema="lavadero"] .pt-inicio .pt-portada::after { content: ""; position: absolute; left: calc(var(--e-24) * -1); right: calc(var(--e-24) * -1); bottom: -2px; height: 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 34' preserveAspectRatio='none'%3E%3Cpath d='M0 20c50-18 100-18 150 0s100 18 150 0 70-12 100-6v20H0z' fill='%23EAF6F8'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+[data-tema="lavadero"] .pt-inicio .pt-cabeza h1 { color: #fff; font: 700 italic 46px/1 var(--serif); letter-spacing: -.01em; }
+[data-tema="lavadero"] .pt-inicio .pt-portada .pt-versalitas, [data-tema="lavadero"] .pt-inicio .pt-lugar { color: #DFF5F8; }
+[data-tema="lavadero"] .pt-inicio .pt-logo { background: var(--senal); color: var(--tinta); border-radius: 22px; font-family: var(--serif); font-style: italic; }
+[data-tema="lavadero"] .pt-inicio .pt-filete { color: var(--senal); }
+[data-tema="lavadero"] .pt-inicio .pt-boton { border-radius: var(--r-grande); border: 0; background: #fff; box-shadow: 0 14px 28px -18px rgba(11, 42, 51, .45); }
+[data-tema="lavadero"] .pt-inicio .pt-boton > span { font: 700 21px/1.1 var(--serif); }
+[data-tema="lavadero"] .pt-inicio .pt-boton > .pt-ico { border-radius: 50%; background: var(--papel-hondo); color: var(--marca); }
+[data-tema="lavadero"] .pt-inicio .pt-boton.principal { background: var(--tinta); color: #fff; }
+[data-tema="lavadero"] .pt-inicio .pt-boton.principal > .pt-ico { background: var(--senal); color: var(--tinta); }
+[data-tema="lavadero"] .pt-baldosa { border-radius: var(--r-grande); background: #fff; box-shadow: 0 14px 28px -18px rgba(11, 42, 51, .45); border: 0; }
+[data-tema="lavadero"] .pt-turno-ficha b { color: var(--tinta); font-style: italic; }
+[data-tema="lavadero"] .pt-etapas li.hecha i, [data-tema="lavadero"] .pt-etapas li.ahora i { background: var(--marca); }
+[data-tema="lavadero"] .pt-turno-listo { background: var(--senal); color: var(--tinta); }
+[data-tema="lavadero"] .pt-barra h1, [data-tema="lavadero"] .pt-barra .pt-volver { color: #fff; }
+@media (prefers-reduced-motion: reduce) { [data-tema="lavadero"] body.pt::after { animation: none; } }
+/* Lavadero (ajuste 29/11): la portada es un bloque de agua completo (el nombre nunca queda blanco sobre claro) */
+[data-tema="lavadero"] body.pt { background: var(--papel); }
+[data-tema="lavadero"] .pt-inicio .pt-portada { margin: calc(var(--e-24) * -1) calc(var(--e-24) * -1) 22px; padding: 34px 24px 48px; background: var(--marca); }
+[data-tema="lavadero"] .pt-inicio .pt-cabeza h1 { font-size: clamp(34px, 10vw, 46px); }
+[data-tema="lavadero"] .pt-barra h1, [data-tema="lavadero"] .pt-barra .pt-volver { color: var(--tinta); }
+[data-tema="lavadero"] .pt-carta-cabeza h1, [data-tema="lavadero"] .pt-turno .pt-barra h1 { color: var(--marca); font-style: italic; }
+/* Barbería y lavadero: sin el círculo de foto vacío en los servicios que no tienen foto */
+:is([data-tema="barberia"], [data-tema="lavadero"]) .pt-seccion .pt-prod:not(.pt-estrella) span.pt-foto { display: none; }
+
+/* ── "Encuentra tu máquina" grande, 2D / 3D (29/11/2026) ── */
+.pl-modos { display: inline-flex; gap: 4px; margin: 0 0 10px; padding: 4px; border-radius: 99px; background: var(--papel-hondo, rgba(0,0,0,.06)); }
+.pl-modos button { min-width: 64px; min-height: 40px; border: 0; border-radius: 99px; background: none; color: var(--tinta-2); font: 800 15px var(--sans); cursor: pointer; }
+.pl-modos button[aria-pressed="true"] { background: var(--marca); color: var(--sobre-marca); }
+.pl-mueble { fill: color-mix(in srgb, var(--tinta) 10%, transparent); stroke: color-mix(in srgb, var(--tinta) 18%, transparent); stroke-width: 1; }
+.pl-colchoneta { rx: 4; }
+.pl-casillero { fill: color-mix(in srgb, var(--tinta) 16%, transparent); }
+.pl-escena { position: relative; }
+.pl-mesa { position: relative; --giro: -24deg; }
+.pl-bloques { display: none; }
+.pl-ayuda3d { margin: 6px 0 0; text-align: center; font-size: 14px; color: var(--tinta-2); }
+/* 3D: el plano se inclina y las máquinas se levantan como bloques */
+.pl-marco.tres { overflow: hidden; }
+.pl-marco.tres .pl-escena { perspective: 1100px; padding: 8% 0 4%; touch-action: pan-y; cursor: grab; }
+.pl-marco.tres .pl-mesa { transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(var(--giro)) scale(.86); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.pl-marco.tres .pl-svg .pl-maq { opacity: 0; pointer-events: none; }
+.pl-marco.tres .pl-bloques { display: block; position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.pl-bloque { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); padding: 0; border: 0; background: none; transform-style: preserve-3d; pointer-events: auto; cursor: pointer; }
+.pl-bloque i { position: absolute; display: block; }
+.pl-bloque .techo { inset: 0; transform: translateZ(var(--z)); border-radius: 4px; background: var(--tinta); color: var(--papel); display: grid; place-items: center; font: 800 12px var(--sans); font-style: normal; }
+.pl-bloque .frente { left: 0; right: 0; top: 100%; height: var(--z); transform-origin: top; transform: rotateX(90deg); background: color-mix(in srgb, var(--tinta) 78%, #000); }
+.pl-bloque .lado { top: 0; bottom: 0; left: 100%; width: var(--z); transform-origin: left; transform: rotateY(-90deg); background: color-mix(in srgb, var(--tinta) 62%, #000); }
+.pl-bloque.activa .techo { background: var(--marca); color: var(--sobre-marca); }
+.pl-bloque.activa .frente, .pl-bloque.activa .lado { background: color-mix(in srgb, var(--marca) 70%, #000); }
+.pl-bloque.mant .techo { opacity: .45; }
+@media (prefers-reduced-motion: reduce) { .pl-marco.tres .pl-mesa { transition: none; } }

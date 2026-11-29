@@ -197,6 +197,28 @@ insert into public.productos (id, negocio_id, tipo, nombre, descripcion, pasos, 
    '["Toma el par con la espalda recta, doblando las rodillas","Codos pegados al cuerpo y sin balancearte","Devuélvelas a su lugar, de la más liviana a la más pesada"]', 3)
 on conflict (id) do nothing;
 
+-- Gimnasio grande (29/11/2026): más máquinas para el plano 2D/3D (sin video ni 3D: muestran sus pasos)
+insert into public.productos (id, negocio_id, tipo, nombre, descripcion, pasos, orden) values
+  ('d0000000-0000-4000-8000-00000000b108', 'd0000000-0000-4000-8000-0000000000a2', 'maquina', 'Sentadilla Smith', 'Piernas y glúteos con barra guiada',
+   '["Barra sobre los hombros, no sobre el cuello","Baja hasta que los muslos queden paralelos","Sube empujando con los talones"]', 8),
+  ('d0000000-0000-4000-8000-00000000b109', 'd0000000-0000-4000-8000-0000000000a2', 'maquina', 'Curl femoral', 'Parte de atrás del muslo',
+   '["El rodillo justo encima de los talones","Dobla las rodillas sin levantar la cadera","Vuelve despacio"]', 9),
+  ('d0000000-0000-4000-8000-00000000b110', 'd0000000-0000-4000-8000-0000000000a2', 'maquina', 'Abductores', 'Cadera y glúteo medio',
+   '["Espalda pegada al espaldar","Abre las piernas con control","Ciérralas sin soltar el peso de golpe"]', 10),
+  ('d0000000-0000-4000-8000-00000000b111', 'd0000000-0000-4000-8000-0000000000a2', 'maquina', 'Polea cruzada', 'Pecho y hombros',
+   '["Un paso adelante, codos un poco doblados","Junta las manos frente al pecho","Regresa abriendo despacio"]', 11),
+  ('d0000000-0000-4000-8000-00000000b112', 'd0000000-0000-4000-8000-0000000000a2', 'maquina', 'Aperturas (pec deck)', 'Pecho',
+   '["Codos a la altura de los hombros","Junta los brazos al frente","Abre sin pasar la línea del cuerpo"]', 12),
+  ('d0000000-0000-4000-8000-00000000b113', 'd0000000-0000-4000-8000-0000000000a2', 'maquina', 'Bicicleta estática', 'Cardio',
+   '["Ajusta el sillín a la altura de la cadera","Empieza con poca resistencia","Pedalea al ritmo de la clase o 20 minutos"]', 13),
+  ('d0000000-0000-4000-8000-00000000b114', 'd0000000-0000-4000-8000-0000000000a2', 'maquina', 'Elíptica', 'Cardio sin impacto',
+   '["Pies completos en los pedales","Empuja y hala con los brazos","Mantén la espalda recta"]', 14),
+  ('d0000000-0000-4000-8000-00000000b115', 'd0000000-0000-4000-8000-0000000000a2', 'maquina', 'Banco plano', 'Pecho con barra',
+   '["Ojos debajo de la barra","Baja la barra al pecho, controlada","Empuja y pide a alguien que te ayude con peso alto"]', 15),
+  ('d0000000-0000-4000-8000-00000000b116', 'd0000000-0000-4000-8000-0000000000a2', 'maquina', 'Rack de sentadilla', 'Piernas con barra libre',
+   '["Ajusta los seguros a la altura correcta","Barra en la parte alta de la espalda","Baja con la espalda recta y sube"]', 16)
+on conflict (id) do nothing;
+
 -- Copia para la reunión con REPS (gimnasio de Bogotá, prospecto): SOLO su nombre en texto y su morado; sin su logo
 -- ni fotos suyas. Marcada como demostración de Nef y sin indexar (lib/portal.js: slugs demo-* llevan noindex).
 -- Se entra por /n/demo-reps. Los productos y premios son copia de Forja Gym con ids fijos (md5), así es idempotente.

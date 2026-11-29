@@ -74,7 +74,7 @@ ${fondoVivo(n.sector)}
     <h1>${esc(titulo)}</h1>
     <div class="pt-filete" aria-hidden="true"><i></i></div>
     <button type="button" class="pt-elige" id="elige">${icono('dado')}Elige por mí</button>
-    <label class="pt-buscar">${icono('buscar')}<input id="buscar" type="search" placeholder="Busca un plato" aria-label="Busca un plato" autocomplete="off"></label>
+    <label class="pt-buscar">${icono('buscar')}<input id="buscar" type="search" placeholder="Busca un ${esc(paquete(n.sector).palabras.item)}" aria-label="Busca un ${esc(paquete(n.sector).palabras.item)}" autocomplete="off"></label>
   </header>
   <div class="pt-vacio" id="sin-resultados" hidden><b>No encontramos ese plato</b>Prueba con otra palabra.</div>
   ${carrusel}

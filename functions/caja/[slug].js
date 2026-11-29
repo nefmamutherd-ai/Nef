@@ -2,6 +2,7 @@
 // SSR mínimo con el tema del negocio; public/assets/caja.js hace el resto (también sin conexión).
 import { rpc, esc, html, redirigir, paginaError } from '../../lib/util.js';
 import { inicioPagina, icono } from '../../lib/portal.js';
+import { paquete } from '../../lib/sectores.js';
 
 export async function onRequestGet({ params, request, env }) {
   const url = new URL(request.url);
@@ -15,6 +16,15 @@ export async function onRequestGet({ params, request, env }) {
   }
   if (!n) return redirigir(new URL('/inactivo', url).href);
   const nombre = esc(n.nombre);
+  // Turnos en vivo (barberías y lavaderos, 28/11/2026): el empleado pasa cada turno a la siguiente etapa (caja-turnos.js)
+  const tz = paquete(n.sector).turnos;
+  const turnos = tz ? `<div class="pt-fondo" hidden></div>
+  <div class="pt-hoja" id="hoja-turnos" role="dialog" aria-label="Turnos de hoy" data-etapas="${esc(JSON.stringify(tz.etapas))}" hidden>
+    <h2>Turnos de hoy</h2>
+    <div id="lista-turnos"></div>
+    <button type="button" class="pt-link" data-cerrar>Cerrar</button>
+  </div>
+  <script type="module" src="/assets/caja-turnos.js"></script>` : '';
 
   return html(`${inicioPagina(n, { titulo: `Caja · ${n.nombre}`, extraHead: '<meta name="robots" content="noindex"><script src="/api/config"></script><script src="/assets/qrcode.js"></script>' })}
 <main class="pt-pagina" id="caja" data-slug="${esc(n.slug)}">
@@ -42,6 +52,7 @@ export async function onRequestGet({ params, request, env }) {
       <button type="button" class="pt-escanear" id="escanear">${icono('qr')}Escanear su código</button>
     </div>
     <button type="button" class="pt-escanear" id="cobrar-qr" hidden>${icono('qr')}Cobrar con QR</button>
+    ${tz ? `<button type="button" class="pt-escanear pt-turnos-btn" id="turnos-btn">${icono('reloj')}Turnos de hoy</button>` : ''}
     <button type="button" class="pt-escanear" id="modo-rapido">${icono('racha')}Modo rápido (hora pico)</button>
     <div class="pt-vacio" id="buscar-vacio" hidden></div>
 
@@ -99,6 +110,7 @@ export async function onRequestGet({ params, request, env }) {
     <p class="pt-ayuda-caja">El código cambia cada 30 segundos. Cada cliente suma una vez y vuelve a sumar en su próxima visita.</p>
     <button type="button" class="pt-link" data-cerrar>Cerrar</button>
   </div>
+  ${turnos}
   <div class="pt-toast" id="toast" role="status"></div>
 </main>
 <script type="module" src="/assets/caja.js"></script>

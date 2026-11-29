@@ -210,6 +210,8 @@
       <div class="n-opciones" id="f-sector">
         <label><input type="radio" name="sector" value="cafe" checked><span>Restaurante o café</span></label>
         <label id="f-sector-gym" hidden><input type="radio" name="sector" value="gimnasio"><span>Gimnasio</span></label>
+        <label class="f-sector-mas" hidden><input type="radio" name="sector" value="peluqueria"><span>Peluquería o barbería</span></label>
+        <label class="f-sector-mas" hidden><input type="radio" name="sector" value="lavadero"><span>Lavadero de motos</span></label>
         <button type="button" class="n-btn fantasma chico" id="f-mas-sectores">Ver más sectores</button>
       </div>
     </div>
@@ -219,7 +221,7 @@
       <label class="n-interruptor"><div><b>Estudio</b><span>Informe para el dueño cada 3 meses (extra pago)</span></div><input type="checkbox" name="srv_estudio"></label>
       <label class="n-interruptor" id="f-nfc" hidden><div><b>Entrada por NFC</b><span>Solo gimnasios SIN torniquete: el socio registra su entrada con el chip</span></div><input type="checkbox" name="srv_entrada_nfc"></label>
     </div>
-    <div class="n-campo"><label for="f-tema">Estilo del portal</label><select id="f-tema" name="tema"><option value="">El de su sector (colorido)</option><option value="calido">Colorido · el diseño nuevo</option><option value="noche">Noche · oscuro y elegante</option><option value="limpio">Limpio · blanco y minimalista</option><option value="energia">Energía · para gimnasios</option><option value="neon">Neón · claro, con brillo de neón (gimnasios)</option><option value="industrial">Forja · acero oscuro, brasa y chispas (gimnasios)</option><option value="trattoria">Trattoria · verde salvia, dorado y papel crema (restaurantes)</option></select><div class="n-ayuda">Cambia la ropa del portal, la carta y el club; el color y el logo siguen siendo los del negocio.</div>
+    <div class="n-campo"><label for="f-tema">Estilo del portal</label><select id="f-tema" name="tema"><option value="">El de su sector (colorido)</option><option value="calido">Colorido · el diseño nuevo</option><option value="noche">Noche · oscuro y elegante</option><option value="limpio">Limpio · blanco y minimalista</option><option value="energia">Energía · para gimnasios</option><option value="neon">Neón · claro, con brillo de neón (gimnasios)</option><option value="industrial">Forja · acero oscuro, brasa y chispas (gimnasios)</option><option value="barberia">Barbería · negro, crema y rojo de poste (peluquerías)</option><option value="lavadero">Lavadero · agua, espuma y amarillo de señal (lavaderos)</option><option value="trattoria">Trattoria · verde salvia, dorado y papel crema (restaurantes)</option></select><div class="n-ayuda">Cambia la ropa del portal, la carta y el club; el color y el logo siguen siendo los del negocio.</div>
       <div class="n-previa"><iframe id="f-previa" title="Vista previa de la portada" tabindex="-1"></iframe></div>
       <div class="n-ayuda">Vista previa: así se ve la portada con este estilo y este color (antes de guardar).</div></div>
     <div class="n-campo"><label for="f-ubic">Ubicación</label><input id="f-ubic" name="ubicacion_etiqueta" placeholder="Ej. Sede Chapinero"></div>
@@ -411,7 +413,7 @@ const ORIGEN = location.origin;
 const linkNFC = (c) => `${ORIGEN}/t/${c}`;
 const linkQR = (c) => `${ORIGEN}/t/${c}?q`;
 const DESTINOS = { hub: 'Página del negocio', menu: 'Carta directo', resena: 'Reseña Google directo', whatsapp: 'WhatsApp directo', instagram: 'Instagram directo', wifi: 'Página → WiFi', club: 'Club (tarjeta del cliente)', producto: 'Ficha de una máquina', entrada: 'Registrar entrada (sin torniquete)', url: 'URL personalizada' };
-const SECTORES = { cafe: 'Café', gimnasio: 'Gimnasio' };
+const SECTORES = { cafe: 'Café', gimnasio: 'Gimnasio', peluqueria: 'Peluquería', lavadero: 'Lavadero de motos' };
 const SERVICIOS = ['catalogo', 'club', 'estudio', 'entrada_nfc'];
 const SECCIONES = {
   negocios: ['Negocios', 'Tus clientes, sus portales y sus tags.'],
@@ -574,8 +576,10 @@ function abrirNegocio(n = null) {
   }
   // Por ahora solo restaurantes: "Gimnasio" y "Entrada por NFC" solo se ven en negocios que ya son gimnasio
   const esGym = !!(n && n.sector === 'gimnasio');
-  $('#f-sector-gym').hidden = !esGym;
-  $('#f-mas-sectores').hidden = esGym;
+  const otro = !!(n && ['peluqueria', 'lavadero'].includes(n.sector));
+  $('#f-sector-gym').hidden = !esGym && !otro;
+  document.querySelectorAll('.f-sector-mas').forEach((l) => (l.hidden = !otro));
+  $('#f-mas-sectores').hidden = esGym || otro;
   $('#f-nfc').hidden = !esGym;
   $('#f-gym-premios').hidden = !esGym;
   $('#dlg-negocio').showModal();
@@ -1034,7 +1038,7 @@ $('#i-negocio').addEventListener('change', () => importador.reiniciar());
 iniciar();
 
 // ---------------- Sector: "Ver más sectores" y NFC solo para gimnasios ----------------
-$('#f-mas-sectores').addEventListener('click', () => { $('#f-sector-gym').hidden = false; $('#f-mas-sectores').hidden = true; });
+$('#f-mas-sectores').addEventListener('click', () => { $('#f-sector-gym').hidden = false; document.querySelectorAll('.f-sector-mas').forEach((l) => (l.hidden = false)); $('#f-mas-sectores').hidden = true; });
 document.querySelectorAll('#f-sector input[name=sector]').forEach((r) => r.addEventListener('change', () => {
   const gymSel = document.querySelector('#f-sector input[value=gimnasio]').checked;
   $('#f-nfc').hidden = !gymSel;

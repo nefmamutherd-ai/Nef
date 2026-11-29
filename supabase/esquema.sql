@@ -2603,3 +2603,100 @@ grant  execute on function public.fijar_modo_rapido(uuid, boolean, int, time, ti
 -- =====================================================================
 alter table public.tags add column if not exists grabado_at timestamptz;
 alter table public.tags add column if not exists colocado_at timestamptz;
+
+-- =====================================================================
+--  Nichos nuevos (28/11/2026): peluquerías/barberías y lavaderos de motos.
+--  Sectores, pieles y "turnos en vivo": la fila virtual de la barbería ("Tu turno") y el estado de la moto en el
+--  lavadero ("¿Cómo va mi moto?"). Las etapas y sus nombres viven en el paquete del sector (lib/sectores/*.js);
+--  aquí solo un número de etapa. El cliente ve SU turno con un token; el empleado lo avanza desde la caja (sesión con PIN).
+-- =====================================================================
+alter table public.negocios drop constraint if exists negocios_sector_check;
+alter table public.negocios add constraint negocios_sector_check check (sector in ('cafe', 'gimnasio', 'peluqueria', 'lavadero'));
+alter table public.negocios drop constraint if exists negocios_tema_check;
+alter table public.negocios add constraint negocios_tema_check
+  check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero'));
+
+create table if not exists public.turnos (
+  id          uuid primary key default gen_random_uuid(),
+  negocio_id  uuid not null references public.negocios(id) on delete cascade,
+  numero      int not null check (numero between 1 and 999),          -- se reinicia cada día (hora Bogotá)
+  nombre      text check (nombre is null or char_length(nombre) between 1 and 40),
+  detalle     text check (detalle is null or char_length(detalle) <= 60),  -- el servicio o la placa de la moto
+  etapa       smallint not null default 0 check (etapa between 0 and 9),
+  terminado   boolean not null default false,
+  token       text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  creado      timestamptz not null default now(),
+  actualizado timestamptz not null default now()
+);
+create index if not exists turnos_negocio_idx on public.turnos(negocio_id, creado);
+alter table public.turnos enable row level security;
+drop policy if exists admin_todo on public.turnos;
+create policy admin_todo on public.turnos for all to authenticated using (public.es_admin()) with check (public.es_admin());
+drop policy if exists dueno_ver on public.turnos;
+create policy dueno_ver on public.turnos for select to authenticated using (public.es_mi_negocio(negocio_id));
+
+-- Etapas del sector (cuántas hay): la última es "listo". Sin paquete en la BD: se fija aquí por sector.
+create or replace function public._turno_etapas(p_sector text)
+returns int language sql immutable as $$
+  select case p_sector when 'lavadero' then 4 when 'peluqueria' then 3 else 3 end
+$$;
+
+-- El cliente toma su turno (o deja su moto). Máximo 120 turnos por negocio al día.
+create or replace function public.turno_tomar(p_slug text, p_nombre text, p_detalle text)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  n public.negocios;
+  v_hoy date := (public._ahora() at time zone 'America/Bogota')::date;
+  v_num int;
+  t public.turnos;
+begin
+  select * into n from public.negocios where slug = lower(trim(p_slug)) and activo;
+  if n.id is null or n.sector not in ('peluqueria', 'lavadero') then return json_build_object('error', 'negocio'); end if;
+  select coalesce(max(numero), 0) + 1 into v_num from public.turnos
+  where negocio_id = n.id and (creado at time zone 'America/Bogota')::date = v_hoy;
+  if v_num > 120 then return json_build_object('error', 'lleno'); end if;
+  insert into public.turnos (negocio_id, numero, nombre, detalle, creado, actualizado)
+  values (n.id, v_num, nullif(left(trim(coalesce(p_nombre, '')), 40), ''), nullif(left(trim(coalesce(p_detalle, '')), 60), ''), public._ahora(), public._ahora())
+  returning * into t;
+  return json_build_object('token', t.token, 'numero', t.numero);
+end $$;
+
+-- Lo que ve el cliente de SU turno: número, etapa y cuántos van antes (solo los que aún no empiezan).
+create or replace function public.turno_estado(p_slug text, p_token text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('numero', t.numero, 'nombre', t.nombre, 'detalle', t.detalle, 'etapa', t.etapa,
+    'etapas', public._turno_etapas(n.sector), 'terminado', t.terminado, 'actualizado', t.actualizado,
+    'delante', (select count(*) from public.turnos o where o.negocio_id = t.negocio_id and not o.terminado and o.etapa = 0
+                  and o.numero < t.numero and (o.creado at time zone 'America/Bogota')::date = (t.creado at time zone 'America/Bogota')::date))
+  from public.turnos t join public.negocios n on n.id = t.negocio_id
+  where t.token = p_token and n.slug = lower(trim(p_slug))
+$$;
+
+-- La caja: los turnos de hoy y avanzar o terminar uno (con la sesión del PIN)
+create or replace function public.caja_turnos(p_sesion text)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare v_negocio uuid := public._sesion_valida(p_sesion);
+begin
+  if v_negocio is null then return json_build_object('error', 'sesion'); end if;
+  return json_build_object('etapas', (select public._turno_etapas(sector) from public.negocios where id = v_negocio),
+    'turnos', coalesce((select json_agg(json_build_object('id', id, 'numero', numero, 'nombre', nombre, 'detalle', detalle, 'etapa', etapa, 'terminado', terminado) order by terminado, numero)
+      from public.turnos where negocio_id = v_negocio and (creado at time zone 'America/Bogota')::date = (public._ahora() at time zone 'America/Bogota')::date), '[]'::json));
+end $$;
+
+create or replace function public.caja_turno_etapa(p_sesion text, p_turno uuid, p_etapa int, p_terminado boolean)
+returns json language plpgsql security definer set search_path = public as $$
+declare v_negocio uuid := public._sesion_valida(p_sesion); v_max int;
+begin
+  if v_negocio is null then return json_build_object('error', 'sesion'); end if;
+  select public._turno_etapas(sector) - 1 into v_max from public.negocios where id = v_negocio;
+  update public.turnos set etapa = greatest(0, least(coalesce(p_etapa, etapa), v_max)), terminado = coalesce(p_terminado, terminado), actualizado = public._ahora()
+  where id = p_turno and negocio_id = v_negocio;
+  if not found then return json_build_object('error', 'turno'); end if;
+  return json_build_object('ok', true);
+end $$;
+
+revoke execute on function public._turno_etapas(text) from public, anon, authenticated;
+grant execute on function public.turno_tomar(text, text, text) to anon, authenticated;
+grant execute on function public.turno_estado(text, text) to anon, authenticated;
+grant execute on function public.caja_turnos(text) to anon, authenticated;
+grant execute on function public.caja_turno_etapa(text, uuid, int, boolean) to anon, authenticated;

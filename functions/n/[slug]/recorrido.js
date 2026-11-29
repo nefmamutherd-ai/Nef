@@ -6,61 +6,99 @@
 import { rpc, esc, html, redirigir, paginaError, fotoSegura } from '../../../lib/util.js';
 import { inicioPagina, firma, icono } from '../../../lib/portal.js';
 
-// Piso de 20 × 14 m (1 unidad = 1 m). La entrada está abajo en el centro.
-const PISO = { ancho: 20, alto: 14, entrada: [10, 14] };
+// Piso de 30 × 20 m (1 unidad = 1 m), como un gimnasio grande (29/11/2026, Jacobo: "bien distribuido, como en un gym
+// grande"). Pasillo central desde la entrada (abajo, x = 12,5): a la izquierda pierna, cardio y la sala de clases; a la
+// derecha pecho y espalda, peso libre, estiramiento y la zona funcional.
+const PISO = { ancho: 30, alto: 20, entrada: [12.5, 20] };
 const ZONAS = [
-  { nombre: 'Zona de pierna', x: 0.6, y: 0.6, w: 8.2, h: 5.6 },
-  { nombre: 'Cardio', x: 0.6, y: 7, w: 8.2, h: 3.6 },
-  { nombre: 'Pecho y espalda', x: 11.2, y: 4.2, w: 8.2, h: 4.8 },
-  { nombre: 'Peso libre', x: 11.2, y: 9.8, w: 8.2, h: 3.6 },
+  { nombre: 'Zona de pierna', x: 0.6, y: 0.6, w: 11, h: 7 },
+  { nombre: 'Cardio', x: 0.6, y: 8.4, w: 11, h: 5 },
+  { nombre: 'Pecho y espalda', x: 13.6, y: 0.6, w: 10.2, h: 7 },
+  { nombre: 'Peso libre', x: 13.6, y: 8.4, w: 10.2, h: 5.6 },
+  { nombre: 'Estiramiento', x: 24.6, y: 5.4, w: 4.8, h: 8.6 },
+  { nombre: 'Zona funcional', x: 18, y: 14.8, w: 11.4, h: 4.6 },
 ];
 const SALAS = [
-  { nombre: 'Vestidores', x: 14.4, y: 0, w: 5.6, h: 3.4 },
-  { nombre: 'Recepción', x: 0.6, y: 11.4, w: 4.6, h: 2.2 },
+  { nombre: 'Vestidores', x: 24.4, y: 0, w: 5.6, h: 4.6 },
+  { nombre: 'Sala de clases', x: 0.6, y: 14.2, w: 7, h: 5.2 },
+  { nombre: 'Recepción', x: 8.4, y: 16.8, w: 3.4, h: 2.6 },
+  { nombre: 'Hidratación', x: 13.8, y: 16.8, w: 3.4, h: 2.6 },
 ];
-// Puestos del plano; cada máquina del gimnasio cae en uno por su nombre
+// Muebles de ambiente (no se tocan): para que se lea como un gimnasio de verdad
+const MUEBLES = [
+  ...[0, 1, 2, 3].map((k) => ({ x: 1.4 + k * 1.5, y: 16.4, w: 1.1, h: 2.2, forma: 'colchoneta' })),
+  ...[0, 1, 2].map((k) => ({ x: 25.4, y: 6.6 + k * 2.4, w: 3.2, h: 1.4, forma: 'colchoneta' })),
+  ...[0, 1, 2, 3, 4].map((k) => ({ x: 19 + k * 2, y: 16.6, r: 0.45, forma: 'pesa' })),
+  { x: 25.2, y: 0.6, w: 4.2, h: 0.8, forma: 'casillero' },
+  { x: 25.2, y: 3.2, w: 4.2, h: 0.8, forma: 'casillero' },
+];
+// Puestos del plano; cada máquina del gimnasio cae en uno por su nombre (el orden es el de los números)
 const PUESTOS = [
-  { clave: /prensa/i, x: 1.4, y: 2, w: 2.4, h: 3.4, zona: 'Zona de pierna' },
-  { clave: /extensi/i, x: 5.2, y: 2.2, w: 1.9, h: 1.9, zona: 'Zona de pierna' },
-  { clave: /press/i, x: 12, y: 5.7, w: 1.9, h: 2.2, zona: 'Pecho y espalda' },
-  { clave: /jal[oó]n/i, x: 14.7, y: 5.7, w: 1.9, h: 2.2, zona: 'Pecho y espalda' },
-  { clave: /remo/i, x: 17.3, y: 5.7, w: 1.6, h: 2.2, zona: 'Pecho y espalda' },
-  { clave: /mancuern/i, x: 12.4, y: 11.5, w: 5.4, h: 1.2, zona: 'Peso libre' },
-  { clave: /caminad|cardio|el[ií]ptic|bici/i, x: 1.4, y: 8.2, w: 1.2, h: 2.1, zona: 'Cardio', extra: [[3.2, 8.2], [5, 8.2]] },
+  { clave: /prensa/i, x: 1.4, y: 2, w: 2.6, h: 3.6, zona: 'Zona de pierna' },
+  { clave: /extensi/i, x: 4.8, y: 2.2, w: 2, h: 2, zona: 'Zona de pierna' },
+  { clave: /smith/i, x: 7.8, y: 2, w: 2.6, h: 2.6, zona: 'Zona de pierna' },
+  { clave: /femoral/i, x: 4.8, y: 5.2, w: 2, h: 1.6, zona: 'Zona de pierna' },
+  { clave: /abduct/i, x: 7.9, y: 5.4, w: 2.2, h: 1.5, zona: 'Zona de pierna' },
+  { clave: /press/i, x: 14.4, y: 2.2, w: 2, h: 2.4, zona: 'Pecho y espalda' },
+  { clave: /jal[oó]n/i, x: 17.2, y: 2.2, w: 2, h: 2.4, zona: 'Pecho y espalda' },
+  { clave: /remo/i, x: 20, y: 2.2, w: 1.8, h: 2.4, zona: 'Pecho y espalda' },
+  { clave: /polea/i, x: 14.4, y: 5.4, w: 4.2, h: 1.4, zona: 'Pecho y espalda' },
+  { clave: /apertura|pec deck/i, x: 19.8, y: 5.2, w: 2, h: 1.8, zona: 'Pecho y espalda' },
+  { clave: /banco/i, x: 14.4, y: 9.8, w: 2.6, h: 1.2, zona: 'Peso libre' },
+  { clave: /rack de sentadilla/i, x: 18.6, y: 9.6, w: 2.6, h: 2.2, zona: 'Peso libre' },
+  { clave: /mancuern/i, x: 14.2, y: 12.2, w: 6, h: 1.1, zona: 'Peso libre' },
+  { clave: /caminad|cardio/i, x: 1.4, y: 9.8, w: 1.2, h: 2.6, zona: 'Cardio', extra: [[3, 9.8], [4.6, 9.8]] },
+  { clave: /bici/i, x: 6.6, y: 10.2, w: 1.1, h: 2, zona: 'Cardio', extra: [[8, 10.2]] },
+  { clave: /el[ií]ptic/i, x: 9.6, y: 9.8, w: 1.3, h: 2.6, zona: 'Cardio' },
 ];
 
 // "Al fondo a la izquierda, en la zona de pierna" + pasos desde la entrada (por el pasillo central)
 function indicaciones(p) {
   const cx = p.x + p.w / 2, frente = p.y + p.h + 0.5;
-  const lado = cx < 8 ? 'a la izquierda' : cx > 12 ? 'a la derecha' : 'al frente';
-  const fondo = frente < 6.5 ? 'Al fondo' : frente < 10.5 ? 'En la mitad' : 'Cerca de la entrada';
-  const metros = (PISO.entrada[1] - frente) + Math.abs(cx - PISO.entrada[0]);
+  const pas = PISO.entrada[0];
+  const lado = cx < pas - 1 ? 'a la izquierda' : cx > pas + 1 ? 'a la derecha' : 'al frente';
+  const fondo = frente < 8 ? 'Al fondo' : frente < 15 ? 'En la mitad' : 'Cerca de la entrada';
+  const metros = (PISO.entrada[1] - frente) + Math.abs(cx - pas);
   return { texto: `${fondo} ${lado}, en la zona de ${p.zona.replace(/^Zona de /, '').toLowerCase()}`, pasos: Math.max(4, Math.round(metros / 0.75)),
-    ruta: [[PISO.entrada[0], PISO.entrada[1] - 0.2], [PISO.entrada[0], frente], [cx, frente]] };
+    ruta: [[pas, PISO.entrada[1] - 0.2], [pas, frente], [cx, frente]] };
 }
 
+const E = 10; // escala del dibujo: 1 m = 10 unidades del SVG
+const VB = { x: -6, y: -6, w: PISO.ancho * E + 12, h: PISO.alto * E + 30 };
+// Posición en % dentro del SVG (para los bloques del modo 3D, que van encima del plano)
+const pct = (v, eje) => (eje === 'x' ? ((v * E - VB.x) / VB.w) * 100 : ((v * E - VB.y) / VB.h) * 100).toFixed(3) + '%';
+const tam = (v, eje) => ((v * E) / (eje === 'x' ? VB.w : VB.h) * 100).toFixed(3) + '%';
+
 function plano(lista) {
-  const E = 10; // escala del dibujo: 1 m = 10 unidades del SVG
   const r = (o, cls, extra = '') => `<rect class="${cls}" x="${o.x * E}" y="${o.y * E}" width="${o.w * E}" height="${o.h * E}" rx="6"${extra}/>`;
   const zonas = ZONAS.map((z) => r(z, 'pl-zona') + `<text class="pl-zona-txt" x="${(z.x + 0.4) * E}" y="${(z.y + 0.9) * E}">${esc(z.nombre)}</text>`).join('');
   const salas = SALAS.map((z) => r(z, 'pl-sala') + `<text class="pl-sala-txt" x="${(z.x + z.w / 2) * E}" y="${(z.y + z.h / 2 + 0.25) * E}">${esc(z.nombre)}</text>`).join('');
+  const muebles = MUEBLES.map((m) => (m.forma === 'pesa' ? `<circle class="pl-mueble" cx="${m.x * E}" cy="${m.y * E}" r="${m.r * E}"/>` : r(m, 'pl-mueble pl-' + m.forma))).join('');
   const maquinas = lista.filter((m) => m.puesto).map((m) => {
     const p = m.puesto, cx = (p.x + p.w / 2) * E, cy = (p.y + p.h / 2) * E;
     const piezas = [[p.x, p.y], ...(p.extra || [])].map(([x, y]) => r({ x, y, w: p.w, h: p.h }, 'pl-maq-forma')).join('');
     return `<g class="pl-maq${m.mantenimiento ? ' mant' : ''}" data-id="${esc(m.id)}" tabindex="0" role="button" aria-label="${esc(m.nombre)}${m.mantenimiento ? ' (en mantenimiento)' : ''}">${piezas}` +
       `<circle class="pl-num-fondo" cx="${cx}" cy="${cy}" r="6.2"/><text class="pl-num" x="${cx}" y="${cy + 2.4}">${m.num}</text></g>`;
   }).join('');
+  // Modo 3D: cada máquina (y sus piezas repetidas) como un bloque con techo, frente y lado
+  const bloques = lista.filter((m) => m.puesto).map((m) => {
+    const p = m.puesto, alto = Math.round(Math.min(p.w, p.h) * 9 + 16);
+    return [[p.x, p.y], ...(p.extra || [])].map(([x, y], k) => `<button type="button" class="pl-bloque${m.mantenimiento ? ' mant' : ''}" data-id="${esc(m.id)}" tabindex="-1" aria-hidden="true" style="--l:${pct(x, 'x')};--t:${pct(y, 'y')};--w:${tam(p.w, 'x')};--h:${tam(p.h, 'y')};--z:${alto}px"><i class="techo">${k === 0 ? m.num : ''}</i><i class="frente"></i><i class="lado"></i></button>`).join('');
+  }).join('');
   const [ex, ey] = PISO.entrada;
-  return `<svg class="pl-svg" viewBox="-6 -6 ${PISO.ancho * E + 12} ${PISO.alto * E + 30}" role="img" aria-label="Plano del gimnasio">
+  return `<div class="pl-escena" id="pl-escena"><div class="pl-mesa" id="pl-mesa">
+  <svg class="pl-svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Plano del gimnasio">
     <rect class="pl-piso" x="0" y="0" width="${PISO.ancho * E}" height="${PISO.alto * E}" rx="10"/>
     <path class="pl-pasillo" d="M${ex * E} ${ey * E - 4} V${0.8 * E}"/>
-    ${zonas}${salas}
+    ${zonas}${salas}${muebles}
     <path class="pl-muro" d="M${(ex - 1.2) * E} ${PISO.alto * E} H10 Q0 ${PISO.alto * E} 0 ${PISO.alto * E - 10} V10 Q0 0 10 0 H${PISO.ancho * E - 10} Q${PISO.ancho * E} 0 ${PISO.ancho * E} 10 V${PISO.alto * E - 10} Q${PISO.ancho * E} ${PISO.alto * E} ${PISO.ancho * E - 10} ${PISO.alto * E} H${(ex + 1.2) * E}"/>
     <path class="pl-ruta" id="pl-ruta" d=""/>
     ${maquinas}
     <g class="pl-aqui" transform="translate(${ex * E} ${ey * E + 4})"><circle class="pl-aqui-onda" r="7"/><circle class="pl-aqui-punto" r="5"/></g>
     <text class="pl-aqui-txt" x="${ex * E}" y="${ey * E + 20}">Estás aquí · Entrada</text>
-  </svg>`;
+  </svg>
+  <div class="pl-bloques" aria-hidden="true">${bloques}</div>
+  </div></div>`;
 }
 
 export async function onRequestGet({ params, request, env }) {
@@ -94,7 +132,9 @@ export async function onRequestGet({ params, request, env }) {
   return html(`${inicioPagina(n, { titulo: `Encuentra tu máquina · ${n.nombre}` })}
 <main class="pt-pagina pt-recorrido">
   <div class="pt-barra"><a class="pt-volver" href="/n/${s}" aria-label="Volver">${icono('volver')}</a><h1>Encuentra tu máquina</h1><span></span></div>
-  <div class="pl-marco">${plano(lista)}</div>
+  <div class="pl-modos" role="group" aria-label="Ver el plano"><button type="button" data-modo="2d" aria-pressed="true">2D</button><button type="button" data-modo="3d" aria-pressed="false">3D</button></div>
+  <div class="pl-marco" id="pl-marco">${plano(lista)}</div>
+  <p class="pl-ayuda3d" id="pl-ayuda3d" hidden>Gíralo con el dedo · toca una máquina</p>
   <div class="pt-elegida" id="elegida" hidden aria-live="polite">
     <img class="pl-foto" id="el-foto" alt="" width="96" height="96" hidden>
     <div><small class="pt-versalitas" id="el-zona"></small><b id="el-nombre"></b><p class="pl-guia" id="el-guia"></p></div>
@@ -111,7 +151,8 @@ export async function onRequestGet({ params, request, env }) {
   const ruta = $('pl-ruta');
   const sinTilde = (t) => t.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
   function elegir(id, mover) {
-    document.querySelectorAll('.pt-maq.activa, .pl-maq.activa').forEach((x) => x.classList.remove('activa'));
+    document.querySelectorAll('.pt-maq.activa, .pl-maq.activa, .pl-bloque.activa').forEach((x) => x.classList.remove('activa'));
+    document.querySelectorAll('.pl-bloque[data-id="' + id + '"]').forEach((x) => x.classList.add('activa'));
     const fila = document.querySelector('.pt-maq[data-id="' + id + '"]');
     const enPlano = document.querySelector('.pl-maq[data-id="' + id + '"]');
     if (fila) fila.classList.add('activa');
@@ -139,6 +180,20 @@ export async function onRequestGet({ params, request, env }) {
     g.addEventListener('click', () => elegir(g.dataset.id, false));
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(g.dataset.id, false); } });
   });
+  // Modo 2D / 3D: el mismo plano; en 3D se inclina como maqueta y se gira arrastrando
+  const marco = $('pl-marco'), escena = $('pl-escena'), mesa = $('pl-mesa');
+  document.querySelectorAll('.pl-modos button').forEach((b) => b.addEventListener('click', () => {
+    const tres = b.dataset.modo === '3d';
+    document.querySelectorAll('.pl-modos button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    marco.classList.toggle('tres', tres); $('pl-ayuda3d').hidden = !tres;
+  }));
+  document.querySelectorAll('.pl-bloque').forEach((b) => b.addEventListener('click', () => elegir(b.dataset.id, false)));
+  let giro = -24, x0 = null, g0 = 0, movio = false;
+  escena.addEventListener('pointerdown', (e) => { if (!marco.classList.contains('tres')) return; x0 = e.clientX; g0 = giro; movio = false; });
+  window.addEventListener('pointermove', (e) => { if (x0 === null) return; const d = e.clientX - x0; if (Math.abs(d) > 4) movio = true; giro = Math.max(-80, Math.min(40, g0 + d * 0.35)); mesa.style.setProperty('--giro', giro + 'deg'); });
+  window.addEventListener('pointerup', () => { x0 = null; });
+  escena.addEventListener('click', (e) => { if (movio) { e.stopPropagation(); e.preventDefault(); movio = false; } }, true);
+
   $('buscar').addEventListener('input', (e) => {
     const q = sinTilde(e.target.value.trim().toLowerCase());
     const filas = [...document.querySelectorAll('.pt-maq')];

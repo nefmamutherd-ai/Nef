@@ -709,7 +709,7 @@ await caso('aviso único: prioridad bienvenida → hora dorada → premio → ra
 });
 
 console.log('Fase 7 · vender y cobrar');
-await caso('demo.sql corre dos veces y crea demo-cafe (15 platos, 7 premios) y demo-gym (7 máquinas, 12 clases)', async () => {
+await caso('demo.sql corre dos veces y crea demo-cafe (15 platos, 7 premios) y demo-gym (16 máquinas del gimnasio grande, 12 clases)', async () => {
   await db.exec('reset role;');
   const demo = fs.readFileSync(new URL('../supabase/demo.sql', import.meta.url), 'utf8');
   await db.exec(demo);
@@ -719,8 +719,8 @@ await caso('demo.sql corre dos veces y crea demo-cafe (15 platos, 7 premios) y d
   const [{ r: c }] = await q(`select carta_publica('demo-cafe') r`);
   assert.equal(c.categorias.flatMap((x) => x.productos).length, 15);
   assert.equal((await q(`select club_publico('demo-cafe') r`))[0].r.premios.length, 7);
-  assert.equal((await q(`select maquinas_publicas('demo-gym') r`))[0].r.length, 7);
-  assert.equal((await q(`select maquinas_publicas('demo-reps') r`))[0].r.length, 7, 'la copia para REPS tiene las mismas máquinas');
+  assert.equal((await q(`select maquinas_publicas('demo-gym') r`))[0].r.length, 16);
+  assert.equal((await q(`select maquinas_publicas('demo-reps') r`))[0].r.length, 16, 'la copia para REPS tiene las mismas máquinas');
   assert.equal((await q(`select club_publico('demo-reps') r`))[0].r.premios.length, 7);
   const [{ r: t }] = await q(`select resolver_toque('demoprensa','nfc',null) r`);
   assert.equal(t.destino, 'producto'); assert.ok(t.producto_id);
@@ -1072,6 +1072,32 @@ await caso('productos: A edita su carta; no lee, no crea ni mueve nada a la de B
   await q(`insert into productos (negocio_id, nombre, precio) values ($1, 'Pandebono A', 2500)`, [na.id]);
   await q(`insert into categorias (negocio_id, nombre) values ($1, 'Panadería')`, [na.id]);
   await assert.rejects(q(`insert into categorias (negocio_id, nombre) values ($1, 'x')`, [nb.id]), /row-level security/);
+});
+await caso('turnos en vivo (barbería y lavadero): tomar turno, ver la fila, la caja avanza; nadie más los mueve', async () => {
+  await db.exec('reset role;');
+  const demo = fs.readFileSync(new URL('../supabase/demo-nichos.sql', import.meta.url), 'utf8');
+  await db.exec(demo); await db.exec(demo);
+  await como('anon');
+  assert.equal((await q(`select carta_publica('demo-barberia') r`))[0].r.categorias.length, 3);
+  const t = (await q(`select turno_tomar('demo-barberia', 'Prueba', 'Fade') r`))[0].r;
+  assert.ok(t.token && t.numero >= 5, 'turno nuevo después de los de ejemplo');
+  const e = (await q(`select turno_estado('demo-barberia', $1) r`, [t.token]))[0].r;
+  assert.equal(e.etapa, 0); assert.equal(e.etapas, 3); assert.equal(e.delante, 3, 'van 3 en la fila antes (1 ya está en la silla)');
+  assert.equal((await q(`select turno_estado('demo-lavadero', $1) r`, [t.token]))[0].r, null, 'el token de otro negocio no sirve');
+  assert.equal((await q(`select turno_tomar('demo-cafe', 'x', 'y') r`))[0].r.error, 'negocio', 'un café no toma turnos');
+  assert.equal((await q(`select caja_turnos('sesion-falsa') r`))[0].r.error, 'sesion', 'sin PIN no se ven los turnos');
+  const s = (await q(`select caja_entrar('demo-barberia', '1234') r`))[0].r.sesion;
+  const lista = (await q(`select caja_turnos($1) r`, [s]))[0].r;
+  assert.equal(lista.etapas, 3); assert.ok(lista.turnos.length >= 5);
+  const mio = lista.turnos.find((x) => x.numero === t.numero);
+  assert.equal((await q(`select caja_turno_etapa($1, $2, 1, false) r`, [s, mio.id]))[0].r.ok, true);
+  assert.equal((await q(`select turno_estado('demo-barberia', $1) r`, [t.token]))[0].r.etapa, 1);
+  const s2 = (await q(`select caja_entrar('demo-lavadero', '1234') r`))[0].r.sesion;
+  assert.equal((await q(`select caja_turno_etapa($1, $2, 2, false) r`, [s2, mio.id]))[0].r.error, 'turno', 'la caja de otro negocio no lo mueve');
+  await db.exec('reset role;');
+  await como('authenticated', DUENO_A);
+  assert.equal((await q(`select count(*)::int n from turnos`))[0].n, 0, 'un dueño de otra empresa no ve turnos ajenos');
+  await db.exec('reset role;');
 });
 await caso('modo rápido desde el panel: dueño y gerente lo configuran; otra empresa y visitantes no', async () => {
   await como('authenticated', DUENO_A);
