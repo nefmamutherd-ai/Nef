@@ -25,7 +25,7 @@ export async function onRequestGet({ params, request, env }) {
   const primera = esc((paquete(n.sector).palabras || {}).primera || 'tu primera compra');
 
   return html(`${inicioPagina(n, { titulo: `Club · ${n.nombre}`, extraHead: '<meta name="robots" content="noindex"><script src="/api/config"></script><script src="/assets/qrcode.js"></script>' })}
-${fondoVivo(n.sector)}
+${fondoVivo(n.sector, n.tema)}
 <main class="pt-pagina" id="club" data-slug="${esc(n.slug)}" data-plural="${plural}" data-singular="${esc(c.moneda_singular)}" data-modo="${esc(c.modo)}" data-por-visita="${esc(c.monedas_por_visita)}" data-primera="${primera}">
 
   <div id="cargando"><div class="pt-cargando"></div><div class="pt-cargando"></div></div>

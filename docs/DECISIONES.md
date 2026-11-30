@@ -172,3 +172,14 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
   muestra ese ejercicio; el dueño los llena en el panel (formulario de máquina). Vacía = máquina de un solo ejercicio.
 - REPS vuelve a la landing (temporal, pedido de Jacobo) con la miniatura del cruce de poleas.
 - "Tu tarjeta Nef": el título y los números con Bricolage, la letra de la marca (Jacobo: "esa fuente se ve IA").
+
+## 30/11/2026 · Plano 3D que se maneja con el dedo; logo de Los Fuertes; fondo vivo en todas las pieles
+- Plano 3D: arrastrar de lado gira la maqueta completa SIGUIENDO el dedo (antes iba al revés y con tope) y arrastrar
+  arriba/abajo la inclina (15°–75°). Los bloques tienen las 4 caras para verse bien desde cualquier lado. En 3D el plano
+  captura el dedo (touch-action: none): para bajar la página se arrastra fuera del plano.
+- Los Fuertes: su logo (sacado de su carta en PDF, fondo negro → transparente) reemplaza el nombre escrito en la portada;
+  el nombre queda para lectores de pantalla. El portal acepta logos del propio sitio (/assets/…) además de https.
+  Es una demo sin indexar para la visita: si no se vuelven clientes, se quita.
+- Fondo vivo por piel (Jacobo: "Café Luna tiene las animaciones, ¿y los demás?"): trattoria y barbería con dibujitos de
+  lo suyo (pasta, albahaca, pizza / tijeras, peine, navaja, bigote); lavadero con burbujas que suben; Forja con chispas;
+  REPS con destellos de neón. Sin movimiento si el celular pide menos movimiento.

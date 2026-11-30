@@ -46,7 +46,7 @@ function plano(P, lista) {
   // Modo 3D: cada máquina (y sus piezas repetidas) como un bloque con techo, frente y lado
   const bloques = lista.filter((m) => m.puesto).map((m) => {
     const p = m.puesto, alto = Math.round(Math.min(p.w, p.h) * 9 + 16);
-    return [[p.x, p.y], ...(p.extra || [])].map(([x, y], k) => `<button type="button" class="pl-bloque${m.mantenimiento ? ' mant' : ''}" data-id="${esc(m.id)}" tabindex="-1" aria-hidden="true" style="--l:${pct(x, 'x')};--t:${pct(y, 'y')};--w:${tam(p.w, 'x')};--h:${tam(p.h, 'y')};--z:${alto}px"><i class="techo">${k === 0 ? m.num : ''}</i><i class="frente"></i><i class="lado"></i></button>`).join('');
+    return [[p.x, p.y], ...(p.extra || [])].map(([x, y], k) => `<button type="button" class="pl-bloque${m.mantenimiento ? ' mant' : ''}" data-id="${esc(m.id)}" tabindex="-1" aria-hidden="true" style="--l:${pct(x, 'x')};--t:${pct(y, 'y')};--w:${tam(p.w, 'x')};--h:${tam(p.h, 'y')};--z:${alto}px"><i class="techo">${k === 0 ? m.num : ''}</i><i class="frente"></i><i class="atras"></i><i class="lado"></i><i class="izq"></i></button>`).join('');
   }).join('');
   const [ex, ey] = PISO.entrada;
   return `<div class="pl-escena" id="pl-escena"><div class="pl-mesa" id="pl-mesa">
@@ -101,7 +101,7 @@ export async function onRequestGet({ params, request, env }) {
   <div class="pl-modos" role="group" aria-label="Ver el plano"><button type="button" data-modo="2d" aria-pressed="true">2D</button><button type="button" data-modo="3d" aria-pressed="false">3D</button></div>
   <p class="pl-piso-nombre">${esc(P.nombre)}</p>
   <div class="pl-marco" id="pl-marco">${plano(P, lista)}</div>
-  <p class="pl-ayuda3d" id="pl-ayuda3d" hidden>Gíralo con el dedo · toca una máquina</p>
+  <p class="pl-ayuda3d" id="pl-ayuda3d" hidden>Arrastra de lado para girarlo y hacia arriba o abajo para inclinarlo · toca una máquina</p>
   <div class="pt-elegida" id="elegida" hidden aria-live="polite">
     <img class="pl-foto" id="el-foto" alt="" width="96" height="96" hidden>
     <div><small class="pt-versalitas" id="el-zona"></small><b id="el-nombre"></b><p class="pl-guia" id="el-guia"></p></div>
@@ -156,10 +156,19 @@ export async function onRequestGet({ params, request, env }) {
     marco.classList.toggle('tres', tres); $('pl-ayuda3d').hidden = !tres;
   }));
   document.querySelectorAll('.pl-bloque').forEach((b) => b.addEventListener('click', () => elegir(b.dataset.id, false)));
-  let giro = -24, x0 = null, g0 = 0, movio = false;
-  escena.addEventListener('pointerdown', (e) => { if (!marco.classList.contains('tres')) return; x0 = e.clientX; g0 = giro; movio = false; });
-  window.addEventListener('pointermove', (e) => { if (x0 === null) return; const d = e.clientX - x0; if (Math.abs(d) > 4) movio = true; giro = Math.max(-80, Math.min(40, g0 + d * 0.35)); mesa.style.setProperty('--giro', giro + 'deg'); });
-  window.addEventListener('pointerup', () => { x0 = null; });
+  // Arrastrar de lado gira la maqueta completa siguiendo el dedo; arriba/abajo la inclina (de casi plana a casi de frente)
+  let giro = -24, incl = 56, x0 = null, y0 = 0, g0 = 0, i0 = 0, movio = false;
+  escena.addEventListener('pointerdown', (e) => { if (!marco.classList.contains('tres')) return; x0 = e.clientX; y0 = e.clientY; g0 = giro; i0 = incl; movio = false; mesa.classList.add('arrastrando'); });
+  window.addEventListener('pointermove', (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (Math.abs(dx) + Math.abs(dy) > 4) movio = true;
+    giro = g0 - dx * 0.4;
+    incl = Math.max(15, Math.min(75, i0 - dy * 0.3));
+    mesa.style.setProperty('--giro', giro + 'deg');
+    mesa.style.setProperty('--incl', incl + 'deg');
+  });
+  window.addEventListener('pointerup', () => { x0 = null; mesa.classList.remove('arrastrando'); });
   escena.addEventListener('click', (e) => { if (movio) { e.stopPropagation(); e.preventDefault(); movio = false; } }, true);
 
   $('buscar').addEventListener('input', (e) => {

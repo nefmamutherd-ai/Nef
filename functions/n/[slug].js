@@ -95,8 +95,9 @@ export async function onRequestGet({ params, request, env }) {
     if (l && l.titulo && urlSegura(l.url)) enlaces.push(`<a href="${href('link' + i)}">${esc(l.titulo)}</a>`);
   });
 
-  const logo = urlSegura(n.logo_url)
-    ? `<div class="pt-logo"><img src="${esc(urlSegura(n.logo_url))}" alt=""></div>`
+  // Logo: link https o archivo del propio sitio (/assets/…, el de las demos)
+  const logo = fotoSegura(n.logo_url)
+    ? `<div class="pt-logo con-imagen"><img src="${esc(fotoSegura(n.logo_url))}" alt=""></div>`
     : `<div class="pt-logo" aria-hidden="true">${esc(iniciales(n.nombre))}</div>`;
   const lugar = nombreTag || n.ubicacion_etiqueta || '';
   const carta = `/n/${encodeURIComponent(n.slug)}/carta${q}`;
@@ -108,7 +109,7 @@ export async function onRequestGet({ params, request, env }) {
   const fotos = (pop || []).filter((p) => fotoSegura(p.foto_url)).slice(0, 8);
   const populares = fotos.length >= 2 ? `<section class="pt-populares pt-entra" aria-label="Los favoritos"><h2 class="pt-versalitas">Los favoritos</h2>
     <div class="pt-carrusel">${fotos.map((p) => `<a class="pt-pop" href="${esc(carta)}"><img src="${esc(fotoSegura(p.foto_url))}" alt="" width="300" height="300" loading="lazy" decoding="async"><b>${esc(p.nombre)}</b></a>`).join('')}</div></section>` : '';
-  const deco = fondoVivo(n.sector);
+  const deco = fondoVivo(n.sector, n.tema);
 
   return html(`${inicioPagina(n, { extraHead: n.descripcion ? `<meta name="description" content="${esc(n.descripcion)}">` : '' })}
 ${deco}

@@ -66,7 +66,7 @@ export async function onRequestGet({ params, request, env }) {
   </section>` : '';
 
   return html(`${inicioPagina(n, { titulo: `${titulo} · ${n.nombre}`, extraHead: '<script src="/api/config"></script>' })}
-${fondoVivo(n.sector)}
+${fondoVivo(n.sector, n.tema)}
 <main class="pt-pagina" id="carta" data-slug="${esc(n.slug)}" data-tag="${esc(t)}">
   <header class="pt-carta-cabeza pt-entra">
     <a class="pt-volver" href="/n/${encodeURIComponent(n.slug)}${t ? `?t=${esc(t)}` : ''}" aria-label="Volver">${icono('volver')}</a>

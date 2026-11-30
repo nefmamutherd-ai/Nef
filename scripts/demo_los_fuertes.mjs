@@ -186,6 +186,8 @@ on conflict (id) do update set empresa_id = excluded.empresa_id, slug = excluded
   whatsapp = excluded.whatsapp, tema = excluded.tema, links = excluded.links, activo = true;
 
 update public.negocios set pin_caja_hash = extensions.crypt('1234', extensions.gen_salt('bf')) where id = ${q(N)} and pin_caja_hash is null;
+-- Su logo (de su carta en PDF; 30/11/2026, pedido de Jacobo para la visita). Demo sin indexar: se quita si no se vuelven clientes.
+update public.negocios set logo_url = '/assets/demo/los-fuertes/logo.webp' where id = ${q(N)};
 
 insert into public.tags (id, codigo, negocio_id, nombre) values
   (${q(id('f6', 1))}, 'demofuertes', ${q(N)}, 'Mesa 5'),

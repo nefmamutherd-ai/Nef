@@ -896,7 +896,7 @@ body:has(#club) .pt-deco, body:has(#carta) .pt-deco { opacity: .38; }
    ===================================================================== */
 [data-tema="neon"] body.pt { background: var(--papel); }
 [data-tema="neon"] .pt-mancha { display: none; }
-[data-tema="neon"] .pt-doodle { stroke: var(--marca) !important; opacity: .22; }
+[data-tema="neon"] .pt-doodle { stroke: var(--marca) !important; opacity: .32; filter: drop-shadow(0 0 4px var(--neon, #FF3EC8)); }
 [data-tema="neon"] .pt-inicio .pt-boton.principal::after, [data-tema="industrial"] .pt-inicio .pt-boton.principal::after { content: none; }
 [data-tema="neon"] :is(.pt-cabeza h1, .pt-barra h1, .pt-hoja h2, .pt-entreno h2, .pt-accion) { text-transform: uppercase; }
 [data-tema="neon"] .pt-accion { font: 700 var(--t-18) var(--serif); letter-spacing: .03em; }
@@ -1200,7 +1200,7 @@ body:has(#club) .pt-deco, body:has(#carta) .pt-deco { opacity: .38; }
 }
 /* Marco dorado fino de la carta, siempre a la vista */
 [data-tema="trattoria"] body.pt::before { content: ""; position: fixed; inset: 7px; border: 1px solid var(--dorado); border-radius: 2px; pointer-events: none; z-index: 30; opacity: .75; }
-[data-tema="trattoria"] :is(.pt-mancha, .pt-doodle, .pt-deco) { display: none !important; }
+[data-tema="trattoria"] .pt-mancha { display: none !important; }
 [data-tema="trattoria"] .pt-versalitas { font: 400 12px var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--tinta-2); }
 
 /* Portada: el verde de su carta, con su textura y el nombre como su logo */
@@ -1395,7 +1395,7 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
   animation: forja-chispas 14s linear infinite; mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, .35) 55%, transparent 90%); }
 @keyframes forja-chispas { to { background-position: 20px -520px, 90px -640px, 50px -480px; } }
 [data-tema="industrial"] main.pt-pagina { position: relative; z-index: 1; }
-[data-tema="industrial"] :is(.pt-mancha, .pt-doodle) { display: none !important; }
+[data-tema="industrial"] :is(.pt-mancha, .pt-doodle) { display: none !important; } /* Forja: en vez de dibujitos, chispas que suben (ver "Fondos vivos por estilo") */
 
 /* Portada: sin franjas de peligro; una línea de metal fundido y el nombre con brillo de brasa */
 [data-tema="industrial"] .pt-inicio .pt-portada { background: none; }
@@ -1485,7 +1485,7 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
   --poste: repeating-linear-gradient(-45deg, #C8312B 0 12px, #FBF8F2 12px 24px, #23406E 24px 36px, #FBF8F2 36px 48px);
 }
 [data-tema="barberia"] body.pt { background: var(--papel); }
-[data-tema="barberia"] :is(.pt-mancha, .pt-doodle) { display: none !important; }
+[data-tema="barberia"] .pt-mancha { display: none !important; }
 [data-tema="barberia"] :is(.pt-cabeza h1, .pt-barra h1, .pt-hoja h2, .pt-accion, .pt-categoria) { text-transform: uppercase; letter-spacing: .02em; }
 [data-tema="barberia"] .pt-inicio .pt-portada { position: relative; padding-top: 26px; text-align: center; }
 [data-tema="barberia"] .pt-inicio .pt-portada::before { content: ""; display: block; height: 14px; margin: calc(var(--e-24) * -1) calc(var(--e-24) * -1) 24px; background: var(--poste); background-size: 68px 68px; animation: barberia-poste 6s linear infinite; }
@@ -1518,7 +1518,7 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
   --r-medio: 16px; --r-grande: 22px;
 }
 [data-tema="lavadero"] body.pt { background: linear-gradient(180deg, #0E7C8C 0 230px, var(--papel) 230px); }
-[data-tema="lavadero"] :is(.pt-mancha, .pt-doodle) { display: none !important; }
+[data-tema="lavadero"] :is(.pt-mancha, .pt-doodle) { display: none !important; } /* Lavadero: burbujas de espuma (ver "Fondos vivos por estilo") */
 /* Burbujas que suben */
 [data-tema="lavadero"] body.pt::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
   background-image: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .95) 0 3px, rgba(255, 255, 255, .25) 4px 9px, transparent 10px),
@@ -1561,13 +1561,15 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .pl-colchoneta { rx: 4; }
 .pl-casillero { fill: color-mix(in srgb, var(--tinta) 16%, transparent); }
 .pl-escena { position: relative; }
-.pl-mesa { position: relative; --giro: -24deg; }
+.pl-mesa { position: relative; --giro: -24deg; --incl: 56deg; }
 .pl-bloques { display: none; }
 .pl-ayuda3d { margin: 6px 0 0; text-align: center; font-size: 14px; color: var(--tinta-2); }
 /* 3D: el plano se inclina y las máquinas se levantan como bloques */
 .pl-marco.tres { overflow: hidden; }
-.pl-marco.tres .pl-escena { perspective: 1100px; padding: 8% 0 4%; touch-action: pan-y; cursor: grab; }
-.pl-marco.tres .pl-mesa { transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(var(--giro)) scale(.86); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.pl-marco.tres .pl-escena { perspective: 1100px; padding: 8% 0 4%; touch-action: none; cursor: grab; }
+.pl-marco.tres .pl-mesa { transform-style: preserve-3d; transform: rotateX(var(--incl)) rotateZ(var(--giro)) scale(.86); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.pl-marco.tres .pl-mesa.arrastrando { transition: none; }
+.pl-marco.tres .pl-escena:active { cursor: grabbing; }
 .pl-marco.tres .pl-svg .pl-maq { opacity: 0; pointer-events: none; }
 .pl-marco.tres .pl-bloques { display: block; position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
 .pl-bloque { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); padding: 0; border: 0; background: none; transform-style: preserve-3d; pointer-events: auto; cursor: pointer; }
@@ -1575,8 +1577,11 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .pl-bloque .techo { inset: 0; transform: translateZ(var(--z)); border-radius: 4px; background: var(--tinta); color: var(--papel); display: grid; place-items: center; font: 800 12px var(--sans); font-style: normal; }
 .pl-bloque .frente { left: 0; right: 0; top: 100%; height: var(--z); transform-origin: top; transform: rotateX(90deg); background: color-mix(in srgb, var(--tinta) 78%, #000); }
 .pl-bloque .lado { top: 0; bottom: 0; left: 100%; width: var(--z); transform-origin: left; transform: rotateY(-90deg); background: color-mix(in srgb, var(--tinta) 62%, #000); }
+/* Caras de atrás (30/11: la maqueta ya gira completa) */
+.pl-bloque .atras { left: 0; right: 0; bottom: 100%; height: var(--z); transform-origin: bottom; transform: rotateX(-90deg); background: color-mix(in srgb, var(--tinta) 70%, #000); }
+.pl-bloque .izq { top: 0; bottom: 0; right: 100%; width: var(--z); transform-origin: right; transform: rotateY(90deg); background: color-mix(in srgb, var(--tinta) 56%, #000); }
 .pl-bloque.activa .techo { background: var(--marca); color: var(--sobre-marca); }
-.pl-bloque.activa .frente, .pl-bloque.activa .lado { background: color-mix(in srgb, var(--marca) 70%, #000); }
+.pl-bloque.activa :is(.frente, .lado, .atras, .izq) { background: color-mix(in srgb, var(--marca) 70%, #000); }
 .pl-bloque.mant .techo { opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .pl-marco.tres .pl-mesa { transition: none; } }
 /* Turno = fidelización (29/11): al terminar, gracias + reseña; mientras espera, invitación al club */
@@ -1728,3 +1733,34 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 @keyframes pt-ej-entra { from { opacity: 0; transform: translateY(6px); } }
 .pt-grupos-ayuda { margin: 0; color: var(--tinta-2); font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .pt-ejercicio.entra { animation: none; } .pt-grupo { transition: none; } }
+
+/* Fondos vivos por estilo (30/11/2026, Jacobo: "Café Luna tiene las animaciones, ¿y los demás?").
+   Cada piel con lo suyo: trattoria y barbería con sus dibujitos; lavadero con burbujas; forja con chispas; neón con destellos. */
+.pt-part { display: none; }
+:is([data-tema="trattoria"], [data-tema="barberia"], [data-tema="lavadero"]) .pt-deco { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+:is([data-tema="trattoria"], [data-tema="barberia"], [data-tema="lavadero"]) .pt-deco ~ main { position: relative; z-index: 1; }
+[data-tema="trattoria"] .pt-doodle { stroke: var(--dorado, #B8955A) !important; opacity: .55; width: 38px; height: 38px; stroke-width: 1.5; }
+[data-tema="barberia"] .pt-doodle { stroke: var(--tinta) !important; opacity: .2; stroke-width: 1.6; }
+[data-tema="barberia"] .pt-doodle:is(.d0, .d4) { stroke: var(--marca) !important; opacity: .32; }
+/* Lavadero: burbujas que suben desde abajo, meciéndose */
+[data-tema="lavadero"] .pt-part { display: block; position: absolute; left: var(--x); bottom: -60px; width: calc(18px * var(--e) + 10px); aspect-ratio: 1; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--marca) 60%, white); background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .95) 0 12%, color-mix(in srgb, var(--marca) 10%, transparent) 45%, transparent 70%);
+  animation: pt-burbuja calc(7s + var(--k) * .7s) linear infinite; animation-delay: calc(var(--k) * -1.4s); }
+@keyframes pt-burbuja { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 10% { opacity: .9; } 50% { transform: translate(16px, -55vh) scale(1); } 90% { opacity: .8; } 100% { transform: translate(-8px, -110vh) scale(1.1); opacity: 0; } }
+/* Forja: chispas que suben del fuego y se apagan */
+[data-tema="industrial"] .pt-part { display: block; position: absolute; left: var(--x); bottom: -10px; width: calc(3px * var(--e) + 1px); aspect-ratio: 1; border-radius: 50%; background: #FFB066;
+  box-shadow: 0 0 6px 2px rgba(255, 106, 31, .75), 0 0 14px 4px rgba(255, 90, 31, .35); animation: pt-chispa calc(5s + var(--k) * .5s) ease-in infinite; animation-delay: calc(var(--k) * -1.1s); }
+@keyframes pt-chispa { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 60% { transform: translate(calc(var(--e) * 18px - 18px), -55vh); opacity: .8; } 100% { transform: translate(calc(var(--e) * -14px + 10px), -85vh); opacity: 0; } }
+/* REPS (neón): destellos que se prenden y se apagan, como luces de neón */
+[data-tema="neon"] .pt-part { display: block; position: absolute; left: var(--x); top: var(--y); width: calc(4px * var(--e) + 2px); aspect-ratio: 1; border-radius: 50%; background: #FFF0FA;
+  box-shadow: 0 0 8px 3px var(--neon, #FF3EC8), 0 0 18px 6px color-mix(in srgb, var(--neon, #FF3EC8) 45%, transparent); opacity: 0;
+  animation: pt-destello calc(3.2s + var(--k) * .35s) ease-in-out infinite; animation-delay: calc(var(--k) * -.9s); }
+[data-tema="neon"] .pt-part:nth-child(even) { background: #E8FBFF; box-shadow: 0 0 8px 3px #3ED8FF, 0 0 18px 6px rgba(62, 216, 255, .4); }
+@keyframes pt-destello { 0%, 100% { opacity: 0; transform: scale(.4); } 45% { opacity: .9; transform: scale(1); } 55% { opacity: .35; } 62% { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .pt-part { display: none !important; } }
+
+/* Logo propio en la portada trattoria (30/11/2026, Los Fuertes): su logo reemplaza el nombre escrito (que queda para lectores) */
+[data-tema="trattoria"] .pt-inicio .pt-portada .pt-logo.con-imagen { display: block; width: min(100%, 320px); height: auto; margin: 0 auto; border-radius: 0; background: none; box-shadow: none; animation: none; }
+[data-tema="trattoria"] .pt-inicio .pt-portada .pt-logo.con-imagen img { width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 2px 0 rgba(40, 46, 38, .35)); }
+[data-tema="trattoria"] .pt-inicio .pt-portada:has(.pt-logo.con-imagen) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[data-tema="trattoria"] .pt-inicio .pt-portada:has(.pt-logo.con-imagen) .pt-lugar { display: none; }
