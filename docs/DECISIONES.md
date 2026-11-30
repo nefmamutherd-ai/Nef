@@ -203,3 +203,12 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
   "Revienta la espuma" en el lavadero). Récord guardado en el celular. SIN premios (regla 2: el azar nunca decide un
   premio) y lo dice en pantalla. Cuando le toca, el juego se cierra solo y suena el aviso de siempre.
 - El juego y su forma vienen del paquete del sector (`turnos.juego`); un sector sin juego no lo muestra.
+
+## 30/11/2026 · Ramas y bases de datos: así por ahora (decisión de Jacobo)
+- Cloudflare publica la rama `desarrollo` como producción (nef-73r.pages.dev), con la BD de **pruebas**
+  (dzcrgfenrwtmuwojmgfl). No existe `main` en GitHub. Todo push a `desarrollo` sale en vivo: se verifica siempre antes.
+- La BD de **producción** (jyzmbxqctaxfjzmbvvkq) ya está cargada (esquema, storage, cron, admin y demos) pero sin usar.
+- **PENDIENTE antes del primer cliente que pague:** (1) Jacobo crea `main` desde `desarrollo` en GitHub; (2) Cloudflare →
+  Settings → Build → Branch control → Production branch = `main`; (3) Variables and Secrets → Production:
+  `SUPABASE_URL` y `SUPABASE_ANON_KEY` de producción; Preview: las de pruebas; (4) Retry deployment; (5) crear de nuevo
+  las cuentas (admin en /admin, dueños en /panel) en producción; (6) cambiar las contraseñas de las dos BD.
