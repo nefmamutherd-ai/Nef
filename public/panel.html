@@ -112,6 +112,15 @@
         </div>
         <ul class="n-lista" id="k-cat-lista"></ul>
       </div>
+      <form class="n-tarjeta n-form" id="form-historia">
+        <h2>Tu historia (opcional)</h2>
+        <p class="n-ayuda">Cuéntale a tus clientes quién está detrás del negocio: cómo empezó, qué te mueve. Sale en tu portal como "Nuestra historia". Si la dejas vacía, no sale nada.</p>
+        <div class="n-campo"><label for="h-texto">Tu historia (hasta 500 letras)</label><textarea id="h-texto" maxlength="500" rows="5" placeholder="Abrimos en 2015 con una sola máquina de café y la receta de pan de mi abuela…"></textarea><div class="n-ayuda" id="h-cuenta">0 / 500</div></div>
+        <div class="n-campo"><label>Foto (opcional)</label>
+          <div class="h-foto"><img id="h-vista" alt="" width="96" height="96" hidden><label class="n-subir"><input type="file" id="h-archivo" accept="image/*" hidden><b id="h-foto-txt">Subir foto</b><span>Tú en el negocio, tu equipo o el primer día</span></label><button type="button" class="n-btn secundario chico" id="h-quitar" hidden>Quitar foto</button></div>
+          <div class="n-ayuda">Se recorta cuadrada y sale redonda en tu portal.</div></div>
+        <button type="submit" class="n-btn">Guardar historia</button>
+      </form>
     </section>
 
     <!-- CLUB: premios, devolución y PIN de la caja -->

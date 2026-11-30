@@ -191,3 +191,9 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - Si aun así no coincide: la caja (con PIN) lo busca por su número y toca "Recuperar su tarjeta en su celular": un QR que
   abre el club con `#recuperar=<token>` y deja la tarjeta guardada (el fragmento no viaja al servidor ni queda en el
   historial). Es el mismo dato que ya va en el QR "Mi código" del cliente.
+
+## 30/11/2026 · "Nuestra historia" (punto 11 de Jacobo: opcional, desde el panel)
+- Columnas `negocios.historia` (≤ 500 letras) e `historia_foto` (https o /assets/). El dueño la escribe en su panel, pestaña
+  Catálogo ("Tu historia (opcional)"), con RPC `panel_historia` / `fijar_historia` (dueño, gerente o admin). La portada
+  muestra "Nuestra historia" debajo de los favoritos solo si hay texto; sin texto tampoco sale la foto.
+- Demo: Café Luna (ficticio) trae una historia de ejemplo. A los negocios reales (Los Fuertes, REPS) NO se les inventa.

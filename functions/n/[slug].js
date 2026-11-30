@@ -110,6 +110,11 @@ export async function onRequestGet({ params, request, env }) {
   const populares = fotos.length >= 2 ? `<section class="pt-populares pt-entra" aria-label="Los favoritos"><h2 class="pt-versalitas">Los favoritos</h2>
     <div class="pt-carrusel">${fotos.map((p) => `<a class="pt-pop" href="${esc(carta)}"><img src="${esc(fotoSegura(p.foto_url))}" alt="" width="300" height="300" loading="lazy" decoding="async"><b>${esc(p.nombre)}</b></a>`).join('')}</div></section>` : '';
   const deco = fondoVivo(n.sector, n.tema);
+  // "Nuestra historia" (30/11/2026): opcional, la escribe el dueño en su panel (pestaña Catálogo). Vacía = no sale.
+  const hi = n.historia && typeof n.historia.texto === 'string' && n.historia.texto.trim() ? n.historia : null;
+  const fotoHi = hi && fotoSegura(hi.foto);
+  const historia = hi ? `<section class="pt-historia pt-entra" aria-labelledby="pt-historia-tit">${fotoHi ? `<img class="pt-historia-foto" src="${esc(fotoHi)}" alt="" width="96" height="96" loading="lazy" decoding="async">` : ''}
+    <div><h2 class="pt-versalitas" id="pt-historia-tit">Nuestra historia</h2><p>${esc(hi.texto.trim())}</p></div></section>` : '';
 
   return html(`${inicioPagina(n, { extraHead: n.descripcion ? `<meta name="description" content="${esc(n.descripcion)}">` : '' })}
 ${deco}
@@ -117,6 +122,7 @@ ${deco}
   <header class="pt-cabeza pt-portada pt-entra">${logo}<h1>${esc(n.nombre)}</h1>${lugar ? `<p class="pt-versalitas pt-lugar">${esc(lugar)}</p>` : ''}<div class="pt-filete" aria-hidden="true"><i></i></div>${n.descripcion ? `<p class="pt-versalitas">${esc(n.descripcion)}</p>` : ''}</header>
   ${botones.length || elige || extra ? `<div class="pt-botones pt-entra">${botones.join('')}${elige}${extra}</div>` : ''}
   ${populares}
+  ${historia}
   ${enlaces.length ? `<nav class="pt-enlaces pt-puntos">${enlaces.join('')}</nav>` : ''}
   ${firma()}
 </main>

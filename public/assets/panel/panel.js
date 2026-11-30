@@ -7,6 +7,7 @@ import { montarCatalogo } from '/assets/admin-catalogo.js';
 import { montarImportador } from '/assets/importar.js';
 import { pintarEnRiesgo } from '/assets/panel/en-riesgo.js';
 import { montarClub } from '/assets/panel/club.js';
+import { montarHistoria } from '/assets/panel/historia.js';
 import { montarTutorial } from '/assets/panel/tutorial.js';
 
 const cfg = window.TOQUE || {};
@@ -134,7 +135,7 @@ function ir(tab) {
   $('#sub-seccion').textContent = SECCIONES[tab][1];
   $('#periodo-caja').hidden = tab !== 'resumen';
   if (tab === 'resumen' || tab === 'clientes') cargarStats();
-  if (tab === 'catalogo') catalogo.cargar();
+  if (tab === 'catalogo') { catalogo.cargar(); historia.cargar(); }
   if (tab === 'club') club.cargar();
   if (tab === 'informes') cargarInformes();
 }
@@ -175,6 +176,7 @@ const guia = montarTutorial({
 $('#guia').addEventListener('click', () => guia.abrir());
 
 const catalogo = montarCatalogo({ sb, toast, esc, negocioActual: () => actual && actual.id, alCambiar: () => {} });
+const historia = montarHistoria({ sb, toast, negocio: () => actual });
 const club = montarClub({ sb, toast, esc, negocio: () => actual, alCambiarPin: (n) => { n.tiene_pin = true; } });
 montarImportador({ sb, toast, negocioActual: () => actual && actual.id, negocios: () => negocios, alTerminar: cargarStats });
 

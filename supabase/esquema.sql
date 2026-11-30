@@ -2891,3 +2891,53 @@ returns json language sql stable security definer set search_path = public as $$
   from public.membresias m join public.negocios n on n.id = m.negocio_id join public.clientes c on c.id = m.cliente_id
   where m.token = p_token and n.slug = lower(trim(p_slug)) and n.activo
 $$;
+
+
+-- =====================================================================
+--  Historia del dueño (30/11/2026, punto 11 de Jacobo: OPCIONAL y que se suba desde el panel): un párrafo corto y una foto
+--  que salen en la portada ("Nuestra historia"). Vacía = no sale nada.
+-- =====================================================================
+alter table public.negocios add column if not exists historia text;
+alter table public.negocios add column if not exists historia_foto text;
+alter table public.negocios drop constraint if exists negocios_historia_check;
+alter table public.negocios add constraint negocios_historia_check check (
+  (historia is null or char_length(historia) between 1 and 500)
+  and (historia_foto is null or historia_foto ~ '^(https://[^\s"<>]+|/assets/[A-Za-z0-9_/.-]+)$'));
+
+create or replace function public.panel_historia(p_negocio uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (public.es_admin() or public.es_mi_negocio(p_negocio)) then raise exception 'no autorizado'; end if;
+  return (select json_build_object('texto', n.historia, 'foto', n.historia_foto) from public.negocios n where n.id = p_negocio);
+end $$;
+
+create or replace function public.fijar_historia(p_negocio uuid, p_texto text, p_foto text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  v_texto text := nullif(btrim(coalesce(p_texto, '')), '');
+  v_foto text := nullif(btrim(coalesce(p_foto, '')), '');
+begin
+  if not (public.es_admin() or public.es_mi_negocio(p_negocio)) then raise exception 'no autorizado'; end if;
+  if char_length(v_texto) > 500 then raise exception 'La historia va hasta 500 letras'; end if;
+  if v_foto is not null and v_foto !~ '^(https://[^\s"<>]+|/assets/[A-Za-z0-9_/.-]+)$' then raise exception 'La foto debe ser un link https'; end if;
+  update public.negocios set historia = v_texto, historia_foto = case when v_texto is null then null else v_foto end where id = p_negocio;
+end $$;
+revoke execute on function public.panel_historia(uuid) from public, anon;
+grant  execute on function public.panel_historia(uuid) to authenticated;
+revoke execute on function public.fijar_historia(uuid, text, text) from public, anon;
+grant  execute on function public.fijar_historia(uuid, text, text) to authenticated;
+
+-- La portada la muestra: negocio_publico con la historia (la misma versión de arriba + 'historia')
+create or replace function public.negocio_publico(p_slug text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'slug', slug, 'nombre', nombre, 'descripcion', descripcion, 'logo_url', logo_url, 'color', color,
+    'menu_url', menu_url, 'resena_url', resena_url, 'whatsapp', whatsapp, 'instagram', instagram,
+    'wifi_nombre', wifi_nombre, 'wifi_clave', wifi_clave, 'links', links,
+    'sector', sector, 'servicios', servicios, 'ubicacion_etiqueta', ubicacion_etiqueta,
+    'tiene_carta', public._tiene_carta(id), 'tema', tema,
+    'legal', json_build_object('nombre', legal_nombre, 'documento', legal_documento, 'direccion', legal_direccion, 'correo', legal_correo),
+    'historia', case when historia is null then null else json_build_object('texto', historia, 'foto', historia_foto) end
+  )
+  from public.negocios where slug = lower(trim(p_slug)) and activo and public._negocio_habilitado(id);
+$$;

@@ -1196,6 +1196,26 @@ await caso('modo rápido desde el panel: dueño y gerente lo configuran; otra em
   await db.exec('reset role;');
   assert.equal((await q('select rapido_activo from negocios where id = $1', [na.id]))[0].rapido_activo, true);
 });
+await caso('"Nuestra historia": opcional, solo el dueño la escribe; sale en la portada; vacía no sale', async () => {
+  await como('authenticated', DUENO_A);
+  await q("select fijar_historia($1, '  Empezamos con una cafetera.  ', 'https://ejemplo.co/foto.webp')", [na.id]);
+  assert.deepEqual((await q('select panel_historia($1) r', [na.id]))[0].r, { texto: 'Empezamos con una cafetera.', foto: 'https://ejemplo.co/foto.webp' });
+  await assert.rejects(q("select fijar_historia($1, 'otra', null)", [nb.id]), /no autorizado/, 'el dueño de A no toca B');
+  await assert.rejects(q('select fijar_historia($1, $2, null)', [na.id, 'x'.repeat(501)]), /500/);
+  await assert.rejects(q("select fijar_historia($1, 'hola', 'javascript:alert(1)')", [na.id]), /https/);
+  await como('anon');
+  await assert.rejects(q("select fijar_historia($1, 'hackeo', null)", [na.id]), /permission denied/, 'un visitante no puede');
+  await db.exec('reset role;');
+  const slug = (await q('select slug from negocios where id = $1', [na.id]))[0].slug;
+  await q('update negocios set activo = true where id = $1', [na.id]);
+  await como('anon');
+  assert.equal((await q('select negocio_publico($1) r', [slug]))[0].r.historia.texto, 'Empezamos con una cafetera.');
+  await como('authenticated', DUENO_A);
+  await q("select fijar_historia($1, '   ', 'https://ejemplo.co/foto.webp')", [na.id]);
+  await como('anon');
+  assert.equal((await q('select negocio_publico($1) r', [slug]))[0].r.historia, null, 'vacía: no sale ni la foto');
+  await db.exec('reset role;');
+});
 await caso('"En mantenimiento": solo dueño, gerente o admin lo cambian; nadie más; solo máquinas; el público ve solo el aviso', async () => {
   await db.exec('reset role;');
   const [ma] = await q(`insert into productos (negocio_id, tipo, nombre) values ($1, 'maquina', 'Prensa A') returning id`, [na.id]);

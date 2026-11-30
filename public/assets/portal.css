@@ -1801,3 +1801,14 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .pt-tn-mini { position: relative; overflow: hidden; }
 .pt-tn-mini::after { content: ""; position: absolute; left: 6px; top: 9px; width: 9px; height: 7px; border-radius: 2px; background: linear-gradient(135deg, #F6E3A8, #B8913F); }
 [data-tema="neon"] .pt-pagina a.pt-tarjeta-nef-link { border-radius: 999px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--neon, #FF3EC8) 55%, transparent), 0 0 18px -6px var(--neon, #FF3EC8); }
+
+/* "Nuestra historia" en la portada (30/11/2026): la escribe el dueño en su panel; foto redonda + párrafo */
+.pt-historia { display: flex; gap: 16px; align-items: flex-start; margin: 22px 0 6px; padding: 18px; border-radius: var(--r-grande, 20px);
+  background: var(--tarjeta); color: var(--tinta); box-shadow: inset 0 0 0 1px var(--linea); }
+.pt-historia-foto { flex: none; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--tarjeta), 0 0 0 4.5px color-mix(in srgb, var(--marca) 55%, transparent); }
+.pt-historia h2 { margin: 0 0 6px; }
+.pt-historia p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--tinta-2); white-space: pre-line; }
+@media (max-width: 360px) { .pt-historia { flex-direction: column; align-items: center; text-align: center; } }
+[data-tema="trattoria"] .pt-historia { box-shadow: inset 0 0 0 1px var(--dorado), inset 0 0 0 4px var(--tarjeta), inset 0 0 0 5px rgba(196, 162, 101, .4); }
+[data-tema="trattoria"] .pt-historia p { font-family: var(--serif); font-size: 16px; }
+:is([data-tema="neon"], [data-tema="industrial"]) .pt-historia { background: color-mix(in srgb, var(--tarjeta) 92%, transparent); }
