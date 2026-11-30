@@ -241,6 +241,12 @@ nav .entrar:hover { text-decoration: underline; text-underline-offset: 4px; }
 .ui .lista div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--arena); font-size: 15px; }
 .ui .lista span:last-child { color: var(--gris); }
 .ui .pie { font-size: 13px; color: var(--gris); margin-top: 8px; }
+.tn-lista { list-style: none; display: grid; gap: 14px; margin-top: 24px; font-size: 17px; line-height: 1.45; color: var(--texto-2); }
+.tn-lista b { color: var(--tinta); }
+.tn-lista .etiqueta-pronto { margin: 6px 0 0; display: table; white-space: normal; line-height: 1.3; padding: 4px 12px; }
+.tn-fig { margin: 0; }
+.tn-fig img { display: block; width: 100%; height: auto; }
+.tn-fig figcaption { font-size: 13px; color: var(--gris); text-align: center; margin-top: 4px; }
 
 /* 5. El estudio (bloque tinta) */
 .estudio { background: var(--tinta); color: var(--papel); border-radius: 28px; padding: 32px 24px; display: grid; gap: 24px; }
@@ -317,6 +323,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
   .panel .tx { grid-column: span 5; }
   .panel .tx .lead { margin-top: 16px; }
   .ui { grid-column: 7 / span 6; padding: 28px; }
+  .tn-fig { grid-column: 7 / span 6; }
   .ui .kpis { gap: 12px; margin: 20px 0; }
   .ui .kpi { padding: 16px; }
   .ui .kpi small { font-size: 13px; }
@@ -410,7 +417,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     </div>
     <!-- TODO(Jacobo): reemplazar por la foto real del sticker en una mesa (WebP, 1200×1400). Mientras tanto: la captura del portal. -->
     <div class="vis" aria-hidden="true">
-      <div class="tel"><div class="pantallas"><img src="/assets/img/portal-cafe.webp" alt="" width="416" height="870" fetchpriority="high"><img src="/assets/img/carta.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-gym.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/monedas.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/plano-gym.webp" alt="" width="416" height="870" loading="lazy"></div></div>
+      <div class="tel"><div class="pantallas"><img src="/assets/img/portal-cafe.webp" alt="" width="416" height="870" fetchpriority="high"><img src="/assets/img/carta.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-gym.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/monedas.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/plano-gym-3d.webp" alt="" width="416" height="870" loading="lazy"></div></div>
       <span class="flota f1"><img src="/assets/demo/huevos-rancheros.webp" alt="" width="600" height="600" loading="lazy"><img class="gym" src="/assets/demo/gym/industrial/prensa-45.webp" alt="" width="240" height="240" loading="lazy"></span>
       <span class="flota f2"><img src="/assets/demo/chocolate.webp" alt="" width="600" height="600" loading="lazy"><img class="gym" src="/assets/demo/gym/industrial/mancuernas.webp" alt="" width="240" height="240" loading="lazy"></span>
       <span class="flota f3"><img src="/assets/demo/torta-chocolate.webp" alt="" width="600" height="600" loading="lazy"><img class="gym" src="/assets/demo/gym/industrial/jalon.webp" alt="" width="240" height="240" loading="lazy"></span>
@@ -547,12 +554,12 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
       <p class="lead-sec">Cada máquina con su punto: el socio acerca el celular, sabe dónde está y cómo se usa. Y tú ves quién dejó de venir.</p>
       <div class="vitrina">
         <article class="vt grande neg-plano">
-          <div class="neg-tel"><img src="/assets/img/plano-gym.webp" alt="Plano del gimnasio con cada máquina numerada" width="416" height="870" loading="lazy"></div>
-          <div><h3>"Encuentra tu máquina"</h3><p>El plano de tu gimnasio: "Estás aquí", cada máquina con su número y el camino para llegar. <span class="etiqueta-pronto">Próximamente: plano 3D por piso</span></p></div>
+          <div class="neg-tel"><img src="/assets/img/plano-gym-3d.webp" alt="Plano 3D del gimnasio con el camino hasta una máquina" width="416" height="870" loading="lazy"></div>
+          <div><h3>"Encuentra tu máquina"</h3><p>El plano de tu gimnasio, piso por piso, en 2D y en 3D: "Estás aquí", cada máquina con su número y el camino para llegar.</p></div>
         </article>
         <div class="vt-lado">
           <article class="vt fila"><img src="/assets/img/portal-gym.webp" alt="" width="416" height="870" loading="lazy">
-            <div><h3>Cada máquina con su video</h3><p>Acerca el celular a la máquina y ve cómo se usa. Si está dañada, marcas "En mantenimiento" y el socio lo ve.</p></div></article>
+            <div><h3>Cada máquina con su video</h3><p>Acerca el celular a la máquina y ve cómo se usa. En las de muchos usos, como las poleas, elige qué quiere trabajar. Si está dañada, marcas "En mantenimiento" y el socio lo ve.</p></div></article>
           <article class="vt fila oscura"><div class="dado" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div>
             <div><h3>Clases de toda la semana</h3><p>Hoy, mañana y cada día, con su hora, duración y cupo.</p></div></article>
           <article class="vt fila amarilla"><div class="dado" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></div>
@@ -563,7 +570,8 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
         <h3>Lo que gana tu gimnasio</h3>
           <ul>
             <li>Cada máquina con su punto NFC + QR: el socio acerca el celular y ve el video de cómo se usa.</li>
-            <li><span>"Encuentra tu máquina": el plano de tu gimnasio le dice dónde está cada una. <span class="etiqueta-pronto en-lista">Próximamente: plano 3D por piso</span></span></li>
+            <li>"Encuentra tu máquina": el plano de tu gimnasio, piso por piso y en 3D, le dice dónde está cada una.</li>
+            <li>En las máquinas de muchos usos, como el cruce de poleas, el socio elige "¿Qué quieres trabajar?" y ve ese ejercicio con su video.</li>
             <li>Monedas por llegar y por entrenar con el tutorial; premios que se cambian en recepción.</li>
             <li><span>Con los colores y el estilo de tu gimnasio. <a href="/n/demo-gym">Mira la demo de Forja Gym</a> · <a href="#precios" data-gym>Ver precios para gimnasios</a>.</span></li>
           </ul>
@@ -623,6 +631,26 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
       <h3 class="neg-titulo">Veterinarias, salones de belleza, talleres y más: muy pronto.</h3>
       <p class="lead-sec">Nef se adapta a cada tipo de negocio: su portal, su catálogo y su club. Si el tuyo no está aquí, cuéntanos y lo armamos contigo.</p>
       <a class="btn p js-wa" href="#cierre">Quiero Nef para mi negocio</a>
+    </div>
+  </section>
+
+  <!-- 3b. La tarjeta Nef (30/11/2026): una tarjeta para todos los negocios Nef del cliente -->
+  <section class="sec" id="tarjeta-nef">
+    <div class="panel">
+      <div class="tx">
+        <div class="et">Para tus clientes</div>
+        <h2 class="t1">Una tarjeta para todos sus negocios Nef.</h2>
+        <p class="lead">Tu cliente junta en su celular las tarjetas de cada negocio Nef donde es socio. Cada negocio con sus propias monedas y sus propios premios: nada se mezcla.</p>
+        <ul class="tn-lista">
+          <li><b>Un perfil que premia.</b> Si completa su nombre, correo y cumpleaños, gana monedas extra en su próxima visita. Y tú lo conoces mejor.</li>
+          <li><b>Explorador Nef.</b> Con 3 visitas en 3 negocios Nef distintos, gana un bono en cada uno. Los negocios Nef se recomiendan entre sí.</li>
+          <li><b>Sin app y sin contraseñas.</b> Vive en su celular, con el color que elija. <span class="etiqueta-pronto">Próximamente en Google Wallet y Apple Wallet</span></li>
+        </ul>
+      </div>
+      <figure class="tn-fig">
+        <img src="/assets/img/tarjeta-nef.webp" alt="Tarjeta Nef de ejemplo, naranja, con chip y el nombre del socio" width="796" height="551" loading="lazy">
+        <figcaption>Tarjeta de ejemplo con datos ficticios.</figcaption>
+      </figure>
     </div>
   </section>
 
