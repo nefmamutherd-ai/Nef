@@ -38,8 +38,8 @@ export async function onRequestGet({ params, request, env }) {
     <p class="pt-turno-estado" id="v-estado"></p>
     ${tz.juego ? `<section class="pt-juego" id="v-juego" hidden aria-label="Juego mientras esperas">
       <div class="pt-juego-cab"><b>Mientras esperas: ${esc(tz.juego.titulo)}</b><span id="j-info"></span></div>
-      <div class="pt-juego-campo" id="j-campo"><button type="button" class="pt-accion marca" id="j-jugar">Jugar · 30 segundos</button></div>
-      <p class="pt-juego-nota">Solo para pasar el rato: no da premios. Si te toca, te avisamos y el juego se cierra solo.</p>
+      <div class="pt-juego-campo" id="j-campo"><button type="button" class="pt-accion marca" id="j-jugar">Jugar</button></div>
+      <p class="pt-juego-nota">Salta de plataforma en plataforma: toca a la izquierda o a la derecha para moverte. Solo para pasar el rato, no da premios. Si te toca, te avisamos y el juego se cierra solo.</p>
     </section>` : ''}
     <div class="pt-turno-listo" id="v-listo" hidden>${icono('estrella')}<b>${esc(tz.aviso)}</b></div>
     <div class="pt-turno-fin" id="v-fin" hidden>

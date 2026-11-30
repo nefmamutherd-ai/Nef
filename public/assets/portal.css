@@ -1819,7 +1819,7 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .pt-juego-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
 .pt-juego-cab b { font: var(--peso-titulo, 700) 16px/1.2 var(--serif); }
 .pt-juego-cab span { font: 700 14px var(--sans); color: var(--tinta-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pt-juego-campo { position: relative; height: 260px; overflow: hidden; border-radius: 16px; display: grid; place-items: center;
+.pt-juego-campo { position: relative; height: 380px; overflow: hidden; border-radius: 16px; display: grid; place-items: center;
   background: linear-gradient(180deg, color-mix(in srgb, var(--marca) 8%, var(--papel)), color-mix(in srgb, var(--marca) 18%, var(--papel)));
   touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .pt-juego-campo .pt-accion { width: auto; padding: 0 22px; position: relative; z-index: 2; }
@@ -1833,3 +1833,7 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .pt-juego-item.pum { animation: pt-juego-pum .26s ease-out forwards !important; }
 @keyframes pt-juego-sube { 0% { transform: translate(0, 0); } 50% { transform: translate(var(--vaiven, 0), -170px); } 100% { transform: translate(0, -340px); } }
 @keyframes pt-juego-pum { to { scale: 1.6; opacity: 0; } }
+
+/* Juego de saltar (30/11/2026): el lienzo ocupa el campo; mientras se juega, el campo se queda con el dedo */
+.pt-juego-lienzo { position: absolute; inset: 0; display: block; }
+.pt-juego-campo.jugando { touch-action: none; cursor: pointer; }

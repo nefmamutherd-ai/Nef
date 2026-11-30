@@ -212,3 +212,8 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
   Settings → Build → Branch control → Production branch = `main`; (3) Variables and Secrets → Production:
   `SUPABASE_URL` y `SUPABASE_ANON_KEY` de producción; Preview: las de pruebas; (4) Retry deployment; (5) crear de nuevo
   las cuentas (admin en /admin, dueños en /panel) en producción; (6) cambiar las contraseñas de las dos BD.
+
+- (30/11, más tarde) Jacobo pidió un juego "re parecido a Whirlybird": no se copia un juego existente (nombre, personaje,
+  arte). Se hizo uno ORIGINAL del mismo tipo (saltar de plataforma en plataforma hacia arriba, moverse a los lados):
+  "Gotita al cielo" (lavadero: gota sobre nubes de espuma) y "¡Arriba, Bigotes!" (barbería: bolita con bigote sobre
+  peines). Plataformas que se mueven, que se rompen y resortes. Dura hasta caerse; récord en metros; sin premios.
