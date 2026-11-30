@@ -161,9 +161,9 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
   puestos de máquinas); `functions/n/[slug]/recorrido.js` es solo el motor que los dibuja en 2D/3D con el caminito.
   Sin plano propio, el de la demostración (Forja).
 - **REPS Suba, piso 3**, del dibujo y las fotos de Jacobo: 1 fondos, 2 y 4 cruces de poleas con barra de dominadas,
-  3 jalón al pecho, 5 máquina de remo (supuesto por la foto, falta que REPS lo confirme), bicicletas de spinning,
+  3 jalón al pecho, 5 máquina de remo (confirmado), bicicletas de spinning,
   accesorios (mancuernas ligeras, balones, tapetes), lockers con el sauna, baño y escaleras (por donde se llega).
-  El cuarto "B…" quedó como "Bar" hasta que Jacobo confirme. Las máquinas copiadas de Forja que no están en este piso
+  El cuarto "B…" son baños (confirmado). Las máquinas copiadas de Forja que no están en este piso
   dicen "En otro piso" (se ubican cuando llegue el dibujo del piso 2).
 - La prueba de demo.sql ahora espera 22 máquinas en REPS (16 copiadas + 6 del piso 3): cambió la demo, no el código.
 - **Modelos nuevos** (scripts/maquinas_glb.py, animados, sin muñeco): fondos, cruce de poleas, remo y bici de spinning.
