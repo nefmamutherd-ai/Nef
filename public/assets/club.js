@@ -120,6 +120,7 @@ function pintarCamino(t) {
     if (siguiente) marcada = true;
     const d = document.createElement('div');
     d.className = 'pt-pr' + (logra ? ' lograda' : '') + (siguiente ? ' siguiente' : '');
+    d.style.setProperty('--k', String(cont.children.length)); // entrada escalonada (portal.css)
     const b = document.createElement('b'); b.textContent = p.nombre;
     const c = document.createElement('span'); c.className = 'pt-pr-cuesta';
     const m = document.createElement('i'); m.className = 'pt-moneda-p'; m.setAttribute('aria-hidden', 'true');
@@ -132,6 +133,9 @@ function pintarCamino(t) {
     d.append(b, c, barra, s);
     cont.append(d);
   }
+  // La fila se desliza sola hasta el siguiente premio (30/11/2026: "que el camino sea más claro")
+  const sig = cont.querySelector('.siguiente');
+  if (sig && !quieto()) setTimeout(() => cont.scrollTo({ left: Math.max(0, sig.offsetLeft - 24), behavior: 'smooth' }), 700);
 }
 
 let tokenActual = null;

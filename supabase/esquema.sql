@@ -2793,3 +2793,49 @@ begin
 end $$;
 revoke execute on function public.panel_turnos_resumen(uuid) from public, anon;
 grant execute on function public.panel_turnos_resumen(uuid) to authenticated;
+
+-- =====================================================================
+--  Tarjeta Nef y perfil del cliente (30/11/2026, idea de Jacobo). El perfil (nombre, correo, cumpleaños) es de la
+--  persona y se ve en los negocios donde ella misma se inscribió (autorización explícita). Completarlo da un bono en
+--  CADA negocio donde lo confirma, una sola vez: queda como monedas pendientes que se suman en la próxima visita en la
+--  caja (regla 6: las monedas solo salen de la caja). Las monedas de un negocio nunca se mezclan con las de otro.
+-- =====================================================================
+alter table public.clientes add column if not exists correo text
+  check (correo is null or (char_length(correo) <= 120 and correo ~* '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'));
+alter table public.clientes add column if not exists cumpleanos date check (cumpleanos is null or cumpleanos between date '1900-01-01' and date '2030-12-31');
+alter table public.clientes add column if not exists perfil_at timestamptz;          -- cuándo autorizó el perfil
+alter table public.membresias add column if not exists bono_perfil_at timestamptz;   -- cuándo recibió el bono en ESTE negocio
+alter table public.negocios add column if not exists bono_perfil int not null default 20 check (bono_perfil between 0 and 500);
+
+-- Lo que ve el cliente de su perfil (con el token de su tarjeta en este negocio)
+create or replace function public.club_perfil(p_slug text, p_token text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('nombre', c.nombre, 'correo', c.correo, 'cumpleanos', c.cumpleanos,
+    'completo', c.correo is not null and c.cumpleanos is not null and c.perfil_at is not null,
+    'bono', n.bono_perfil, 'bono_recibido', m.bono_perfil_at is not null, 'negocio', n.nombre, 'saldo', m.saldo)
+  from public.membresias m join public.negocios n on n.id = m.negocio_id join public.clientes c on c.id = m.cliente_id
+  where m.token = p_token and n.slug = lower(trim(p_slug)) and n.activo
+$$;
+
+-- Guardar el perfil. Con correo + cumpleaños + autorización, el bono de este negocio queda pendiente (una sola vez).
+create or replace function public.club_perfil_guardar(p_slug text, p_token text, p_nombre text, p_correo text, p_cumpleanos date, p_acepta boolean)
+returns json language plpgsql security definer set search_path = public as $$
+declare m public.membresias; n public.negocios; v_bono int := 0; v_correo text := nullif(lower(trim(coalesce(p_correo, ''))), '');
+begin
+  select mm.* into m from public.membresias mm join public.negocios nn on nn.id = mm.negocio_id
+  where mm.token = p_token and nn.slug = lower(trim(p_slug)) and nn.activo;
+  if m.id is null then return json_build_object('error', 'token'); end if;
+  if not coalesce(p_acepta, false) then return json_build_object('error', 'autorizacion'); end if;
+  if char_length(trim(coalesce(p_nombre, ''))) not between 2 and 60 then return json_build_object('error', 'nombre'); end if;
+  if v_correo is not null and (char_length(v_correo) > 120 or v_correo !~* '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$') then return json_build_object('error', 'correo'); end if;
+  if p_cumpleanos is not null and (p_cumpleanos < date '1900-01-01' or p_cumpleanos > (public._ahora() at time zone 'America/Bogota')::date) then return json_build_object('error', 'cumpleanos'); end if;
+  update public.clientes set nombre = trim(p_nombre), correo = v_correo, cumpleanos = p_cumpleanos, perfil_at = public._ahora() where id = m.cliente_id;
+  select * into n from public.negocios where id = m.negocio_id;
+  if v_correo is not null and p_cumpleanos is not null and m.bono_perfil_at is null and n.bono_perfil > 0 then
+    v_bono := n.bono_perfil;
+    update public.membresias set bienvenida_pendiente = bienvenida_pendiente + v_bono, bono_perfil_at = public._ahora() where id = m.id;
+  end if;
+  return json_build_object('ok', true, 'bono', v_bono);
+end $$;
+grant execute on function public.club_perfil(text, text) to anon, authenticated;
+grant execute on function public.club_perfil_guardar(text, text, text, text, date, boolean) to anon, authenticated;

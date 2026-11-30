@@ -1115,6 +1115,33 @@ await caso('turnos en vivo (barbería y lavadero): tomar turno, ver la fila, la 
   assert.equal((await q(`select count(*)::int n from turnos`))[0].n, 0, 'un dueño de otra empresa no ve turnos ajenos');
   await db.exec('reset role;');
 });
+await caso('tarjeta Nef: perfil con autorización; el bono queda pendiente (una vez por negocio) y se suma en la caja', async () => {
+  await db.exec('reset role;');
+  const [cli] = await q("insert into clientes (telefono, nombre) values ('573009990077', 'Valentina Prueba') returning id");
+  const negs = await q("select id, slug from negocios where slug in ('demo-cafe', 'demo-barberia') order by slug");
+  for (const n of negs) await q("insert into membresias (cliente_id, negocio_id, token, acepto_datos_at) values ($1, $2, $3, now())", [cli.id, n.id, 'perfil' + n.slug.replace(/-/g, '') + '0000000000000']);
+  const tCafe = 'perfildemocafe0000000000000', tBarb = 'perfildemobarberia0000000000000';
+  await como('anon');
+  assert.equal((await q("select club_perfil_guardar('demo-cafe', $1, 'Valentina', 'v@correo.co', '1995-05-10', false) r", [tCafe]))[0].r.error, 'autorizacion', 'sin autorización no se guarda');
+  assert.equal((await q("select club_perfil_guardar('demo-cafe', $1, 'Valentina', 'no-es-correo', '1995-05-10', true) r", [tCafe]))[0].r.error, 'correo');
+  assert.equal((await q("select club_perfil_guardar('demo-cafe', $1, 'Valentina', 'v@correo.co', '2999-01-01', true) r", [tCafe]))[0].r.error, 'cumpleanos');
+  assert.equal((await q("select club_perfil_guardar('demo-cafe', $1, 'Valentina', 'v@correo.co', '1995-05-10', true) r", [tBarb]))[0].r.error, 'token', 'el token de otro negocio no sirve');
+  const r1 = (await q("select club_perfil_guardar('demo-cafe', $1, 'Valentina', 'V@Correo.co', '1995-05-10', true) r", [tCafe]))[0].r;
+  assert.equal(r1.bono, 20, 'completar el perfil da el bono');
+  assert.equal((await q("select club_perfil_guardar('demo-cafe', $1, 'Valentina R', 'v@correo.co', '1995-05-10', true) r", [tCafe]))[0].r.bono, 0, 'una sola vez por negocio');
+  const p = (await q("select club_perfil('demo-barberia', $1) r", [tBarb]))[0].r;
+  assert.equal(p.correo, 'v@correo.co'); assert.equal(p.completo, true, 'el perfil sirve en sus otros negocios'); assert.equal(p.bono_recibido, false);
+  assert.equal((await q("select club_perfil_guardar('demo-barberia', $1, 'Valentina R', 'v@correo.co', '1995-05-10', true) r", [tBarb]))[0].r.bono, 20, 'y en la barbería gana su propio bono');
+  await db.exec('reset role;');
+  const m = (await q("select saldo, bienvenida_pendiente from membresias where token = $1", [tCafe]))[0];
+  assert.equal(m.saldo, 0, 'el bono no entra al saldo hasta la visita'); assert.equal(m.bienvenida_pendiente, 20);
+  await como('anon');
+  const ses = (await q("select caja_entrar('demo-cafe', '1234') r"))[0].r.sesion;
+  const v = (await q("select caja_visita($1, $2, gen_random_uuid(), null) r", [ses, tCafe]))[0].r;
+  assert.ok(v.ok, 'la caja suma la visita');
+  await db.exec('reset role;');
+  assert.ok((await q("select saldo from membresias where token = $1", [tCafe]))[0].saldo >= 20, 'con la visita en caja, el bono ya es saldo');
+});
 await caso('modo rápido desde el panel: dueño y gerente lo configuran; otra empresa y visitantes no', async () => {
   await como('authenticated', DUENO_A);
   await q("select fijar_modo_rapido($1, true, 15, '12:00', '14:30')", [na.id]);

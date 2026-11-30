@@ -85,6 +85,8 @@ ${fondoVivo(n.sector)}
     <h2 class="pt-versalitas pt-sub">Tus premios</h2>
     <div class="pt-premios-fila" id="t-camino" hidden></div>
     <button type="button" class="pt-accion pt-ir-tienda" id="t-premios">${icono('regalo')}<span><b>Tienda de premios</b><small>Elige qué quieres ganarte</small></span></button>
+    <button type="button" class="pt-accion pt-ir-tienda pt-perfil-btn" id="t-perfil" hidden>${icono('estrella')}<span><b id="t-perfil-tit">Completa tu perfil</b><small id="t-perfil-sub">Gana ${plural} extra</small></span></button>
+    <a class="pt-tarjeta-nef-link" href="/tarjeta"><span class="pt-tn-mini" aria-hidden="true"></span><span><b>Mi tarjeta Nef</b><small>Todos tus negocios Nef en un solo lugar</small></span>${icono('flecha')}</a>
     <details class="pt-como">
       <summary>¿Cómo gano ${plural}?</summary>
       <ol><li><i>${icono('carta')}</i><b>Compra</b><span>Pide lo que quieras</span></li>
@@ -94,6 +96,20 @@ ${fondoVivo(n.sector)}
     <a class="pt-link" href="${datos}">Condiciones del club</a>
   </section>
 
+  <div class="pt-fondo" hidden></div>
+  <div class="pt-hoja" id="hoja-perfil" role="dialog" aria-labelledby="perfil-tit" hidden>
+    <h2 id="perfil-tit">Tu perfil</h2>
+    <p class="pt-frase" id="perfil-ayuda">Completa tu perfil y ganas ${plural} extra en tu próxima visita.</p>
+    <form class="pt-perfil-form" id="form-perfil" novalidate>
+      <label class="pt-campo"><span>Tu nombre</span><input name="nombre" maxlength="60" autocomplete="name" required></label>
+      <label class="pt-campo"><span>Tu correo</span><input name="correo" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="tu@correo.com"></label>
+      <label class="pt-campo"><span>Tu cumpleaños</span><input name="cumpleanos" type="date" min="1900-01-01"></label>
+      <label class="pt-casilla"><input type="checkbox" name="acepta"><span>Autorizo que los negocios Nef donde me inscribí usen estos datos para el club, según su <a href="/privacidad" target="_blank" rel="noopener">política de datos</a>.</span></label>
+      <p class="pt-error" id="perfil-error" hidden></p>
+      <button type="submit" class="pt-accion marca">Guardar mi perfil</button>
+    </form>
+    <button type="button" class="pt-link" data-cerrar>Cerrar</button>
+  </div>
   <div class="pt-fondo" hidden></div>
   <div class="pt-hoja" id="hoja-codigo" role="dialog" aria-label="Mi código" hidden>
     <h2>Mi código</h2>
@@ -122,5 +138,6 @@ ${fondoVivo(n.sector)}
   ${firma()}
 </main>
 <script type="module" src="/assets/club.js"></script>
+<script type="module" src="/assets/perfil.js"></script>
 </body></html>`);
 }
