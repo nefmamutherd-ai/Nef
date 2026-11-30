@@ -106,6 +106,20 @@ nav .entrar:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pr-pestanas button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: transparent; color: var(--tinta); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
 .pr-pestanas button[aria-selected="true"] { background: var(--tinta); color: var(--papel); }
 .pr-panel .planes { margin-top: 18px; }
+/* Precios por nicho (30/11/2026, Jacobo: "que se note que estás en la sección de un nicho"; cada uno con sus condiciones) */
+.pr-nichos { flex-wrap: wrap; max-width: 100%; border-radius: 26px; }
+.pr-nichos button { flex: 0 1 auto; }
+.pr-nichos button[aria-selected="true"] { background: var(--n, var(--tinta)); color: #fff; }
+.pr-panel { margin-top: 18px; padding: 18px; border-radius: 28px; background: color-mix(in srgb, var(--n, var(--mandarina)) 9%, var(--papel)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--n, var(--mandarina)) 28%, transparent); }
+.pr-nicho { display: flex; align-items: center; gap: 12px; }
+.pr-nicho i { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 14px; background: var(--n); color: #fff; }
+.pr-nicho small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+.pr-nicho b { display: block; font-family: var(--titulos); font-size: 22px; font-weight: 800; line-height: 1.15; }
+.pr-panel .plan.reco .sello-reco { background: var(--n); color: #fff; }
+.pr-panel .plan.reco .incluye li::before { background-color: var(--n); }
+.pr-panel .fundadores { background: color-mix(in srgb, var(--n) 16%, white); }
+.pr-otro { margin-top: 14px; color: var(--texto-2); }
+.pr-otro a { color: var(--tinta); font-weight: 700; }
 .pr-panel:not([hidden]) { animation: pr-entra .35s ease both; }
 @keyframes pr-entra { from { opacity: 0; transform: translateY(8px); } }
 .pr-instalacion { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding: 18px 20px; border-radius: 20px; background: var(--blanco); }
@@ -288,6 +302,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
   .demos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .planes { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .pr-panel, .pr-extras, .fundadores, .pr-garantias { max-width: 860px; }
+  .pr-panel { padding: 24px; }
   .vitrina { grid-template-columns: 1.15fr 1fr; align-items: start; }
   .vt.fila { padding: 20px; }
   .vt.fila img, .vt.fila .dado { width: 104px; height: 104px; }
@@ -695,12 +710,16 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     <div class="et">Precios</div>
     <h2 class="t1">Cuánto cuesta.</h2>
     <p class="lead-sec">Una instalación y una mensualidad. Sin permanencia.</p>
-    <div class="pr-pestanas" role="tablist" aria-label="Tipo de negocio">
-      <button type="button" role="tab" aria-selected="true" aria-controls="pr-negocios" id="tab-negocios">Restaurantes y negocios</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="pr-gimnasios" id="tab-gimnasios">Gimnasios</button>
+    <div class="pr-pestanas pr-nichos" role="tablist" aria-label="Tipo de negocio">
+      <button type="button" role="tab" aria-selected="true" aria-controls="pr-negocios" id="tab-negocios" style="--n:#FF6B35">Restaurantes y cafés</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="pr-gimnasios" id="tab-gimnasios" style="--n:#7A3FF2">Gimnasios</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="pr-peluquerias" id="tab-peluquerias" style="--n:#C8312B">Peluquerías y barberías</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="pr-lavaderos" id="tab-lavaderos" style="--n:#0E7C8C">Lavaderos de motos</button>
     </div>
 
-    <div class="pr-panel" id="pr-negocios" role="tabpanel" aria-labelledby="tab-negocios">
+    <!-- Restaurantes y cafés -->
+    <div class="pr-panel" id="pr-negocios" role="tabpanel" aria-labelledby="tab-negocios" style="--n:#FF6B35">
+      <div class="pr-nicho"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M9 3c0 2 2 2 2 4"/></svg></i><div><small>Estás viendo</small><b>Precios para restaurantes y cafés</b></div></div>
       <div class="planes">
         <article class="plan">
           <h3>Plan Portal</h3>
@@ -713,20 +732,29 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
           <h3>Plan Club</h3>
           <div class="valor">$95.000 <small>/ mes</small></div>
           <div class="anual">o $950.000 al año · pagas 10 meses</div>
-          <ul class="incluye"><li>Todo lo del Plan Portal</li><li>Club de monedas y premios</li><li>Tarjeta del club en Google Wallet y Apple Wallet <span class="etiqueta-pronto">Próximamente</span></li><li>Caja con PIN y cobro con QR</li><li>Clientes en riesgo y WhatsApp listo para escribirles</li></ul>
+          <ul class="incluye"><li>Todo lo del Plan Portal</li><li>Club de monedas y premios</li><li>Tarjeta del club en Google Wallet y Apple Wallet <span class="etiqueta-pronto">Próximamente</span></li><li>Caja con PIN y cobro con QR</li><li>Clientes en riesgo y WhatsApp listo</li></ul>
         </article>
       </div>
-      <div class="pr-instalacion"><div><b>Instalación</b><span>Pago único · hasta 10 puntos NFC + QR, placa de caja y tu carta montada</span></div><strong>$250.000</strong></div>
+      <div class="pr-instalacion"><div><b>Instalación</b><span>Pago único · hasta 10 puntos NFC + QR, placa de caja, tu carta montada y 5 platos en 3D</span></div><strong>$250.000</strong></div>
+      <div class="pr-extras">
+        <div><b>Punto adicional</b><span>$15.000</span></div>
+        <div><b>Fotos de tus platos</b><span>Incluidas, sin costo adicional</span></div>
+        <div><b>Plato en 3D adicional</b><span>$40.000 · 5 por $150.000</span></div>
+        <div><b>Estudio estadístico trimestral</b><span>$150.000 · el primero gratis con el Plan Club</span></div>
+      </div>
+      <div class="fundadores"><b>Fundadores: solo 3 cupos.</b> Instalación a $120.000.</div>
     </div>
 
-    <div class="pr-panel" id="pr-gimnasios" role="tabpanel" aria-labelledby="tab-gimnasios" hidden>
+    <!-- Gimnasios -->
+    <div class="pr-panel" id="pr-gimnasios" role="tabpanel" aria-labelledby="tab-gimnasios" style="--n:#7A3FF2" hidden>
+      <div class="pr-nicho"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></i><div><small>Estás viendo</small><b>Precios para gimnasios</b></div></div>
       <div class="planes">
         <article class="plan reco">
           <span class="sello-reco">Plan Club</span>
           <h3>Primera sede</h3>
           <div class="valor">$95.000 <small>/ mes</small></div>
           <div class="anual">o $950.000 al año · pagas 10 meses</div>
-          <ul class="incluye"><li>Cada máquina con su punto y su video</li><li>"Encuentra tu máquina" con el plano</li><li>Monedas por llegar y por entrenar</li><li>Socios en riesgo y WhatsApp listo</li></ul>
+          <ul class="incluye"><li>Cada máquina con su punto y su video</li><li>"Encuentra tu máquina": el plano en 2D y 3D</li><li>Monedas por llegar y por entrenar</li><li>Socios en riesgo y WhatsApp listo</li><li>Tu gimnasio como app en el celular del socio</li></ul>
         </article>
         <article class="plan">
           <h3>Cada sede adicional</h3>
@@ -736,15 +764,63 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
         </article>
       </div>
       <div class="pr-instalacion"><div><b>Instalación por sede</b><span>Pago único · hasta 25 máquinas con NFC + QR, placa de recepción y el plano del gimnasio</span></div><strong>$250.000</strong></div>
+      <div class="pr-extras">
+        <div><b>Máquina adicional (de la 26 en adelante)</b><span>$15.000</span></div>
+        <div><b>Estudio estadístico trimestral</b><span>$150.000 · el primero gratis</span></div>
+      </div>
+      <div class="fundadores"><b>Fundadores: solo 3 cupos.</b> Instalación de la primera sede a $120.000.</div>
     </div>
 
-    <div class="pr-extras">
-      <div><b>Punto adicional</b><span>$15.000</span></div>
-      <div><b>Fotos de tus platos</b><span>Incluidas, sin costo adicional</span></div>
-      <div><b>Plato en 3D adicional</b><span>$40.000 · 5 por $150.000 · la instalación incluye 5</span></div>
-      <div><b>Estudio estadístico trimestral</b><span>$150.000 · el primero gratis con el Plan Club</span></div>
+    <!-- Peluquerías y barberías -->
+    <div class="pr-panel" id="pr-peluquerias" role="tabpanel" aria-labelledby="tab-peluquerias" style="--n:#C8312B" hidden>
+      <div class="pr-nicho"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 19 4M16 16 5 4"/></svg></i><div><small>Estás viendo</small><b>Precios para peluquerías y barberías</b></div></div>
+      <div class="planes">
+        <article class="plan">
+          <h3>Plan Turnos</h3>
+          <div class="valor">$45.000 <small>/ mes</small></div>
+          <div class="anual">o $450.000 al año · pagas 10 meses</div>
+          <ul class="incluye"><li>Portal de tu barbería</li><li>Turno en vivo: el cliente ve cuántos van antes que él</li><li>Tus cortes y precios</li><li>Botón de reseña de Google</li></ul>
+        </article>
+        <article class="plan reco">
+          <span class="sello-reco">Recomendado</span>
+          <h3>Plan Club</h3>
+          <div class="valor">$75.000 <small>/ mes</small></div>
+          <div class="anual">o $750.000 al año · pagas 10 meses</div>
+          <ul class="incluye"><li>Todo lo del Plan Turnos</li><li>"El sexto, por cuenta de la casa": monedas por cada corte</li><li>Un juego mientras esperan su turno</li><li>Clientes que dejaron de venir y WhatsApp listo</li><li>Caja con PIN</li></ul>
+        </article>
+      </div>
+      <div class="pr-instalacion"><div><b>Instalación</b><span>Pago único · hasta 5 puntos NFC + QR (sillas, espejo y caja) y tus servicios montados</span></div><strong>$150.000</strong></div>
+      <div class="pr-extras">
+        <div><b>Punto adicional</b><span>$15.000</span></div>
+        <div><b>Estudio estadístico trimestral</b><span>$150.000 · el primero gratis con el Plan Club</span></div>
+      </div>
     </div>
-    <div class="fundadores"><b>Fundadores: solo 3 cupos.</b> Instalación a $120.000 (en gimnasios, la primera sede).</div>
+
+    <!-- Lavaderos de motos -->
+    <div class="pr-panel" id="pr-lavaderos" role="tabpanel" aria-labelledby="tab-lavaderos" style="--n:#0E7C8C" hidden>
+      <div class="pr-nicho"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></i><div><small>Estás viendo</small><b>Precios para lavaderos de motos</b></div></div>
+      <div class="planes">
+        <article class="plan">
+          <h3>Plan Turnos</h3>
+          <div class="valor">$45.000 <small>/ mes</small></div>
+          <div class="anual">o $450.000 al año · pagas 10 meses</div>
+          <ul class="incluye"><li>Portal de tu lavadero</li><li>"¿Cómo va mi moto?": recibida, lavando, secando, lista</li><li>Tus servicios y precios</li><li>Botón de reseña de Google</li></ul>
+        </article>
+        <article class="plan reco">
+          <span class="sello-reco">Recomendado</span>
+          <h3>Plan Club</h3>
+          <div class="valor">$75.000 <small>/ mes</small></div>
+          <div class="anual">o $750.000 al año · pagas 10 meses</div>
+          <ul class="incluye"><li>Todo lo del Plan Turnos</li><li>"La quinta, gratis": monedas por cada lavada</li><li>Un juego mientras esperan su moto</li><li>Clientes que dejaron de venir y WhatsApp listo</li><li>Caja con PIN</li></ul>
+        </article>
+      </div>
+      <div class="pr-instalacion"><div><b>Instalación</b><span>Pago único · hasta 5 puntos NFC + QR (bahías y caja) y tus servicios montados</span></div><strong>$150.000</strong></div>
+      <div class="pr-extras">
+        <div><b>Punto adicional</b><span>$15.000</span></div>
+        <div><b>Estudio estadístico trimestral</b><span>$150.000 · el primero gratis con el Plan Club</span></div>
+      </div>
+    </div>
+    <p class="pr-otro">¿Otro tipo de negocio? <a href="#cierre">Escríbenos</a> y lo armamos contigo.</p>
     <ul class="pr-garantias">
       <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Sin permanencia</li>
       <li><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg>En pesos colombianos</li>
@@ -874,11 +950,13 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
       document.getElementById(o.getAttribute('aria-controls')).hidden = !si;
     });
   }
-  negTabs.forEach(function (t) { t.addEventListener('click', function () { verNegocio(t.getAttribute('aria-controls')); }); });
+  // Al elegir un nicho en "Tu negocio", los precios quedan en ese mismo nicho
+  var PRECIO_DE = { 'carta-3d': 'tab-negocios', gimnasios: 'tab-gimnasios', peluquerias: 'tab-peluquerias', lavaderos: 'tab-lavaderos' };
+  negTabs.forEach(function (t) { t.addEventListener('click', function () { var id = t.getAttribute('aria-controls'); verNegocio(id); var pt = document.getElementById(PRECIO_DE[id]); if (pt) pt.click(); }); });
   function porDireccion() { var h = location.hash.slice(1); if (['gimnasios', 'carta-3d', 'peluquerias', 'lavaderos', 'otros-negocios'].indexOf(h) >= 0) { verNegocio(h); document.getElementById('negocios').scrollIntoView(); } }
   window.addEventListener('hashchange', porDireccion); porDireccion();
 
-  // ── Precios: pestañas Restaurantes / Gimnasios ──
+  // ── Precios: una pestaña por nicho (restaurantes, gimnasios, peluquerías, lavaderos) ──
   var pestanas = Array.prototype.slice.call(document.querySelectorAll('.pr-pestanas:not(.neg-pestanas) [role=tab]')); // solo las de precios (las de "Tu negocio" tienen su propio script)
   pestanas.forEach(function (t) {
     t.addEventListener('click', function () {

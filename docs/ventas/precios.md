@@ -35,6 +35,16 @@ Instalación a **$120.000**. (Desde el 28/11/2026 ya no se congela la mensualida
 - Fundadores: instalación a $120.000 **solo en la primera sede** (las demás a $250.000).
 - Ejemplo REPS (3 sedes): **$235.000 al mes**; instalación de fundador $120.000 + $250.000 + $250.000 = $620.000. Cuenta completa: `docs/ventas/precios-gimnasios-reps.md`.
 
+## Peluquerías, barberías y lavaderos de motos (30/11/2026, propuesta aprobada por Jacobo)
+Negocios más pequeños que un restaurante (2 a 5 puestos, tiquete más bajo); lo que más valoran es el turno en vivo.
+- **Plan Turnos:** $45.000 al mes (o $450.000 al año, pagas 10 meses): portal, turno en vivo ("¿Cómo va mi moto?" en el
+  lavadero), servicios y precios, botón de reseña.
+- **Plan Club:** $75.000 al mes (o $750.000 al año): todo lo del Plan Turnos + monedas por visita ("el sexto, por cuenta de
+  la casa" / "la quinta, gratis"), juego mientras esperan, clientes en riesgo con WhatsApp listo, caja con PIN.
+- **Instalación:** $150.000, hasta 5 puntos NFC + QR (sillas/espejo/caja o bahías/caja) y los servicios montados.
+- Punto adicional $15.000. Estudio trimestral $150.000 (el primero gratis con el Plan Club).
+- Fundadores en estos nichos: sin definir todavía (no se anuncia).
+
 ## Condiciones
 - Plan mensual sin permanencia. El plan anual se paga por adelantado.
 - Precios en pesos colombianos.
