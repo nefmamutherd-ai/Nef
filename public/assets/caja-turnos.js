@@ -23,7 +23,7 @@ if (raiz) {
       const fila = document.createElement('div'); fila.className = 'pt-turno-fila' + (t.terminado ? ' fin' : '');
       const tx = document.createElement('div');
       const b = document.createElement('b'); b.textContent = '#' + t.numero + (t.nombre ? ' · ' + t.nombre : '');
-      const sm = document.createElement('small'); sm.textContent = [t.detalle, t.terminado ? 'Terminado' : ETAPAS[t.etapa]].filter(Boolean).join(' · ');
+      const sm = document.createElement('small'); sm.textContent = [t.detalle, t.terminado ? 'Terminado' : ETAPAS[t.etapa], t.club ? 'Club ✓' : ''].filter(Boolean).join(' · ');
       tx.append(b, sm); fila.append(tx);
       if (!t.terminado) {
         const ult = t.etapa >= ETAPAS.length - 1;
@@ -31,7 +31,10 @@ if (raiz) {
         btn.textContent = ult ? 'Terminar' : 'Pasar a: ' + ETAPAS[t.etapa + 1];
         btn.addEventListener('click', async () => {
           btn.disabled = true;
-          await rpc('caja_turno_etapa', { p_sesion: sesion(), p_turno: t.id, p_etapa: ult ? t.etapa : t.etapa + 1, p_terminado: ult }).catch(() => null);
+          const r = await rpc('caja_turno_etapa', { p_sesion: sesion(), p_turno: t.id, p_etapa: ult ? t.etapa : t.etapa + 1, p_terminado: ult }).catch(() => null);
+          // Con tarjeta del club, terminar suma su visita: se avisa en la caja
+          const toast = document.getElementById('toast');
+          if (ult && r && r.visita && toast) { toast.textContent = r.visita.monedas ? `Visita sumada: +${r.visita.monedas} monedas` : 'Turno terminado'; toast.classList.add('visible'); setTimeout(() => toast.classList.remove('visible'), 2600); }
           pintar();
         });
         fila.append(btn);

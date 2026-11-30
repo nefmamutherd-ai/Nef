@@ -283,3 +283,4 @@ a.n-btn:not(.principal):not(.secundario):not(.fantasma) { color: var(--n-papel);
 .n-grabando[hidden] { display: none; }
 .n-grabando span { flex: 1; opacity: .85; }
 .n-acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; }
+.n-turnos-hoy { margin-bottom: 16px; box-shadow: inset 4px 0 0 var(--n-mandarina); }

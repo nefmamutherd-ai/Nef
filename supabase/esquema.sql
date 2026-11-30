@@ -2700,3 +2700,96 @@ grant execute on function public.turno_tomar(text, text, text) to anon, authenti
 grant execute on function public.turno_estado(text, text) to anon, authenticated;
 grant execute on function public.caja_turnos(text) to anon, authenticated;
 grant execute on function public.caja_turno_etapa(text, uuid, int, boolean) to anon, authenticated;
+
+-- =====================================================================
+--  Turnos = fidelización, no administración (29/11/2026, Jacobo). Sin reservas ni citas. El turno se enlaza a la
+--  tarjeta del club (si el cliente tiene); "Terminar" en la caja suma la visita (una vez, con op idempotente) y al
+--  cliente le aparece la reseña. La barbería pasa a 2 etapas ("En la fila", "¡Te toca!"). En /panel, solo un resumen.
+-- =====================================================================
+alter table public.turnos add column if not exists membresia_id uuid references public.membresias(id) on delete set null;
+
+create or replace function public._turno_etapas(p_sector text)
+returns int language sql immutable as $$
+  select case p_sector when 'lavadero' then 4 when 'peluqueria' then 2 else 2 end
+$$;
+revoke execute on function public._turno_etapas(text) from public, anon, authenticated;
+
+drop function if exists public.turno_tomar(text, text, text);
+create or replace function public.turno_tomar(p_slug text, p_nombre text, p_detalle text, p_club text default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  n public.negocios;
+  v_hoy date := (public._ahora() at time zone 'America/Bogota')::date;
+  v_num int;
+  v_mem uuid;
+  v_nombre text;
+  t public.turnos;
+begin
+  select * into n from public.negocios where slug = lower(trim(p_slug)) and activo;
+  if n.id is null or n.sector not in ('peluqueria', 'lavadero') then return json_build_object('error', 'negocio'); end if;
+  -- Su tarjeta del club (de ESTE negocio): el turno queda a su nombre
+  if coalesce(p_club, '') <> '' then
+    select m.id, c.nombre into v_mem, v_nombre from public.membresias m join public.clientes c on c.id = m.cliente_id
+    where m.token = p_club and m.negocio_id = n.id;
+  end if;
+  select coalesce(max(numero), 0) + 1 into v_num from public.turnos
+  where negocio_id = n.id and (creado at time zone 'America/Bogota')::date = v_hoy;
+  if v_num > 120 then return json_build_object('error', 'lleno'); end if;
+  insert into public.turnos (negocio_id, numero, nombre, detalle, membresia_id, creado, actualizado)
+  values (n.id, v_num, coalesce(nullif(left(trim(coalesce(p_nombre, '')), 40), ''), split_part(v_nombre, ' ', 1)),
+    nullif(left(trim(coalesce(p_detalle, '')), 60), ''), v_mem, public._ahora(), public._ahora())
+  returning * into t;
+  return json_build_object('token', t.token, 'numero', t.numero, 'club', v_mem is not null);
+end $$;
+grant execute on function public.turno_tomar(text, text, text, text) to anon, authenticated;
+
+create or replace function public.turno_estado(p_slug text, p_token text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('numero', t.numero, 'nombre', t.nombre, 'detalle', t.detalle, 'etapa', t.etapa,
+    'etapas', public._turno_etapas(n.sector), 'terminado', t.terminado, 'actualizado', t.actualizado, 'club', t.membresia_id is not null,
+    'delante', (select count(*) from public.turnos o where o.negocio_id = t.negocio_id and not o.terminado and o.etapa = 0
+                  and o.numero < t.numero and (o.creado at time zone 'America/Bogota')::date = (t.creado at time zone 'America/Bogota')::date))
+  from public.turnos t join public.negocios n on n.id = t.negocio_id
+  where t.token = p_token and n.slug = lower(trim(p_slug))
+$$;
+
+create or replace function public.caja_turnos(p_sesion text)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare v_negocio uuid := public._sesion_valida(p_sesion);
+begin
+  if v_negocio is null then return json_build_object('error', 'sesion'); end if;
+  return json_build_object('etapas', (select public._turno_etapas(sector) from public.negocios where id = v_negocio),
+    'turnos', coalesce((select json_agg(json_build_object('id', id, 'numero', numero, 'nombre', nombre, 'detalle', detalle, 'etapa', etapa,
+        'terminado', terminado, 'club', membresia_id is not null) order by terminado, numero)
+      from public.turnos where negocio_id = v_negocio and (creado at time zone 'America/Bogota')::date = (public._ahora() at time zone 'America/Bogota')::date), '[]'::json));
+end $$;
+
+-- Avanzar o terminar. Al terminar un turno con tarjeta del club se suma su visita (op fija por turno: nunca dos veces).
+create or replace function public.caja_turno_etapa(p_sesion text, p_turno uuid, p_etapa int, p_terminado boolean)
+returns json language plpgsql security definer set search_path = public as $$
+declare v_negocio uuid := public._sesion_valida(p_sesion); v_max int; t public.turnos; v_visita json; v_token text;
+begin
+  if v_negocio is null then return json_build_object('error', 'sesion'); end if;
+  select public._turno_etapas(sector) - 1 into v_max from public.negocios where id = v_negocio;
+  select * into t from public.turnos where id = p_turno and negocio_id = v_negocio;
+  if t.id is null then return json_build_object('error', 'turno'); end if;
+  update public.turnos set etapa = greatest(0, least(coalesce(p_etapa, etapa), v_max)), terminado = coalesce(p_terminado, terminado), actualizado = public._ahora()
+  where id = t.id;
+  if coalesce(p_terminado, false) and not t.terminado and t.membresia_id is not null then
+    select token into v_token from public.membresias where id = t.membresia_id;
+    v_visita := public._sumar_visita(v_negocio, v_token, md5('turno-' || t.id::text)::uuid, null);
+  end if;
+  return json_build_object('ok', true, 'visita', v_visita);
+end $$;
+
+-- /panel: solo un resumen del día (no se administran turnos desde ahí)
+create or replace function public.panel_turnos_resumen(p_negocio uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (public.es_admin() or public.es_mi_negocio(p_negocio)) then raise exception 'no autorizado'; end if;
+  return (select json_build_object('hoy', count(*), 'atendidos', count(*) filter (where terminado),
+      'espera_min', round(avg(extract(epoch from (actualizado - creado)) / 60) filter (where terminado))::int)
+    from public.turnos where negocio_id = p_negocio and (creado at time zone 'America/Bogota')::date = (public._ahora() at time zone 'America/Bogota')::date);
+end $$;
+revoke execute on function public.panel_turnos_resumen(uuid) from public, anon;
+grant execute on function public.panel_turnos_resumen(uuid) to authenticated;

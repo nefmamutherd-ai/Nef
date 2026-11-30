@@ -1579,3 +1579,13 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .pl-bloque.activa .frente, .pl-bloque.activa .lado { background: color-mix(in srgb, var(--marca) 70%, #000); }
 .pl-bloque.mant .techo { opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .pl-marco.tres .pl-mesa { transition: none; } }
+/* Turno = fidelización (29/11): al terminar, gracias + reseña; mientras espera, invitación al club */
+.pt-turno-fin { display: grid; gap: 10px; margin: 8px 0 16px; padding: 18px; border-radius: var(--r-grande, 18px); background: var(--tarjeta); box-shadow: inset 0 0 0 1.5px var(--linea); text-align: center; }
+.pt-turno-fin[hidden] { display: none; }
+.pt-turno-fin b { font: var(--peso-titulo, 700) 24px var(--serif); }
+.pt-turno-fin p { margin: 0; color: var(--tinta-2); }
+.pt-turno-club { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 14px 16px; border-radius: var(--r-grande, 18px); background: color-mix(in srgb, var(--marca) 12%, var(--tarjeta)); color: var(--tinta); text-decoration: none; }
+.pt-turno-club[hidden] { display: none; }
+.pt-turno-club svg { flex: none; width: 26px; height: 26px; color: var(--marca); }
+.pt-turno-club b { display: block; }
+.pt-turno-club small { display: block; color: var(--tinta-2); }

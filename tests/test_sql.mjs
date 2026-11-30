@@ -326,7 +326,8 @@ await caso('ninguna RPC pública crea monedas salvo la caja (con sesión); rese�
       and p.prosrc ~* '(insert\\s+into\\s+(public\\.)?movimientos|_sumar_visita\\s*\\()'`);
   // club_reclamar_compra y club_rapido solo canjean códigos que crea la caja (con sesión); club_maquina_terminar exige haber
   // registrado la llegada ese día en recepción, 15 min y 8 h entre premios (ver DECISIONES)
-  assert.deepEqual(filas.map((f) => f.proname).sort(), ['caja_canje', 'caja_visita', 'club_maquina_terminar', 'club_rapido', 'club_reclamar_compra']);
+  // caja_turno_etapa (29/11/2026): al terminar un turno con tarjeta del club suma la visita, con la sesión del PIN (como caja_visita)
+  assert.deepEqual(filas.map((f) => f.proname).sort(), ['caja_canje', 'caja_turno_etapa', 'caja_visita', 'club_maquina_terminar', 'club_rapido', 'club_reclamar_compra']);
   const antes = (await q(`select count(*)::int n from movimientos`))[0].n;
   await como('anon');
   await q(`select registrar_click('cafe-luna','resena',null)`);
@@ -1082,18 +1083,33 @@ await caso('turnos en vivo (barbería y lavadero): tomar turno, ver la fila, la 
   const t = (await q(`select turno_tomar('demo-barberia', 'Prueba', 'Fade') r`))[0].r;
   assert.ok(t.token && t.numero >= 5, 'turno nuevo después de los de ejemplo');
   const e = (await q(`select turno_estado('demo-barberia', $1) r`, [t.token]))[0].r;
-  assert.equal(e.etapa, 0); assert.equal(e.etapas, 3); assert.equal(e.delante, 3, 'van 3 en la fila antes (1 ya está en la silla)');
+  assert.equal(e.etapa, 0); assert.equal(e.etapas, 2); assert.equal(e.delante, 3, 'van 3 en la fila antes (a 1 ya le toca)'); assert.equal(e.club, false);
   assert.equal((await q(`select turno_estado('demo-lavadero', $1) r`, [t.token]))[0].r, null, 'el token de otro negocio no sirve');
   assert.equal((await q(`select turno_tomar('demo-cafe', 'x', 'y') r`))[0].r.error, 'negocio', 'un café no toma turnos');
   assert.equal((await q(`select caja_turnos('sesion-falsa') r`))[0].r.error, 'sesion', 'sin PIN no se ven los turnos');
   const s = (await q(`select caja_entrar('demo-barberia', '1234') r`))[0].r.sesion;
   const lista = (await q(`select caja_turnos($1) r`, [s]))[0].r;
-  assert.equal(lista.etapas, 3); assert.ok(lista.turnos.length >= 5);
+  assert.equal(lista.etapas, 2); assert.ok(lista.turnos.length >= 5);
   const mio = lista.turnos.find((x) => x.numero === t.numero);
   assert.equal((await q(`select caja_turno_etapa($1, $2, 1, false) r`, [s, mio.id]))[0].r.ok, true);
   assert.equal((await q(`select turno_estado('demo-barberia', $1) r`, [t.token]))[0].r.etapa, 1);
   const s2 = (await q(`select caja_entrar('demo-lavadero', '1234') r`))[0].r.sesion;
   assert.equal((await q(`select caja_turno_etapa($1, $2, 2, false) r`, [s2, mio.id]))[0].r.error, 'turno', 'la caja de otro negocio no lo mueve');
+  // Con tarjeta del club: el turno queda a su nombre y "Terminar" suma su visita una sola vez
+  await db.exec('reset role;');
+  const [cli] = await q("insert into clientes (telefono, nombre) values ('573009990001', 'Mateo Prueba') returning id");
+  await q("insert into membresias (cliente_id, negocio_id, token, acepto_datos_at) values ($1, 'd0000000-0000-4000-8000-0000000000b1', 'clubturno000000000000000000000001', now())", [cli.id]);
+  await como('anon');
+  const tc = (await q("select turno_tomar('demo-barberia', '', 'Fade', 'clubturno000000000000000000000001') r"))[0].r;
+  assert.equal(tc.club, true, 'el turno queda enlazado a su tarjeta');
+  const idc = (await q(`select caja_turnos($1) r`, [s]))[0].r.turnos.find((x) => x.numero === tc.numero);
+  assert.equal(idc.nombre, 'Mateo', 'sin escribir nombre, sale el de su tarjeta');
+  const fin = (await q(`select caja_turno_etapa($1, $2, 1, true) r`, [s, idc.id]))[0].r;
+  assert.ok(fin.visita && fin.visita.ok, 'terminar suma la visita');
+  const otra = (await q(`select caja_turno_etapa($1, $2, 1, true) r`, [s, idc.id]))[0].r;
+  assert.equal(otra.visita, null, 'terminar otra vez no suma de nuevo');
+  assert.equal((await q("select turno_estado('demo-barberia', $1) r", [tc.token]))[0].r.terminado, true);
+  await assert.rejects(q("select panel_turnos_resumen('d0000000-0000-4000-8000-0000000000b1') r"), /permission denied/, 'un visitante no ve el resumen');
   await db.exec('reset role;');
   await como('authenticated', DUENO_A);
   assert.equal((await q(`select count(*)::int n from turnos`))[0].n, 0, 'un dueño de otra empresa no ve turnos ajenos');

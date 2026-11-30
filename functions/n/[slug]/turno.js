@@ -37,6 +37,12 @@ export async function onRequestGet({ params, request, env }) {
     <ol class="pt-etapas" id="v-etapas">${tz.etapas.map((e, i) => `<li data-etapa="${i}"><i></i><span>${esc(e)}</span></li>`).join('')}</ol>
     <p class="pt-turno-estado" id="v-estado"></p>
     <div class="pt-turno-listo" id="v-listo" hidden>${icono('estrella')}<b>${esc(tz.aviso)}</b></div>
+    <div class="pt-turno-fin" id="v-fin" hidden>
+      <b>¡Gracias por venir!</b>
+      <p id="v-sumo" hidden>Tu visita ya sumó monedas en tu tarjeta.</p>
+      ${n.resena_url ? `<a class="pt-accion marca" href="/c/${encodeURIComponent(n.slug)}/resena">¿Cómo te fue? Déjanos tu reseña</a>` : ''}
+    </div>
+    <a class="pt-turno-club" id="v-club" href="/n/${encodeURIComponent(n.slug)}/club" hidden>${icono('regalo')}<span><b>Mientras esperas, únete al club</b><small>Cada visita suma monedas para premios</small></span></a>
     <button type="button" class="pt-link" id="v-nuevo">Ya me atendieron · tomar otro turno</button>
   </section>
   ${firma()}
@@ -68,7 +74,9 @@ export async function onRequestGet({ params, request, env }) {
     $('v-estado').textContent = listo ? '' : e.etapa === 0
       ? (e.delante ? \`Van \${e.delante} antes que tú · unos \${e.delante * C.min} minutos\` : 'Eres el siguiente. ¡Ya casi!')
       : C.etapas[e.etapa] + '…';
-    $('v-listo').hidden = !listo;
+    $('v-listo').hidden = !listo || e.terminado;
+    $('v-fin').hidden = !e.terminado; $('v-sumo').hidden = !(e.terminado && e.club);
+    $('v-club').hidden = e.club || e.terminado;
     document.getElementById('turno').classList.toggle('listo', listo);
     if (listo && !avisado) {
       avisado = true;
@@ -79,7 +87,9 @@ export async function onRequestGet({ params, request, env }) {
   $('tomar').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const f = ev.target; f.querySelector('button').disabled = true; $('t-error').hidden = true;
-    let r; try { r = await rpc('turno_tomar', { p_slug: C.slug, p_nombre: f.nombre.value, p_detalle: f.detalle.value }); } catch (err) { r = null; }
+    // Si ya tiene tarjeta del club en este negocio, el turno queda a su nombre (y al terminar suma su visita)
+    let club = null; try { club = localStorage.getItem('nef_club_' + C.slug); } catch (err) { /* nada */ }
+    let r; try { r = await rpc('turno_tomar', { p_slug: C.slug, p_nombre: f.nombre.value, p_detalle: f.detalle.value, p_club: club }); } catch (err) { r = null; }
     f.querySelector('button').disabled = false;
     if (!r || r.error) { $('t-error').textContent = r && r.error === 'lleno' ? 'Por hoy ya no hay más turnos.' : 'No se pudo tomar el turno. Intenta de nuevo.'; $('t-error').hidden = false; return; }
     guardar({ token: r.token, dia: new Date().toDateString() });

@@ -149,6 +149,16 @@ async function cargarStats() {
   zonas.forEach((z) => z.removeAttribute('aria-busy'));
   if (error || !data) { toast('No pudimos cargar las estadísticas'); return; }
   await renderStats($('#r-stats'), data.stats);
+  // Barberías y lavaderos: solo un resumen de los turnos de hoy (los turnos se manejan en la caja, no aquí)
+  if (['peluqueria', 'lavadero'].includes(actual.sector)) {
+    const { data: tz } = await sb.rpc('panel_turnos_resumen', { p_negocio: id });
+    if (tz && id === actual.id) {
+      const k = document.createElement('div'); k.className = 'n-tarjeta n-turnos-hoy';
+      const h = document.createElement('h2'); h.textContent = 'Turnos de hoy';
+      const p = document.createElement('p'); p.textContent = tz.hoy ? `${tz.hoy} turnos · ${tz.atendidos} atendidos${tz.espera_min != null ? ` · espera promedio ${tz.espera_min} min` : ''}` : 'Aún no hay turnos hoy. Los clientes los toman al escanear el punto; tu equipo los avanza en la caja.';
+      k.append(h, p); $('#r-stats').prepend(k);
+    }
+  }
   const g = data.stats.gimnasio;
   pintarEnRiesgo($('#r-riesgo'), g, actual.nombre, { limite: 5 });
   pintarEnRiesgo($('#c-riesgo'), g, actual.nombre, { limite: 200 });
