@@ -188,6 +188,8 @@ on conflict (id) do update set empresa_id = excluded.empresa_id, slug = excluded
 update public.negocios set pin_caja_hash = extensions.crypt('1234', extensions.gen_salt('bf')) where id = ${q(N)} and pin_caja_hash is null;
 -- Su logo (de su carta en PDF; 30/11/2026, pedido de Jacobo para la visita). Demo sin indexar: se quita si no se vuelven clientes.
 update public.negocios set logo_url = '/assets/demo/los-fuertes/logo.webp' where id = ${q(N)};
+-- Modo rápido (hora pico) prendido para mostrarlo en la visita; el dueño lo apaga o le pone horario en su panel (pestaña Club)
+update public.negocios set rapido_activo = true, rapido_monedas = 10 where id = ${q(N)} and not rapido_activo;
 
 insert into public.tags (id, codigo, negocio_id, nombre) values
   (${q(id('f6', 1))}, 'demofuertes', ${q(N)}, 'Mesa 5'),
