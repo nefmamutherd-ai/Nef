@@ -1790,3 +1790,6 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
   .pt-boton[data-icono="racha"]::after { animation: none; transform: scaleX(.72); }
 }
 [data-tema="neon"] .pt-boton[data-icono="racha"]::after { background: linear-gradient(90deg, var(--neon, #FF3EC8), #3ED8FF); box-shadow: 0 0 8px color-mix(in srgb, var(--neon, #FF3EC8) 60%, transparent); }
+
+/* "Cerrar" de las hojas con área de toque cómoda (30/11/2026: era un texto de 20 px de alto) */
+.pt-hoja .pt-link[data-cerrar] { display: block; width: 100%; min-height: 48px; margin-top: 4px; }

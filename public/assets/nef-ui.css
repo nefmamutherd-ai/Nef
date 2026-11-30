@@ -288,3 +288,11 @@ a.n-btn:not(.principal):not(.secundario):not(.fantasma) { color: var(--n-papel);
 /* Panel: un ejercicio de una máquina de muchos usos (30/11/2026) */
 .n-ejercicio { display: grid; gap: 10px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--n-arena); border-radius: 14px; }
 .n-ejercicio [data-quitar] { justify-self: start; }
+
+/* "No olvides guardar" (30/11/2026): aviso junto al botón y el botón resaltado mientras haya cambios sin guardar */
+.n-sin-guardar { margin: 4px 0 0; font-weight: 600; animation: n-aparece .2s ease both; }
+.n-sin-guardar[hidden] { display: none; }
+.n-btn.n-pendiente { box-shadow: 0 0 0 3px color-mix(in srgb, var(--n-aviso) 40%, transparent); animation: n-late 1.8s ease-in-out infinite; }
+@keyframes n-aparece { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes n-late { 0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--n-aviso) 40%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--n-aviso) 18%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .n-sin-guardar, .n-btn.n-pendiente { animation: none; } }
