@@ -1,4 +1,5 @@
-// /n/<slug>/p/<id> → ficha de un producto. Para máquinas: video 16:9 (sin reproducirse solo) + 3 pasos.
+// /n/<slug>/p/<id> → ficha de un producto. Para máquinas: video 16:9 (sin reproducirse solo) + 3 pasos; si la máquina
+// sirve para varios ejercicios, pregunta qué grupo muscular se quiere trabajar y muestra ese ejercicio (pasos + video).
 import { rpc, esc, html, redirigir, paginaError, urlSegura, fechaVuelve } from '../../../../lib/util.js';
 import { inicioPagina, firma, icono } from '../../../../lib/portal.js';
 
@@ -49,7 +50,33 @@ export async function onRequestGet({ params, request, env }) {
     mv.addEventListener('error', () => caja.remove(), { once: true });
     import('/assets/vendor/model-viewer/model-viewer.min.js').catch(() => caja.remove());
   </script>` : '';
-  const pasos = (Array.isArray(p.pasos) ? p.pasos : []).filter((x) => typeof x === 'string' && x.trim());
+  const limpios = (l) => (Array.isArray(l) ? l : []).filter((x) => typeof x === 'string' && x.trim()).slice(0, 3);
+  const pasos = limpios(p.pasos);
+  // Máquina de varios ejercicios (cruce de poleas…): "¿Qué quieres trabajar?" → ese ejercicio con sus pasos y su video
+  const ejercicios = (Array.isArray(p.ejercicios) ? p.ejercicios : [])
+    .filter((e) => e && typeof e.grupo === 'string' && e.grupo.trim() && typeof e.nombre === 'string').slice(0, 8);
+  const grupos = ejercicios.length ? `<section class="pt-grupos" id="grupos">
+    <h2 class="pt-grupos-tit">¿Qué quieres trabajar?</h2>
+    <div class="pt-grupos-fila" role="tablist" aria-label="Grupo muscular">
+      ${ejercicios.map((e, k) => `<button type="button" role="tab" class="pt-grupo" id="g-${k}" aria-controls="ej-${k}" aria-selected="false" data-k="${k}">${esc(e.grupo)}</button>`).join('')}
+    </div>
+    ${ejercicios.map((e, k) => `<div class="pt-ejercicio" id="ej-${k}" role="tabpanel" aria-labelledby="g-${k}" hidden>
+      <h3>${esc(e.nombre)}</h3>
+      ${video(e.video_url)}
+      ${limpios(e.pasos).length ? `<ol class="pt-pasos">${limpios(e.pasos).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+    </div>`).join('')}
+    <p class="pt-grupos-ayuda" id="grupos-ayuda">Elige uno y te mostramos el ejercicio paso a paso.</p>
+  </section>
+  <script>
+    (function () {
+      var bs = document.querySelectorAll('.pt-grupo');
+      bs.forEach(function (b) { b.addEventListener('click', function () {
+        bs.forEach(function (x) { var on = x === b; x.setAttribute('aria-selected', String(on)); document.getElementById('ej-' + x.dataset.k).hidden = !on; });
+        document.getElementById('grupos-ayuda').hidden = true;
+        var ej = document.getElementById('ej-' + b.dataset.k); ej.classList.remove('entra'); void ej.offsetWidth; ej.classList.add('entra');
+      }); });
+    })();
+  </script>` : '';
   const demas = (otras || []).filter((m) => m.id !== p.id);
   // Gimnasio con club: "Entrena con el tutorial" (cronómetro + Terminé → monedas). Lo arma public/assets/entreno.js
   // En mantenimiento no se entrena en ella: sin cronómetro ni monedas hasta que el dueño la apague
@@ -75,7 +102,7 @@ export async function onRequestGet({ params, request, env }) {
   <header class="pt-cabeza"><h1>${esc(p.nombre)}</h1><p>${esc(n.nombre)}</p></header>
   ${video(p.video_url) || visor}
   ${p.descripcion ? `<p class="pt-frase">${esc(p.descripcion)}</p>` : ''}
-  ${pasos.length ? `<ol class="pt-pasos">${pasos.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+  ${grupos || (pasos.length ? `<ol class="pt-pasos">${pasos.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '')}
   ${entreno}
   ${demas.length ? `<button type="button" class="pt-accion" id="otras">Ver otras máquinas</button>` : `<a class="pt-accion" href="/n/${encodeURIComponent(n.slug)}">Volver</a>`}
   ${demas.length ? `<a class="pt-link" href="/n/${encodeURIComponent(n.slug)}">Volver al inicio</a>` : ''}

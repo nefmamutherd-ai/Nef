@@ -155,3 +155,20 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - 2026-11-27 · Landing: botón **QR** en cada tarjeta de "Pruébalo tú" (Jacobo: mostrarlo desde su pantalla para que lo escaneen); abre el código en grande con el nombre de la demo. La librería de QR se baja al tocar.
 - 2026-11-27 · **Clases de la semana**: la página de clases muestra toda la semana con un día por pestaña ("Hoy", "Mañana", Dom…), abre en hoy (hora Bogotá) y cada pestaña dice cuántas clases tiene (`clases_semana`). La demo del gimnasio pasa de 4 a 12 clases (3 a 5 por día). · **"Los favoritos"** (antes "Lo más pedido"): primero los platos destacados por el dueño, después lo más visto; en Café Luna, los mejores renders. · Plano: un **número** sobre cada máquina (los nombres chocaban con la ruta y con las vecinas) y la lista con el mismo número, de corrido; la onda de "Estás aquí" ya no se estira de lado. · "Elige por mí": el plato que sale se puede tocar ("Ver el plato" o la ventana de la máquina) y abre su hoja.
 - 2026-11-27 · **Tienda de premios** (Jacobo: "un mercado para elegir uno mismo qué ganarse"): la lista de premios del club pasa a ser una vitrina en dos columnas (ícono según el premio, precio en monedas, barra). Si le alcanza, **"Lo quiero"** abre su código con "Para cambiar «X», muestra este código en la caja" — el cambio sigue siendo en la caja (regla 6, Nef no toca la plata); si no, **"Ponerlo de meta"** y la tarjeta muestra "Tu meta" con lo que falta para ESE premio (se guarda en el celular). El botón de la tarjeta: "Tienda de premios · Elige qué quieres ganarte". Demos con 7 premios cada una (unos al alcance, otros de meta).
+
+## 30/11/2026 · Planos por negocio y piso; REPS Suba piso 3; máquinas de varios ejercicios
+- **Planos como datos** (`lib/planos.js`): cada gimnasio tiene sus pisos (zonas, salas, muebles, ventanas, espejos y
+  puestos de máquinas); `functions/n/[slug]/recorrido.js` es solo el motor que los dibuja en 2D/3D con el caminito.
+  Sin plano propio, el de la demostración (Forja).
+- **REPS Suba, piso 3**, del dibujo y las fotos de Jacobo: 1 fondos, 2 y 4 cruces de poleas con barra de dominadas,
+  3 jalón al pecho, 5 máquina de remo (supuesto por la foto, falta que REPS lo confirme), bicicletas de spinning,
+  accesorios (mancuernas ligeras, balones, tapetes), lockers con el sauna, baño y escaleras (por donde se llega).
+  El cuarto "B…" quedó como "Bar" hasta que Jacobo confirme. Las máquinas copiadas de Forja que no están en este piso
+  dicen "En otro piso" (se ubican cuando llegue el dibujo del piso 2).
+- La prueba de demo.sql ahora espera 22 máquinas en REPS (16 copiadas + 6 del piso 3): cambió la demo, no el código.
+- **Modelos nuevos** (scripts/maquinas_glb.py, animados, sin muñeco): fondos, cruce de poleas, remo y bici de spinning.
+- **Máquinas de varios ejercicios** (Jacobo: "en las poleas debe decir qué grupo muscular quieres trabajar"): columna
+  `productos.ejercicios` (máx. 8: grupo, nombre, 3 pasos y video propio). La ficha pregunta "¿Qué quieres trabajar?" y
+  muestra ese ejercicio; el dueño los llena en el panel (formulario de máquina). Vacía = máquina de un solo ejercicio.
+- REPS vuelve a la landing (temporal, pedido de Jacobo) con la miniatura del cruce de poleas.
+- "Tu tarjeta Nef": el título y los números con Bricolage, la letra de la marca (Jacobo: "esa fuente se ve IA").

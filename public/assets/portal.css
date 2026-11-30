@@ -1701,3 +1701,30 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .tn-exp-pasos i.hecho { background: linear-gradient(90deg, #FF6B35, #C2410C); animation: pt-pr-llena .8s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left; }
 .tn-explorador p { margin: 0; font-size: 14px; color: var(--tinta-2); }
 .tn-explorador.logrado { background: linear-gradient(135deg, #FFF4E8, #FFE3D0); box-shadow: inset 0 0 0 1.5px #FF6B35; }
+/* Tarjeta Nef con la letra de la marca Nef (30/11/2026, Jacobo: "esa fuente se ve IA") */
+.tn-titulo { font: 800 32px/1.05 "Bricolage", var(--sans); letter-spacing: -.03em; }
+.tn-exp-cab b, .tn-saldo b, .tn-negocio b { font-family: "Bricolage", var(--sans); letter-spacing: -.01em; }
+.tn-saldo b { font-weight: 800; }
+.tn-pagina .pt-versalitas { font-family: var(--sans); }
+
+/* Planos por negocio y piso (30/11/2026): ventanas y espejos en las paredes; el nombre del piso */
+.pl-ventana { stroke: #7FC3E8; stroke-width: 4; stroke-dasharray: 10 5; stroke-linecap: round; }
+.pl-espejo { stroke: #C9D3DB; stroke-width: 4; stroke-linecap: round; }
+.pl-piso-nombre { margin: 0 0 6px; font: 800 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-2); }
+
+/* Máquinas de varios ejercicios (30/11/2026): "¿Qué quieres trabajar?" con un botón por grupo muscular */
+.pt-grupos { display: grid; gap: 12px; margin-top: 8px; }
+.pt-grupos-tit { margin: 0; font: var(--peso-titulo, 600) 22px/1.15 var(--serif); letter-spacing: -.01em; }
+[data-tema="energia"] .pt-grupos-tit, [data-tema="neon"] .pt-grupos-tit { text-transform: uppercase; }
+.pt-grupos-fila { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt-grupo { min-height: 44px; padding: 0 16px; border: 1.5px solid color-mix(in srgb, var(--marca) 40%, transparent); border-radius: 999px;
+  background: var(--tarjeta); color: var(--tinta); font: 700 15px var(--sans); cursor: pointer; transition: transform .15s ease, background .2s ease; }
+.pt-grupo:active { transform: scale(.96); }
+.pt-grupo[aria-selected="true"] { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca, #fff); }
+.pt-grupo:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
+.pt-ejercicio { display: grid; gap: 12px; }
+.pt-ejercicio h3 { margin: 4px 0 0; font: 800 19px/1.2 var(--sans); }
+.pt-ejercicio.entra { animation: pt-ej-entra .25s ease both; }
+@keyframes pt-ej-entra { from { opacity: 0; transform: translateY(6px); } }
+.pt-grupos-ayuda { margin: 0; color: var(--tinta-2); font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .pt-ejercicio.entra { animation: none; } .pt-grupo { transition: none; } }

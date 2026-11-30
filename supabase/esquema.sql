@@ -1275,11 +1275,20 @@ alter table public.productos drop constraint if exists productos_mantenimiento_c
 alter table public.productos add constraint productos_mantenimiento_check
   check ((not mantenimiento and vuelve is null) or (mantenimiento and tipo = 'maquina'));
 
+-- Máquinas que sirven para varios ejercicios (30/11/2026, Jacobo con el cruce de poleas de REPS: "¿qué grupo muscular
+-- quieres trabajar?"): cada ejercicio con su grupo, su nombre, sus 3 pasos y su propio video. La ficha pregunta el grupo
+-- y muestra ese ejercicio. Vacío = la máquina de un solo ejercicio de siempre (pasos + video_url).
+alter table public.productos add column if not exists ejercicios jsonb not null default '[]'::jsonb;
+alter table public.productos drop constraint if exists productos_ejercicios_check;
+alter table public.productos add constraint productos_ejercicios_check
+  check (jsonb_typeof(ejercicios) = 'array' and jsonb_array_length(ejercicios) <= 8 and (ejercicios = '[]'::jsonb or tipo = 'maquina'));
+
 create or replace function public.producto_publico(p_slug text, p_id uuid)
 returns json language sql stable security definer set search_path = public as $$
   select json_build_object('id', p.id, 'tipo', p.tipo, 'nombre', p.nombre, 'descripcion', p.descripcion,
     'precio', p.precio, 'foto_url', p.foto_url, 'video_url', p.video_url, 'pasos', p.pasos, 'horario', p.horario,
-    'agotado', p.agotado, 'modelo_url', p.modelo_url, 'mantenimiento', p.mantenimiento, 'vuelve', p.vuelve)
+    'agotado', p.agotado, 'modelo_url', p.modelo_url, 'mantenimiento', p.mantenimiento, 'vuelve', p.vuelve,
+    'ejercicios', p.ejercicios)
   from public.productos p join public.negocios n on n.id = p.negocio_id
   where n.slug = lower(trim(p_slug)) and n.activo and p.id = p_id and p.activo
 $$;

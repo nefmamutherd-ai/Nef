@@ -25,6 +25,7 @@ export function montarCatalogo({ sb, toast, esc, negocioActual, alCambiar }) {
   let modeloNuevo = null; // archivo .glb listo para subir
 
   const detalle = (p) => {
+    if (p.tipo === 'maquina' && (p.ejercicios || []).length) return `${p.ejercicios.length} ejercicios · ${p.ejercicios.filter((e) => e.video_url).length} con video`;
     if (p.tipo === 'maquina') return `${(p.pasos || []).length} pasos${p.video_url ? ' · con video' : ' · sin video'}`;
     if (p.tipo === 'clase') return (p.horario || []).map((h) => `${DIAS[h.dia].slice(0, 3)} ${h.hora}`).join(', ') || 'Sin horario';
     const cat = categorias.find((c) => c.id === p.categoria_id);
@@ -122,6 +123,34 @@ export function montarCatalogo({ sb, toast, esc, negocioActual, alCambiar }) {
     $('#k-horario').append(fila);
   }
 
+  // Ejercicios por grupo muscular (máquinas de muchos usos): grupo, nombre, video y 3 pasos cada uno; máximo 8
+  const GRUPOS = ['Pecho', 'Espalda', 'Hombros', 'Brazos', 'Abdomen', 'Piernas y glúteos', 'Cuerpo completo'];
+  function filaEjercicio(e = {}) {
+    if ($('#k-ejercicios').children.length >= 8) { toast('Máximo 8 ejercicios por máquina'); return; }
+    const caja = document.createElement('div');
+    caja.className = 'n-ejercicio';
+    caja.dataset.ejercicio = '';
+    caja.innerHTML = `
+      <div class="n-fila">
+        <div class="n-campo"><label>Grupo</label><select data-e="grupo"></select></div>
+        <div class="n-campo"><label>Ejercicio</label><input data-e="nombre" maxlength="60" placeholder="Cruce al pecho"></div>
+      </div>
+      <div class="n-campo"><label>Video (YouTube o link)</label><input data-e="video" type="url" placeholder="https://www.youtube.com/watch?v=…"></div>
+      <div class="n-campo"><label>Paso 1</label><input data-e="paso" maxlength="90"></div>
+      <div class="n-campo"><label>Paso 2</label><input data-e="paso" maxlength="90"></div>
+      <div class="n-campo"><label>Paso 3</label><input data-e="paso" maxlength="90"></div>
+      <button type="button" class="n-btn secundario chico" data-quitar>Quitar ejercicio</button>`;
+    const sel = caja.querySelector('[data-e=grupo]');
+    GRUPOS.forEach((g) => sel.append(new Option(g, g)));
+    if (e.grupo && !GRUPOS.includes(e.grupo)) sel.append(new Option(e.grupo, e.grupo));
+    sel.value = e.grupo || GRUPOS[0];
+    caja.querySelector('[data-e=nombre]').value = e.nombre || '';
+    caja.querySelector('[data-e=video]').value = e.video_url || '';
+    caja.querySelectorAll('[data-e=paso]').forEach((x, i) => (x.value = (e.pasos || [])[i] || ''));
+    caja.querySelector('[data-quitar]').addEventListener('click', () => caja.remove());
+    $('#k-ejercicios').append(caja);
+  }
+
   function abrir(p = null) {
     editando = p;
     fotoNueva = null;
@@ -131,6 +160,7 @@ export function montarCatalogo({ sb, toast, esc, negocioActual, alCambiar }) {
     $('#k-titulo').textContent = p ? `Editar · ${p.nombre}` : 'Agregar';
     $('#k-eliminar').hidden = !p;
     $('#k-horario').textContent = '';
+    $('#k-ejercicios').textContent = '';
     $('#k-foto-txt').textContent = p && p.foto_url ? 'Cambiar foto' : 'Subir foto';
     $('#k-modelo-txt').textContent = p && p.modelo_url ? 'Cambiar modelo 3D (.glb)' : 'Subir modelo 3D (.glb)';
     f.querySelectorAll('#k-etiquetas input').forEach((c) => (c.checked = false));
@@ -142,6 +172,7 @@ export function montarCatalogo({ sb, toast, esc, negocioActual, alCambiar }) {
       f.modelo_url.value = p.modelo_url || '';
       ['paso1', 'paso2', 'paso3'].forEach((k, i) => (f[k].value = (p.pasos || [])[i] || ''));
       (p.horario || []).forEach(filaHorario);
+      (Array.isArray(p.ejercicios) ? p.ejercicios : []).forEach(filaEjercicio);
       f.querySelectorAll('#k-etiquetas input').forEach((c) => (c.checked = (p.etiquetas || []).includes(c.value)));
       f.destacado.checked = p.destacado; f.agotado.checked = p.agotado; f.activo.checked = p.activo;
       f.mantenimiento.checked = !!p.mantenimiento; f.vuelve.value = p.vuelve || '';
@@ -175,6 +206,7 @@ export function montarCatalogo({ sb, toast, esc, negocioActual, alCambiar }) {
 
   f.querySelectorAll('input[name=tipo]').forEach((r) => r.addEventListener('change', mostrarPorTipo));
   $('#k-mas-horario').addEventListener('click', () => filaHorario());
+  $('#k-mas-ejercicio').addEventListener('click', () => filaEjercicio());
   $('#k-nuevo').addEventListener('click', () => { if (negocioActual()) abrir(); else toast('Primero crea un negocio'); });
   $('#k-cancelar').addEventListener('click', () => dlg.close());
   $('#k-cat-agregar').addEventListener('click', async () => {
@@ -203,6 +235,14 @@ export function montarCatalogo({ sb, toast, esc, negocioActual, alCambiar }) {
       duracion: +x.querySelector('[data-h=duracion]').value || null,
       cupo: +x.querySelector('[data-h=cupo]').value || null,
     })).filter((h) => /^\d{2}:\d{2}$/.test(h.hora));
+    const ejercicios = tipo === 'maquina' ? [...$('#k-ejercicios').querySelectorAll('[data-ejercicio]')].map((x) => ({
+      grupo: x.querySelector('[data-e=grupo]').value,
+      nombre: x.querySelector('[data-e=nombre]').value.trim(),
+      video_url: x.querySelector('[data-e=video]').value.trim() || null,
+      pasos: [...x.querySelectorAll('[data-e=paso]')].map((i) => i.value.trim()).filter(Boolean),
+    })).filter((x) => x.nombre || x.pasos.length || x.video_url) : [];
+    if (ejercicios.some((x) => !x.nombre)) return err('Ponle nombre a cada ejercicio (por ejemplo "Cruce al pecho").');
+    if (ejercicios.some((x) => x.video_url && !/^https?:\/\//i.test(x.video_url))) return err('El video de cada ejercicio debe ser un link que empiece por https://');
     const esCarta = ['plato', 'servicio'].includes(tipo);
     const datos = {
       negocio_id: negocioActual(), tipo, nombre,
@@ -218,6 +258,7 @@ export function montarCatalogo({ sb, toast, esc, negocioActual, alCambiar }) {
       modelo_url: esCarta ? modelo || null : (editando && editando.modelo_url) || null,
       pasos: tipo === 'maquina' ? ['paso1', 'paso2', 'paso3'].map((k) => f[k].value.trim()).filter(Boolean) : [],
       horario: tipo === 'clase' ? horario : [],
+      ejercicios,
       activo: f.activo.checked,
     };
     if (modeloNuevo && esCarta) {

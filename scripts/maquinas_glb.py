@@ -326,8 +326,166 @@ def extension(ox=0, oy=0, desfase=0):
     subir_pesas(pesas, desfase)
 
 
+# ---------- Máquinas del piso 3 de REPS Suba (fotos de Jacobo, 30/11/2026) ----------
+def lineal(o, prop):
+    """Interpolación lineal (para lo que gira sin parar: volante, pedales)."""
+    ad = o.animation_data
+    if ad and ad.action:
+        curvas = getattr(ad.action, 'fcurves', None)
+        if curvas is None:   # Blender 5: las curvas viven en las capas/tiras de la acción
+            curvas = [c for capa in ad.action.layers for tira in capa.strips for bolsa in tira.channelbags for c in bolsa.fcurves]
+        for c in curvas:
+            if c.data_path == prop:
+                for k in c.keyframe_points:
+                    k.interpolation = 'LINEAR'
+
+
+def girar_siempre(o, vueltas=1):
+    base = o.rotation_euler.copy()
+    for f in cuadros():
+        o.rotation_euler = (base.x - 2 * math.pi * vueltas * f / CICLO, base.y, base.z)
+        o.keyframe_insert('rotation_euler', frame=f)
+    lineal(o, 'rotation_euler')
+
+
+def fondos(ox=0, oy=0, desfase=0):
+    """Estación de fondos (paralelas): ~1,2 m de fondo × 0,9 de ancho × 1,4 de alto. Sin piezas que se muevan."""
+    for dx in (-0.42, 0.42):
+        perfil((ox + dx, oy - 0.6, 0.03), (ox + dx, oy + 0.6, 0.03))
+        perfil((ox + dx, oy + 0.35, 0.03), (ox + dx, oy + 0.35, 1.3))
+        perfil((ox + dx, oy + 0.35, 1.3), (ox + dx * 0.68, oy - 0.25, 1.15), 0.06)
+        tubo((ox + dx * 0.68, oy - 0.25, 1.15), (ox + dx * 0.68, oy - 0.62, 1.15), 0.02, 'cromo')
+        tubo((ox + dx * 0.68, oy - 0.38, 1.15), (ox + dx * 0.68, oy - 0.62, 1.15), 0.024, 'agarre')
+        perfil((ox + dx, oy + 0.35, 0.3), (ox + dx * 0.6, oy - 0.1, 0.3), 0.045)
+    perfil((ox - 0.42, oy + 0.35, 1.3), (ox + 0.42, oy + 0.35, 1.3))
+    perfil((ox - 0.42, oy + 0.35, 0.03), (ox + 0.42, oy + 0.35, 0.03))
+    cojin((0.4, 0.08, 0.55), (ox, oy + 0.3, 0.95))                 # respaldo (para subir rodillas)
+    caja((0.5, 0.25, 0.03), (ox, oy - 0.05, 0.3), 'agarre', 0.004)   # escalón
+    caja((0.86, 0.012, 0.05), (ox, oy + 0.41, 1.22), 'linea', 0.002)
+
+
+def cruce_poleas(ox=0, oy=0, desfase=0):
+    """Cruce de poleas con barra de dominadas: dos torres a 3 m, viga arriba; las manijas se cruzan al frente."""
+    pilas = []
+    for s, giro in ((-1, math.radians(90)), (1, math.radians(-90))):
+        x = ox + s * 1.5
+        perfil((x, oy - 0.55, 0.03), (x, oy + 0.55, 0.03))
+        perfil((x - 0.25, oy + 0.45, 0.03), (x + 0.25, oy + 0.45, 0.03))
+        pilas.append(torre(x, oy, alto=2.35, giro=giro))
+        cilindro(0.07, 0.04, (x - s * 0.16, oy - 0.1, 2.12), 'cromo', rot=(0, math.radians(90), 0))
+    perfil((ox - 1.5, oy, 2.35), (ox + 1.5, oy, 2.35), 0.085)
+    caja((2.6, 0.012, 0.06), (ox, oy - 0.07, 2.35), 'linea', 0.002)
+    for dx in (-0.75, 0.75):
+        perfil((ox + dx, oy, 2.33), (ox + dx, oy - 0.35, 2.28), 0.05)
+    tubo((ox - 0.85, oy - 0.35, 2.28), (ox + 0.85, oy - 0.35, 2.28), 0.016, 'cromo')
+    for dx in (-0.8, -0.5, 0.5, 0.8):
+        tubo((ox + dx - 0.11, oy - 0.35, 2.28), (ox + dx + 0.11, oy - 0.35, 2.28), 0.021, 'agarre')
+    for k, s in enumerate((-1, 1)):
+        polea = Vector((ox + s * 1.34, oy - 0.1, 2.12))
+        reposo, tiro = Vector((ox + s * 1.28, oy - 0.2, 1.75)), Vector((ox + s * 0.18, oy - 0.85, 1.2))
+        antes = marca()
+        tubo(reposo + Vector((0, 0, 0.06)), reposo - Vector((0, 0, 0.06)), 0.014, 'cromo')
+        tubo(reposo - Vector((0.07, 0, 0.09)), reposo + Vector((0.07, 0, -0.09)), 0.02, 'agarre')
+        manija = unir(antes, reposo, 'manija')
+        animar(manija, lambda u, d=tiro - reposo: (tuple(d * u), 0), desfase)
+        cable = tubo((0, 0, 0), (0, 0, 1), 0.004, 'cromo')
+        bpy.context.scene.cursor.location = (0, 0, 0)
+        bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+        cable.location = polea
+        for f in cuadros():
+            fin = reposo + (tiro - reposo) * fase(f + desfase) + Vector((0, 0, 0.06))
+            d = fin - polea
+            cable.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
+            cable.scale = (1, 1, d.length)
+            cable.keyframe_insert('rotation_quaternion', frame=f)
+            cable.keyframe_insert('scale', frame=f)
+    for p in pilas:
+        subir_pesas(p, desfase, 0.16)
+
+
+def remo(ox=0, oy=0, desfase=0):
+    """Máquina de remo (de aire): ~2,4 m de largo. El asiento corre por el riel y la manija llega al abdomen."""
+    perfil((ox - 0.28, oy - 1.12, 0.03), (ox + 0.28, oy - 1.12, 0.03))
+    perfil((ox - 0.22, oy + 1.22, 0.03), (ox + 0.22, oy + 1.22, 0.03))
+    perfil((ox, oy + 1.22, 0.03), (ox, oy + 1.22, 0.32))
+    perfil((ox, oy - 1.12, 0.03), (ox, oy - 0.95, 0.42))
+    perfil((ox, oy - 0.85, 0.36), (ox, oy + 1.25, 0.34), 0.07)
+    tubo((ox, oy - 0.85, 0.385), (ox, oy + 1.2, 0.365), 0.012, 'cromo')
+    cilindro(0.27, 0.16, (ox, oy - 1.08, 0.5), 'acento', lados=48, rot=(0, math.radians(90), 0))
+    cilindro(0.2, 0.17, (ox, oy - 1.08, 0.5), 'placa', lados=48, rot=(0, math.radians(90), 0))
+    perfil((ox, oy - 1.08, 0.5), (ox, oy - 0.92, 0.8), 0.05)
+    caja((0.2, 0.03, 0.14), (ox, oy - 0.9, 0.86), 'caucho', 0.006, rot=(math.radians(-20), 0, 0))   # monitor
+    for dx in (-0.13, 0.13):
+        caja((0.12, 0.3, 0.02), (ox + dx, oy - 0.72, 0.48), 'agarre', 0.005, rot=(math.radians(-55), 0, 0))
+        caja((0.1, 0.02, 0.04), (ox + dx, oy - 0.68, 0.53), 'linea', 0.002, rot=(math.radians(-55), 0, 0))
+    adelante, atras = oy - 0.2, oy + 0.42
+    antes = marca()
+    cojin((0.32, 0.3, 0.07), (ox, adelante, 0.45))
+    caja((0.16, 0.22, 0.05), (ox, adelante, 0.4), 'estructura', 0.006)
+    asiento = unir(antes, (ox, adelante, 0.45), 'asiento')
+    animar(asiento, lambda u: ((0, (atras - adelante) * u, 0), 0), desfase)
+    m0, m1 = Vector((ox, oy - 0.92, 0.62)), Vector((ox, oy + 0.32, 0.72))
+    antes = marca()
+    tubo(m0 - Vector((0.27, 0, 0)), m0 + Vector((0.27, 0, 0)), 0.018, 'agarre')
+    manija = unir(antes, m0, 'manija')
+    # la manija va un poco detrás del asiento (primero piernas, luego brazos)
+    animar(manija, lambda u: (tuple((m1 - m0) * min(1, u * 1.15)), 0), desfase)
+    cadena = tubo((0, 0, 0), (0, 0, 1), 0.006, 'cromo')
+    bpy.context.scene.cursor.location = (0, 0, 0)
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+    salida = Vector((ox, oy - 0.98, 0.6))
+    cadena.location = salida
+    for f in cuadros():
+        fin = m0 + (m1 - m0) * min(1, fase(f + desfase) * 1.15)
+        d = fin - salida
+        cadena.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
+        cadena.scale = (1, 1, max(0.02, d.length))
+        cadena.keyframe_insert('rotation_quaternion', frame=f)
+        cadena.keyframe_insert('scale', frame=f)
+
+
+def bici_spinning(ox=0, oy=0, desfase=0):
+    """Bicicleta de spinning: ~1,2 m de largo. El volante de adelante y los pedales giran sin parar."""
+    perfil((ox - 0.3, oy - 0.55, 0.04), (ox + 0.3, oy - 0.55, 0.04), 0.07)
+    perfil((ox - 0.3, oy + 0.55, 0.04), (ox + 0.3, oy + 0.55, 0.04), 0.07)
+    perfil((ox, oy - 0.55, 0.04), (ox, oy - 0.25, 0.85))              # poste del manubrio
+    perfil((ox, oy + 0.55, 0.04), (ox, oy - 0.02, 0.32))               # cuadro hacia el eje
+    perfil((ox, oy - 0.02, 0.32), (ox, oy + 0.18, 0.82))              # poste del asiento
+    perfil((ox, oy - 0.02, 0.32), (ox, oy - 0.4, 0.38), 0.06)
+    caja((0.06, 0.62, 0.3), (ox + 0.07, oy - 0.25, 0.34), 'acento', 0.02, rot=(math.radians(8), 0, 0))   # cubierta
+    caja((0.008, 0.5, 0.04), (ox + 0.1, oy - 0.25, 0.42), 'linea', 0.002, rot=(math.radians(8), 0, 0))
+    cojin((0.17, 0.27, 0.07), (ox, oy + 0.2, 0.88))
+    perfil((ox, oy - 0.25, 0.85), (ox, oy - 0.33, 1.02), 0.05)
+    tubo((ox - 0.24, oy - 0.36, 1.03), (ox + 0.24, oy - 0.36, 1.03), 0.016, 'agarre')
+    for s in (-1, 1):
+        tubo((ox + s * 0.24, oy - 0.36, 1.03), (ox + s * 0.2, oy - 0.56, 1.07), 0.016, 'agarre')
+    caja((0.05, 0.04, 0.1), (ox, oy - 0.3, 0.7), 'linea', 0.006)       # perilla de resistencia
+    # Volante (gira)
+    eje = (ox - 0.06, oy - 0.42, 0.36)
+    antes = marca()
+    cilindro(0.24, 0.045, eje, 'cromo', lados=48, rot=(0, math.radians(90), 0))
+    cilindro(0.245, 0.03, eje, 'caucho', lados=48, rot=(0, math.radians(90), 0))
+    for a in (0, 120, 240):
+        r = math.radians(a)
+        caja((0.012, 0.3, 0.022), (eje[0] - 0.026, eje[1] + 0.08 * math.cos(r), eje[2] + 0.08 * math.sin(r)), 'estructura', 0.003,
+             rot=(r, 0, 0))
+    volante = unir(antes, eje, 'volante')
+    girar_siempre(volante, 2)
+    # Bielas y pedales (giran)
+    c = (ox, oy - 0.02, 0.32)
+    antes = marca()
+    for s, a in ((1, 0), (-1, math.pi)):
+        p = Vector((c[0] + s * 0.11, c[1] + 0.17 * math.cos(a), c[2] + 0.17 * math.sin(a)))
+        perfil((c[0] + s * 0.11, c[1], c[2]), tuple(p), 0.04)
+        caja((0.1, 0.09, 0.025), (p.x + s * 0.06, p.y, p.z), 'caucho', 0.006)
+    cilindro(0.07, 0.04, (c[0] + 0.1, c[1], c[2]), 'estructura', rot=(0, math.radians(90), 0))
+    bielas = unir(antes, c, 'bielas')
+    girar_siempre(bielas, 1)
+
+
 MAQUINAS = {'press-pecho': press_pecho, 'mancuernas': mancuernas, 'prensa-45': prensa_45,
-            'jalon': jalon, 'extension': extension}
+            'jalon': jalon, 'extension': extension, 'fondos': fondos, 'cruce-poleas': cruce_poleas,
+            'remo': remo, 'bici-spinning': bici_spinning}
 
 
 def exportar(nombre, ruta):

@@ -171,6 +171,7 @@ nav .entrar:hover { text-decoration: underline; text-underline-offset: 4px; }
 .qr-tarjeta .btn { width: 100%; }
 @keyframes qr-entra { from { opacity: 0; } }
 .demo-card img.demo-gym-img { background: #23252A; object-fit: contain; padding: 6px; }
+.demo-card img.demo-reps-img { background: #111215; object-fit: contain; padding: 6px; box-shadow: 0 0 0 2px #FF3EC8 inset; }
 .lead-sec { max-width: 640px; margin-top: 14px; font-size: 18px; line-height: 1.5; color: var(--texto-2); }
 .vitrina { display: grid; gap: 16px; margin-top: 32px; }
 .vt-lado { display: grid; gap: 16px; align-content: start; }
@@ -437,6 +438,14 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
           <div><small>Restaurante · demostración</small><b>Los Fuertes</b><span>Pizzas y pastas: su carta completa con su estilo, platos en 3D y club.</span></div>
         </a>
         <button type="button" class="demo-qr" data-url="/n/demo-los-fuertes" data-nombre="Los Fuertes" aria-label="Mostrar el QR de Los Fuertes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg><span>QR</span></button>
+      </div>
+      <!-- TEMPORAL (30/11/2026, Jacobo: "coloca reps de nuevo en la principal para poder verlo facil"): quitar después. -->
+      <div class="demo-item">
+        <a class="demo-card" href="/n/demo-reps" data-demo>
+          <img class="demo-reps-img" src="/assets/demo/gym/neon/cruce-poleas.webp" alt="" width="240" height="240" loading="lazy">
+          <div><small>Gimnasio · demostración</small><b>Demo para REPS</b><span>Con su estilo neón, su horario de Suba y el plano del piso 3 en 2D y 3D.</span></div>
+        </a>
+        <button type="button" class="demo-qr" data-url="/n/demo-reps" data-nombre="Demo para REPS" aria-label="Mostrar el QR de Demo para REPS"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg><span>QR</span></button>
       </div>
       <div class="demo-item">
         <a class="demo-card gym" href="/n/demo-gym" data-demo>

@@ -5,55 +5,11 @@
 // Por ahora el plano es el de la demostración: el de cada gimnasio se dibuja con ellos. Colores: los de la piel.
 import { rpc, esc, html, redirigir, paginaError, fotoSegura } from '../../../lib/util.js';
 import { inicioPagina, firma, icono } from '../../../lib/portal.js';
-
-// Piso de 30 × 20 m (1 unidad = 1 m), como un gimnasio grande (29/11/2026, Jacobo: "bien distribuido, como en un gym
-// grande"). Pasillo central desde la entrada (abajo, x = 12,5): a la izquierda pierna, cardio y la sala de clases; a la
-// derecha pecho y espalda, peso libre, estiramiento y la zona funcional.
-const PISO = { ancho: 30, alto: 20, entrada: [12.5, 20] };
-const ZONAS = [
-  { nombre: 'Zona de pierna', x: 0.6, y: 0.6, w: 11, h: 7 },
-  { nombre: 'Cardio', x: 0.6, y: 8.4, w: 11, h: 5 },
-  { nombre: 'Pecho y espalda', x: 13.6, y: 0.6, w: 10.2, h: 7 },
-  { nombre: 'Peso libre', x: 13.6, y: 8.4, w: 10.2, h: 5.6 },
-  { nombre: 'Estiramiento', x: 24.6, y: 5.4, w: 4.8, h: 8.6 },
-  { nombre: 'Zona funcional', x: 18, y: 14.8, w: 11.4, h: 4.6 },
-];
-const SALAS = [
-  { nombre: 'Vestidores', x: 24.4, y: 0, w: 5.6, h: 4.6 },
-  { nombre: 'Sala de clases', x: 0.6, y: 14.2, w: 7, h: 5.2 },
-  { nombre: 'Recepción', x: 8.4, y: 16.8, w: 3.4, h: 2.6 },
-  { nombre: 'Hidratación', x: 13.8, y: 16.8, w: 3.4, h: 2.6 },
-];
-// Muebles de ambiente (no se tocan): para que se lea como un gimnasio de verdad
-const MUEBLES = [
-  ...[0, 1, 2, 3].map((k) => ({ x: 1.4 + k * 1.5, y: 16.4, w: 1.1, h: 2.2, forma: 'colchoneta' })),
-  ...[0, 1, 2].map((k) => ({ x: 25.4, y: 6.6 + k * 2.4, w: 3.2, h: 1.4, forma: 'colchoneta' })),
-  ...[0, 1, 2, 3, 4].map((k) => ({ x: 19 + k * 2, y: 16.6, r: 0.45, forma: 'pesa' })),
-  { x: 25.2, y: 0.6, w: 4.2, h: 0.8, forma: 'casillero' },
-  { x: 25.2, y: 3.2, w: 4.2, h: 0.8, forma: 'casillero' },
-];
-// Puestos del plano; cada máquina del gimnasio cae en uno por su nombre (el orden es el de los números)
-const PUESTOS = [
-  { clave: /prensa/i, x: 1.4, y: 2, w: 2.6, h: 3.6, zona: 'Zona de pierna' },
-  { clave: /extensi/i, x: 4.8, y: 2.2, w: 2, h: 2, zona: 'Zona de pierna' },
-  { clave: /smith/i, x: 7.8, y: 2, w: 2.6, h: 2.6, zona: 'Zona de pierna' },
-  { clave: /femoral/i, x: 4.8, y: 5.2, w: 2, h: 1.6, zona: 'Zona de pierna' },
-  { clave: /abduct/i, x: 7.9, y: 5.4, w: 2.2, h: 1.5, zona: 'Zona de pierna' },
-  { clave: /press/i, x: 14.4, y: 2.2, w: 2, h: 2.4, zona: 'Pecho y espalda' },
-  { clave: /jal[oó]n/i, x: 17.2, y: 2.2, w: 2, h: 2.4, zona: 'Pecho y espalda' },
-  { clave: /remo/i, x: 20, y: 2.2, w: 1.8, h: 2.4, zona: 'Pecho y espalda' },
-  { clave: /polea/i, x: 14.4, y: 5.4, w: 4.2, h: 1.4, zona: 'Pecho y espalda' },
-  { clave: /apertura|pec deck/i, x: 19.8, y: 5.2, w: 2, h: 1.8, zona: 'Pecho y espalda' },
-  { clave: /banco/i, x: 14.4, y: 9.8, w: 2.6, h: 1.2, zona: 'Peso libre' },
-  { clave: /rack de sentadilla/i, x: 18.6, y: 9.6, w: 2.6, h: 2.2, zona: 'Peso libre' },
-  { clave: /mancuern/i, x: 14.2, y: 12.2, w: 6, h: 1.1, zona: 'Peso libre' },
-  { clave: /caminad|cardio/i, x: 1.4, y: 9.8, w: 1.2, h: 2.6, zona: 'Cardio', extra: [[3, 9.8], [4.6, 9.8]] },
-  { clave: /bici/i, x: 6.6, y: 10.2, w: 1.1, h: 2, zona: 'Cardio', extra: [[8, 10.2]] },
-  { clave: /el[ií]ptic/i, x: 9.6, y: 9.8, w: 1.3, h: 2.6, zona: 'Cardio' },
-];
+import { planosDe } from '../../../lib/planos.js';
 
 // "Al fondo a la izquierda, en la zona de pierna" + pasos desde la entrada (por el pasillo central)
-function indicaciones(p) {
+function indicaciones(P, p) {
+  const PISO = P.piso;
   const cx = p.x + p.w / 2, frente = p.y + p.h + 0.5;
   const pas = PISO.entrada[0];
   const lado = cx < pas - 1 ? 'a la izquierda' : cx > pas + 1 ? 'a la derecha' : 'al frente';
@@ -64,14 +20,21 @@ function indicaciones(p) {
 }
 
 const E = 10; // escala del dibujo: 1 m = 10 unidades del SVG
-const VB = { x: -6, y: -6, w: PISO.ancho * E + 12, h: PISO.alto * E + 30 };
 // Posición en % dentro del SVG (para los bloques del modo 3D, que van encima del plano)
-const pct = (v, eje) => (eje === 'x' ? ((v * E - VB.x) / VB.w) * 100 : ((v * E - VB.y) / VB.h) * 100).toFixed(3) + '%';
-const tam = (v, eje) => ((v * E) / (eje === 'x' ? VB.w : VB.h) * 100).toFixed(3) + '%';
 
-function plano(lista) {
+
+function plano(P, lista) {
+  const { piso: PISO, zonas: ZONAS = [], salas: SALAS = [], muebles: MUEBLES = [], ventanas: VENTANAS = [], espejos: ESPEJOS = [] } = P;
+  const VB = { x: -6, y: -6, w: PISO.ancho * E + 12, h: PISO.alto * E + 30 };
+  // Posición en % dentro del SVG (para los bloques del modo 3D, que van encima del plano)
+  const pct = (v, eje) => (eje === 'x' ? ((v * E - VB.x) / VB.w) * 100 : ((v * E - VB.y) / VB.h) * 100).toFixed(3) + '%';
+  const tam = (v, eje) => ((v * E) / (eje === 'x' ? VB.w : VB.h) * 100).toFixed(3) + '%';
+  const linea = ([x1, y1, x2, y2], cls) => `<line class="${cls}" x1="${x1 * E}" y1="${y1 * E}" x2="${x2 * E}" y2="${y2 * E}"/>`;
+  const ventanas = VENTANAS.map((v) => linea(v, 'pl-ventana')).join('') + ESPEJOS.map((v) => linea(v, 'pl-espejo')).join('');
   const r = (o, cls, extra = '') => `<rect class="${cls}" x="${o.x * E}" y="${o.y * E}" width="${o.w * E}" height="${o.h * E}" rx="6"${extra}/>`;
-  const zonas = ZONAS.map((z) => r(z, 'pl-zona') + `<text class="pl-zona-txt" x="${(z.x + 0.4) * E}" y="${(z.y + 0.9) * E}">${esc(z.nombre)}</text>`).join('');
+  const zonas = ZONAS.map((z) => r(z, 'pl-zona') + (z.vertical
+    ? `<text class="pl-zona-txt" transform="translate(${(z.x + 0.35) * E} ${(z.y + 0.5) * E}) rotate(90)">${esc(z.nombre)}</text>`
+    : `<text class="pl-zona-txt" x="${(z.x + 0.4) * E}" y="${(z.y + 0.9) * E}">${esc(z.nombre)}</text>`)).join('');
   const salas = SALAS.map((z) => r(z, 'pl-sala') + `<text class="pl-sala-txt" x="${(z.x + z.w / 2) * E}" y="${(z.y + z.h / 2 + 0.25) * E}">${esc(z.nombre)}</text>`).join('');
   const muebles = MUEBLES.map((m) => (m.forma === 'pesa' ? `<circle class="pl-mueble" cx="${m.x * E}" cy="${m.y * E}" r="${m.r * E}"/>` : r(m, 'pl-mueble pl-' + m.forma))).join('');
   const maquinas = lista.filter((m) => m.puesto).map((m) => {
@@ -89,13 +52,14 @@ function plano(lista) {
   return `<div class="pl-escena" id="pl-escena"><div class="pl-mesa" id="pl-mesa">
   <svg class="pl-svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Plano del gimnasio">
     <rect class="pl-piso" x="0" y="0" width="${PISO.ancho * E}" height="${PISO.alto * E}" rx="10"/>
-    <path class="pl-pasillo" d="M${ex * E} ${ey * E - 4} V${0.8 * E}"/>
+    <path class="pl-pasillo" d="M${ex * E} ${ey * E - 4} V${(PISO.pasillo ?? 0.8) * E}"/>
     ${zonas}${salas}${muebles}
     <path class="pl-muro" d="M${(ex - 1.2) * E} ${PISO.alto * E} H10 Q0 ${PISO.alto * E} 0 ${PISO.alto * E - 10} V10 Q0 0 10 0 H${PISO.ancho * E - 10} Q${PISO.ancho * E} 0 ${PISO.ancho * E} 10 V${PISO.alto * E - 10} Q${PISO.ancho * E} ${PISO.alto * E} ${PISO.ancho * E - 10} ${PISO.alto * E} H${(ex + 1.2) * E}"/>
+    ${ventanas}
     <path class="pl-ruta" id="pl-ruta" d=""/>
     ${maquinas}
     <g class="pl-aqui" transform="translate(${ex * E} ${ey * E + 4})"><circle class="pl-aqui-onda" r="7"/><circle class="pl-aqui-punto" r="5"/></g>
-    <text class="pl-aqui-txt" x="${ex * E}" y="${ey * E + 20}">Estás aquí · Entrada</text>
+    <text class="pl-aqui-txt" x="${ex * E}" y="${ey * E + 20}">Estás aquí · ${esc(PISO.entradaTxt || 'Entrada')}</text>
   </svg>
   <div class="pl-bloques" aria-hidden="true">${bloques}</div>
   </div></div>`;
@@ -114,26 +78,29 @@ export async function onRequestGet({ params, request, env }) {
   if (!n) return redirigir(new URL('/inactivo', url).href);
   if (n.sector !== 'gimnasio') return redirigir(new URL(`/n/${encodeURIComponent(n.slug)}`, url).href);
   const s = encodeURIComponent(n.slug);
+  const pisos = planosDe(n.slug);
+  const P = pisos[0];
   const usados = new Set();
   let numero = 0;
   const lista = (maquinas || []).map((m) => {
-    const puesto = PUESTOS.find((p) => !usados.has(p) && p.clave.test(m.nombre));
+    const puesto = P.puestos.find((p) => !usados.has(p) && p.clave.test(m.nombre));
     if (puesto) usados.add(puesto);
-    return { ...m, num: null, puesto, guia: puesto ? { ...indicaciones(puesto), foto: fotoSegura(m.foto_url) || null } : (fotoSegura(m.foto_url) ? { foto: fotoSegura(m.foto_url) } : null) };
+    return { ...m, num: null, puesto, guia: puesto ? { ...indicaciones(P, puesto), foto: fotoSegura(m.foto_url) || null } : (fotoSegura(m.foto_url) ? { foto: fotoSegura(m.foto_url) } : null) };
   });
   // Números de corrido recorriendo el plano (zona de pierna, pecho y espalda, peso libre, cardio); la lista va en ese orden
-  lista.sort((a, b) => (a.puesto ? PUESTOS.indexOf(a.puesto) : 99) - (b.puesto ? PUESTOS.indexOf(b.puesto) : 99));
+  lista.sort((a, b) => (a.puesto ? P.puestos.indexOf(a.puesto) : 99) - (b.puesto ? P.puestos.indexOf(b.puesto) : 99));
   lista.forEach((m) => { if (m.puesto) m.num = ++numero; });
   const datos = Object.fromEntries(lista.map((m) => [m.id, m.guia]));
   const filas = lista.map((m) =>
     `<button type="button" class="pt-maq${m.mantenimiento ? ' agotado' : ''}" data-id="${esc(m.id)}" data-nombre="${esc(m.nombre.toLowerCase())}"${m.mantenimiento ? ' data-mant="1"' : ''}>` +
-    `${m.num ? `<i class="pl-n">${m.num}</i>` : ''}<span><b>${esc(m.nombre)}</b><small>${esc(m.puesto ? m.puesto.zona : 'Pregunta en recepción')}</small>${m.mantenimiento ? '<span class="pt-agotado">En mantenimiento</span>' : ''}</span></button>`).join('');
+    `${m.num ? `<i class="pl-n">${m.num}</i>` : ''}<span><b>${esc(m.nombre)}</b><small>${esc(m.puesto ? m.puesto.zona : P.fuera || 'Pregunta en recepción')}</small>${m.mantenimiento ? '<span class="pt-agotado">En mantenimiento</span>' : ''}</span></button>`).join('');
 
   return html(`${inicioPagina(n, { titulo: `Encuentra tu máquina · ${n.nombre}` })}
 <main class="pt-pagina pt-recorrido">
   <div class="pt-barra"><a class="pt-volver" href="/n/${s}" aria-label="Volver">${icono('volver')}</a><h1>Encuentra tu máquina</h1><span></span></div>
   <div class="pl-modos" role="group" aria-label="Ver el plano"><button type="button" data-modo="2d" aria-pressed="true">2D</button><button type="button" data-modo="3d" aria-pressed="false">3D</button></div>
-  <div class="pl-marco" id="pl-marco">${plano(lista)}</div>
+  <p class="pl-piso-nombre">${esc(P.nombre)}</p>
+  <div class="pl-marco" id="pl-marco">${plano(P, lista)}</div>
   <p class="pl-ayuda3d" id="pl-ayuda3d" hidden>Gíralo con el dedo · toca una máquina</p>
   <div class="pt-elegida" id="elegida" hidden aria-live="polite">
     <img class="pl-foto" id="el-foto" alt="" width="96" height="96" hidden>
@@ -147,6 +114,7 @@ export async function onRequestGet({ params, request, env }) {
 </main>
 <script type="module">
   const GUIA = ${JSON.stringify(datos).replace(/</g, '\\u003c')};
+  const FUERA = ${JSON.stringify(P.fuera || '').replace(/</g, '\\u003c')};
   const $ = (id) => document.getElementById(id);
   const ruta = $('pl-ruta');
   const sinTilde = (t) => t.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
@@ -161,8 +129,8 @@ export async function onRequestGet({ params, request, env }) {
     $('el-nombre').textContent = fila ? fila.querySelector('b').textContent : '';
     const enMapa = g && g.ruta;
     const mant = !!(fila && fila.dataset.mant);
-    $('el-zona').textContent = mant ? 'En mantenimiento' : enMapa ? 'Está aquí' : 'No está en el plano';
-    $('el-guia').textContent = enMapa ? g.texto + ' · unos ' + g.pasos + ' pasos desde la entrada.' : 'Pregunta en recepción dónde está.';
+    $('el-zona').textContent = mant ? 'En mantenimiento' : enMapa ? 'Está aquí' : FUERA || 'No está en el plano';
+    $('el-guia').textContent = enMapa ? g.texto + ' · unos ' + g.pasos + ' pasos desde la entrada.' : (FUERA ? 'No está en este piso: pregunta en recepción.' : 'Pregunta en recepción dónde está.');
     const foto = $('el-foto');
     if (g && g.foto) { foto.src = g.foto; foto.hidden = false; foto.classList.remove('entra'); void foto.offsetWidth; foto.classList.add('entra'); } else foto.hidden = true;
     const tarjeta = $('elegida'); tarjeta.classList.remove('entra'); void tarjeta.offsetWidth; tarjeta.classList.add('entra');

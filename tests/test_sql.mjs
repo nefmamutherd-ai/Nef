@@ -721,13 +721,18 @@ await caso('demo.sql corre dos veces y crea demo-cafe (15 platos, 7 premios) y d
   assert.equal(c.categorias.flatMap((x) => x.productos).length, 15);
   assert.equal((await q(`select club_publico('demo-cafe') r`))[0].r.premios.length, 7);
   assert.equal((await q(`select maquinas_publicas('demo-gym') r`))[0].r.length, 16);
-  assert.equal((await q(`select maquinas_publicas('demo-reps') r`))[0].r.length, 16, 'la copia para REPS tiene las mismas máquinas');
+  assert.equal((await q(`select maquinas_publicas('demo-reps') r`))[0].r.length, 22, 'REPS: las 16 copiadas de Forja + las 6 de su piso 3 (Suba)');
+  const [{ r: poleas }] = await q(`select producto_publico('demo-reps','d0000000-0000-4000-8000-00000000b302') r`);
+  assert.equal(poleas.ejercicios.length, 6, 'el cruce de poleas trae un ejercicio por grupo muscular');
+  assert.ok(poleas.ejercicios.every((e) => e.grupo && e.nombre && e.pasos.length === 3));
   assert.equal((await q(`select club_publico('demo-reps') r`))[0].r.premios.length, 7);
   const [{ r: t }] = await q(`select resolver_toque('demoprensa','nfc',null) r`);
   assert.equal(t.destino, 'producto'); assert.ok(t.producto_id);
   assert.ok((await q(`select caja_entrar('demo-cafe','1234') r`))[0].r.sesion, 'la caja demo abre con 1234');
   await db.exec('reset role;');
   assert.equal((await q(`select count(*)::int n from productos where negocio_id = 'd0000000-0000-4000-8000-0000000000a2' and tipo = 'clase'`))[0].n, 12, 'la semana del gimnasio demo tiene 12 clases');
+  await assert.rejects(q(`update productos set ejercicios = '[{"grupo":"Pecho","nombre":"x"}]' where id = 'd0000000-0000-4000-8000-00000000c301'`),
+    /ejercicios/, 'solo las máquinas tienen ejercicios por grupo muscular');
 });
 
 await caso('demo-los-fuertes.sql corre dos veces: 118 platos, 2 agotados, sin "$0" en la ruleta y 5 clientes en riesgo', async () => {

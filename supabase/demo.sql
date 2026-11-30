@@ -307,3 +307,32 @@ insert into public.productos (id, negocio_id, tipo, nombre, descripcion, horario
   ('d0000000-0000-4000-8000-00000000c312', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Funcional', 'Sede Suba', '[{"dia":5,"hora":"07:00","duracion":60}]', 12),
   ('d0000000-0000-4000-8000-00000000c313', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Yoga', 'Sede Suba', '[{"dia":5,"hora":"19:30","duracion":60}]', 13)
 on conflict (id) do update set nombre = excluded.nombre, descripcion = excluded.descripcion, horario = excluded.horario, orden = excluded.orden;
+
+-- REPS · máquinas del piso 3 de la sede Suba (dibujo y fotos de Jacobo, 30/11/2026), con su modelo 3D en magenta
+-- (scripts/maquinas_glb.py). El jalón al pecho ya viene de la copia de Forja. Se numeran en lib/planos.js.
+insert into public.productos (id, negocio_id, tipo, nombre, descripcion, pasos, foto_url, modelo_url, orden) values
+  ('d0000000-0000-4000-8000-00000000b301', 'd0000000-0000-4000-8000-0000000000a3', 'maquina', 'Fondos (paralelas)', 'Pecho, tríceps y hombros',
+   '["Sube con los brazos estirados y los hombros abajo","Baja doblando los codos hasta 90 grados","Empuja hasta arriba sin bloquear los codos"]',
+   '/assets/demo/gym/neon/fondos.webp', '/assets/demo/3d/gym/neon/fondos.glb', 0),
+  ('d0000000-0000-4000-8000-00000000b302', 'd0000000-0000-4000-8000-0000000000a3', 'maquina', 'Cruce de poleas A', 'Pecho, espalda y brazos · barra para dominadas',
+   '["Elige el peso en cada torre y la altura de la polea","Da un paso al frente con un pie adelante","Junta las manijas al frente y vuelve despacio"]',
+   '/assets/demo/gym/neon/cruce-poleas.webp', '/assets/demo/3d/gym/neon/cruce-poleas.glb', 0),
+  ('d0000000-0000-4000-8000-00000000b303', 'd0000000-0000-4000-8000-0000000000a3', 'maquina', 'Cruce de poleas B', 'Pecho, espalda y brazos · barra para dominadas',
+   '["Elige el peso en cada torre y la altura de la polea","Da un paso al frente con un pie adelante","Junta las manijas al frente y vuelve despacio"]',
+   '/assets/demo/gym/neon/cruce-poleas.webp', '/assets/demo/3d/gym/neon/cruce-poleas.glb', 0),
+  ('d0000000-0000-4000-8000-00000000b304', 'd0000000-0000-4000-8000-0000000000a3', 'maquina', 'Máquina de remo', 'Cardio de cuerpo completo',
+   '["Amarra los pies con la correa a la altura del empeine","Empuja primero con las piernas y luego jala la manija al abdomen","Vuelve en orden: brazos, cuerpo y piernas"]',
+   '/assets/demo/gym/neon/remo.webp', '/assets/demo/3d/gym/neon/remo.glb', 0),
+  ('d0000000-0000-4000-8000-00000000b305', 'd0000000-0000-4000-8000-0000000000a3', 'maquina', 'Bicicletas de spinning', 'Cardio · las mismas de la clase de Cycling',
+   '["Ajusta el sillín a la altura de tu cadera","Pon la resistencia con la perilla antes de pedalear","Para frenar, presiona la perilla hacia abajo"]',
+   '/assets/demo/gym/neon/bici-spinning.webp', '/assets/demo/3d/gym/neon/bici-spinning.glb', 0),
+  ('d0000000-0000-4000-8000-00000000b306', 'd0000000-0000-4000-8000-0000000000a3', 'maquina', 'Zona de accesorios', 'Mancuernas ligeras, balones y tapetes',
+   '["Toma lo que necesites para tu rutina","Usa el tapete para el piso y los abdominales","Devuelve todo a su lugar al terminar"]',
+   '/assets/demo/gym/neon/mancuernas.webp', '/assets/demo/3d/gym/neon/mancuernas.glb', 0)
+on conflict (id) do update set nombre = excluded.nombre, descripcion = excluded.descripcion, pasos = excluded.pasos,
+  foto_url = excluded.foto_url, modelo_url = excluded.modelo_url;
+
+-- Cruce de poleas de REPS: varios ejercicios, uno por grupo muscular (la ficha pregunta "¿Qué quieres trabajar?").
+-- El video de cada ejercicio lo pone el gimnasio desde el panel.
+update public.productos set ejercicios = $j$[{"grupo":"Pecho","nombre":"Cruce al pecho","pasos":["Pon las poleas arriba y toma una manija en cada mano","Da un paso al frente, con el pecho afuera y los codos un poco doblados","Junta las manos frente al pecho y abre despacio"]},{"grupo":"Espalda","nombre":"Dominadas en la barra","pasos":["Agarra la barra de arriba un poco más ancho que tus hombros","Sube llevando el pecho hacia la barra, sin balancearte","Baja despacio hasta estirar los brazos"]},{"grupo":"Hombros","nombre":"Elevación lateral","pasos":["Pon la polea abajo y toma la manija con la mano contraria","Sube el brazo de lado hasta la altura del hombro","Baja en 3 segundos, sin que el peso caiga"]},{"grupo":"Brazos","nombre":"Bíceps y tríceps","pasos":["Bíceps: polea abajo, codos pegados al cuerpo, sube la barra","Tríceps: polea arriba con la cuerda, empuja hacia abajo","Mueve solo el antebrazo, el codo se queda quieto"]},{"grupo":"Abdomen","nombre":"Crunch en polea alta","pasos":["Pon la cuerda arriba y arrodíllate frente a la torre","Lleva la cuerda junto a la cabeza y encógete hacia el piso","Sube despacio sin soltar la tensión"]},{"grupo":"Piernas y glúteos","nombre":"Patada de glúteo","pasos":["Pon la polea abajo y ajusta la tobillera","Apóyate en la torre y lleva la pierna atrás, estirada","Vuelve despacio sin tocar el piso con el peso"]}]$j$::jsonb
+where id in ('d0000000-0000-4000-8000-00000000b302', 'd0000000-0000-4000-8000-00000000b303');
