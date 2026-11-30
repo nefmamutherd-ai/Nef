@@ -23,6 +23,8 @@ export async function onRequestGet({ params, request, env }) {
   const gym = n.sector === 'gimnasio';
   // "tu primera compra" (cafés) o "tu primera llegada" (gimnasios): lo dice el paquete del sector
   const primera = esc((paquete(n.sector).palabras || {}).primera || 'tu primera compra');
+  // "¿Cómo gano?": los 3 pasos de cada sector (30/11/2026: el gimnasio decía "Compra: pide lo que quieras")
+  const comoGano = paquete(n.sector).como_gano || paquete('cafe').como_gano;
 
   return html(`${inicioPagina(n, { titulo: `Club · ${n.nombre}`, extraHead: '<meta name="robots" content="noindex"><script src="/api/config"></script><script src="/assets/qrcode.js"></script>' })}
 ${fondoVivo(n.sector, n.tema)}
@@ -89,9 +91,7 @@ ${fondoVivo(n.sector, n.tema)}
     <a class="pt-tarjeta-nef-link" href="/tarjeta"><span class="pt-tn-mini" aria-hidden="true"></span><span><b>Mi tarjeta Nef</b><small>Todos tus negocios Nef en un solo lugar</small></span>${icono('flecha')}</a>
     <details class="pt-como">
       <summary>¿Cómo gano ${plural}?</summary>
-      <ol><li><i>${icono('carta')}</i><b>Compra</b><span>Pide lo que quieras</span></li>
-      <li><i>${icono('qr')}</i><b>Escanea</b><span>el QR que te muestra la caja</span></li>
-      <li><i>${icono('estrella')}</i><b>Canjea</b><span>tu premio cuando te alcance</span></li></ol>
+      <ol>${comoGano.map(([ic, t, d]) => `<li><i>${icono(ic)}</i><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join('')}</ol>
     </details>
     <a class="pt-link" href="${datos}">Condiciones del club</a>
   </section>
@@ -115,22 +115,22 @@ ${fondoVivo(n.sector, n.tema)}
     <h2>Mi código</h2>
     <div class="pt-qr" id="qr"></div>
     <p class="pt-qr-premio" id="qr-premio" hidden></p>
-    <p>Muéstraselo al cajero</p>
+    <p>${gym ? 'Muéstraselo en la recepción' : 'Muéstraselo al cajero'}</p>
     <p class="pt-espera" id="t-espera"><i aria-hidden="true"></i>Tus ${plural} aparecen aquí apenas te las sume</p>
     <button type="button" class="pt-link" data-cerrar>Cerrar</button>
   </div>
   <div class="pt-fondo" hidden></div>
   <div class="pt-hoja" id="hoja-premios" role="dialog" aria-label="Premios" hidden>
     <h2>Tienda de premios</h2>
-    <p class="pt-tienda-ayuda">Elige tu premio. Si ya te alcanza, toca "Lo quiero" y muestra tu código en la caja.</p>
+    <p class="pt-tienda-ayuda">Elige tu premio. Si ya te alcanza, toca "Lo quiero" y muestra tu código ${gym ? 'en la recepción' : 'en la caja'}.</p>
     <div id="lista-premios"></div>
     <button type="button" class="pt-link" data-cerrar>Cerrar</button>
   </div>
   <div class="pt-fondo" hidden></div>
-  <div class="pt-hoja" id="hoja-lector" role="dialog" aria-label="Escanear el QR de la caja" hidden>
-    <h2>Escanea el QR de la caja</h2>
+  <div class="pt-hoja" id="hoja-lector" role="dialog" aria-label="${gym ? 'Escanear el QR de la recepción' : 'Escanear el QR de la caja'}" hidden>
+    <h2>${gym ? 'Escanea el QR de la recepción' : 'Escanea el QR de la caja'}</h2>
     <video id="lector-video" playsinline muted class="pt-foto-grande"></video>
-    <p>Pídele al cajero el QR de tu compra y apúntale con la cámara.</p>
+    <p>${gym ? 'Apunta la cámara al QR que está en la recepción.' : 'Pídele al cajero el QR de tu compra y apúntale con la cámara.'}</p>
     <button type="button" class="pt-link" data-cerrar>Cerrar</button>
   </div>
   <div class="pt-toast" id="toast" role="status"></div>
