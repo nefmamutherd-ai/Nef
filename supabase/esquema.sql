@@ -817,6 +817,7 @@ begin
     update public.membresias set saldo = saldo + v_bono_meta, total_ganado = total_ganado + v_bono_meta where id = m.id returning * into m;
   end if;
 
+  perform public._revisar_explorador(m.cliente_id);   -- Explorador Nef (30/11/2026): 3 visitas en 3 negocios Nef
   v_res := jsonb_build_object('ok', true, 'monedas', v_monedas, 'bienvenida', v_bienvenida, 'hora_dorada', v_extra, 'bono_meta', v_bono_meta,
     'bono_racha', v_bono_racha, 'racha', m.racha_semanas, 'saldo', m.saldo,
     'nivel', public._nivel(v_negocio, m.total_ganado)::jsonb);
@@ -2839,3 +2840,33 @@ begin
 end $$;
 grant execute on function public.club_perfil(text, text) to anon, authenticated;
 grant execute on function public.club_perfil_guardar(text, text, text, text, date, boolean) to anon, authenticated;
+
+-- =====================================================================
+--  Explorador Nef (30/11/2026, idea de Jacobo): con 3 visitas o más en 3 negocios Nef distintos, el cliente gana un bono
+--  en CADA uno de esos negocios (y en los que se inscriba después), pagado por cada negocio en SUS monedas
+--  (negocios.bono_explorador; 0 = apagado). Una vez por membresía; queda pendiente y se suma en la próxima visita en caja.
+-- =====================================================================
+alter table public.negocios add column if not exists bono_explorador int not null default 25 check (bono_explorador between 0 and 500);
+alter table public.membresias add column if not exists explorador_at timestamptz;
+
+create or replace function public._revisar_explorador(p_cliente uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from public.membresias where cliente_id = p_cliente and visitas >= 3) < 3 then return; end if;
+  update public.membresias m set bienvenida_pendiente = m.bienvenida_pendiente + n.bono_explorador, explorador_at = public._ahora()
+  from public.negocios n
+  where m.cliente_id = p_cliente and n.id = m.negocio_id and m.explorador_at is null and n.bono_explorador > 0 and n.activo;
+end $$;
+revoke execute on function public._revisar_explorador(uuid) from public, anon, authenticated;
+
+-- Lo que ve el cliente: además del perfil, cuántos negocios lleva con 3 visitas y si ya es Explorador
+create or replace function public.club_perfil(p_slug text, p_token text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('nombre', c.nombre, 'correo', c.correo, 'cumpleanos', c.cumpleanos,
+    'completo', c.correo is not null and c.cumpleanos is not null and c.perfil_at is not null,
+    'bono', n.bono_perfil, 'bono_recibido', m.bono_perfil_at is not null, 'negocio', n.nombre, 'saldo', m.saldo,
+    'visitas', m.visitas, 'bono_explorador', n.bono_explorador, 'explorador', m.explorador_at is not null,
+    'negocios_3', (select count(*) from public.membresias o where o.cliente_id = c.id and o.visitas >= 3))
+  from public.membresias m join public.negocios n on n.id = m.negocio_id join public.clientes c on c.id = m.cliente_id
+  where m.token = p_token and n.slug = lower(trim(p_slug)) and n.activo
+$$;

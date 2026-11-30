@@ -1142,6 +1142,25 @@ await caso('tarjeta Nef: perfil con autorización; el bono queda pendiente (una 
   await db.exec('reset role;');
   assert.ok((await q("select saldo from membresias where token = $1", [tCafe]))[0].saldo >= 20, 'con la visita en caja, el bono ya es saldo');
 });
+await caso('Explorador Nef: 3 visitas en 3 negocios → bono en cada uno (pendiente, una sola vez, lo paga cada negocio)', async () => {
+  await db.exec('reset role;');
+  const [cli] = await q("insert into clientes (telefono, nombre) values ('573009990088', 'Sofía Explora') returning id");
+  const negs = await q("select id, slug from negocios where slug in ('demo-cafe', 'demo-barberia', 'demo-lavadero', 'demo-gym') order by slug");
+  for (const n of negs) await q("insert into membresias (cliente_id, negocio_id, token, visitas, acepto_datos_at) values ($1, $2, $3, $4, now())",
+    [cli.id, n.id, 'explora' + n.slug.replace(/-/g, '') + '00000000000', n.slug === 'demo-gym' ? 1 : 2]);
+  await q('select _revisar_explorador($1)', [cli.id]);
+  assert.equal((await q('select count(*)::int n from membresias where cliente_id = $1 and explorador_at is not null', [cli.id]))[0].n, 0, 'con 2 visitas todavía no');
+  await q("update membresias set visitas = 3 where cliente_id = $1 and negocio_id <> (select id from negocios where slug = 'demo-gym')", [cli.id]);
+  await q('select _revisar_explorador($1)', [cli.id]);
+  await q('select _revisar_explorador($1)', [cli.id]);
+  const filas = await q('select bienvenida_pendiente, explorador_at, saldo from membresias where cliente_id = $1', [cli.id]);
+  assert.ok(filas.every((f) => f.explorador_at && f.bienvenida_pendiente === 25 && f.saldo === 0), 'bono de 25 pendiente en cada negocio, una sola vez, aún no es saldo');
+  await como('anon');
+  await assert.rejects(q('select _revisar_explorador($1)', [cli.id]), /permission denied/, 'nadie de afuera lo dispara');
+  const p = (await q("select club_perfil('demo-cafe', 'explorademocafe00000000000') r"))[0].r;
+  assert.equal(p.explorador, true); assert.equal(p.negocios_3, 3);
+  await db.exec('reset role;');
+});
 await caso('modo rápido desde el panel: dueño y gerente lo configuran; otra empresa y visitantes no', async () => {
   await como('authenticated', DUENO_A);
   await q("select fijar_modo_rapido($1, true, 15, '12:00', '14:30')", [na.id]);

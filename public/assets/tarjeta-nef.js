@@ -42,6 +42,13 @@ async function cargar() {
   const conNombre = datos.find((d) => d.nombre);
   if (conNombre) $('tn-nombre').textContent = conNombre.nombre;
   $('tn-resumen').textContent = datos.length === 1 ? 'Socio de 1 negocio Nef' : `Socio de ${datos.length} negocios Nef`;
+  // Explorador Nef: 3 visitas en 3 negocios Nef → bono en cada uno (lo paga cada negocio en sus monedas)
+  const n3 = Math.min(3, Math.max(...datos.map((d) => Number(d.negocios_3) || 0)));
+  const explorador = datos.some((d) => d.explorador);
+  const ex = $('tn-explorador'); ex.hidden = false; ex.classList.toggle('logrado', explorador);
+  ex.querySelectorAll('.tn-exp-pasos i').forEach((i, k) => i.classList.toggle('hecho', k < n3));
+  $('tn-exp-cuenta').textContent = explorador ? '✓ Logrado' : `${n3} de 3`;
+  $('tn-exp-tx').textContent = explorador ? 'Ganaste tu bono en cada negocio: se suma en tu próxima visita. ¡Sigue explorando!' : 'Visita 3 negocios Nef al menos 3 veces cada uno y ganas un bono de monedas en cada uno.';
   caja.textContent = '';
   for (const d of datos.sort((a, b) => b.saldo - a.saldo)) {
     const a = document.createElement('a');

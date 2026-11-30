@@ -22,6 +22,11 @@ export async function onRequestGet() {
   <div class="tn-estilos" role="radiogroup" aria-label="Estilo de tu tarjeta">
     ${ESTILOS.map(([k, t]) => `<button type="button" role="radio" class="tn-estilo" data-estilo="${k}" aria-label="${t}" aria-checked="false"><i></i></button>`).join('')}
   </div>
+  <section class="tn-explorador" id="tn-explorador" hidden>
+    <div class="tn-exp-cab"><b id="tn-exp-tit">Explorador Nef</b><span id="tn-exp-cuenta"></span></div>
+    <div class="tn-exp-pasos" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p id="tn-exp-tx">Visita 3 negocios Nef al menos 3 veces cada uno y ganas un bono de monedas en cada uno.</p>
+  </section>
   <h2 class="pt-versalitas tn-sub">Tus negocios</h2>
   <div class="tn-negocios" id="tn-negocios" aria-busy="true"></div>
   <div class="tn-vacio" id="tn-vacio" hidden>

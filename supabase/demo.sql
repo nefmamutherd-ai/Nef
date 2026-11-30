@@ -287,3 +287,23 @@ on conflict (id) do nothing;
 -- "En mantenimiento" de ejemplo en Forja: el remo sentado, con fecha de regreso (el dueño lo apaga desde el panel)
 update public.productos set mantenimiento = true, vuelve = (public._ahora() at time zone 'America/Bogota')::date + 5
 where id = 'd0000000-0000-4000-8000-00000000b104' and not mantenimiento;
+
+-- REPS · horario REAL de clases grupales de la sede Suba (foto del tablero, 30/11/2026). Reemplaza las clases de ejemplo
+-- copiadas de Forja. Sin los nombres de los instructores (datos de personas; se agregan si REPS lo autoriza).
+-- Día: 1 = lunes … 5 = viernes. Debe ir al final (después de la copia de Forja).
+delete from public.productos where negocio_id = 'd0000000-0000-4000-8000-0000000000a3' and tipo = 'clase';
+insert into public.productos (id, negocio_id, tipo, nombre, descripcion, horario, orden) values
+  ('d0000000-0000-4000-8000-00000000c301', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Cardio Box', 'Sede Suba', '[{"dia":1,"hora":"07:00","duracion":60}]', 1),
+  ('d0000000-0000-4000-8000-00000000c302', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Power Core', 'Sede Suba', '[{"dia":1,"hora":"08:10","duracion":35}]', 2),
+  ('d0000000-0000-4000-8000-00000000c303', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Full Body', 'Sede Suba', '[{"dia":1,"hora":"18:30","duracion":40},{"dia":4,"hora":"06:30","duracion":30}]', 3),
+  ('d0000000-0000-4000-8000-00000000c304', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Rumba', 'Sede Suba', '[{"dia":1,"hora":"19:45","duracion":60}]', 4),
+  ('d0000000-0000-4000-8000-00000000c305', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Step', 'Sede Suba', '[{"dia":2,"hora":"07:30","duracion":60}]', 5),
+  ('d0000000-0000-4000-8000-00000000c306', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Beast Mode', 'Sede Suba', '[{"dia":2,"hora":"08:30","duracion":35}]', 6),
+  ('d0000000-0000-4000-8000-00000000c307', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Abdomen', 'Sede Suba', '[{"dia":2,"hora":"06:30","duracion":30}]', 7),
+  ('d0000000-0000-4000-8000-00000000c308', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Cycling Indoor', 'Sede Suba', '[{"dia":2,"hora":"19:30","duracion":60},{"dia":3,"hora":"07:00","duracion":60},{"dia":4,"hora":"19:30","duracion":60}]', 8),
+  ('d0000000-0000-4000-8000-00000000c309', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Full Pierna', 'Sede Suba', '[{"dia":3,"hora":"18:30","duracion":40}]', 9),
+  ('d0000000-0000-4000-8000-00000000c310', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Step / Rumba', 'Sede Suba', '[{"dia":3,"hora":"19:30","duracion":60}]', 10),
+  ('d0000000-0000-4000-8000-00000000c311', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Rumba Variada', 'Sede Suba', '[{"dia":4,"hora":"07:30","duracion":60}]', 11),
+  ('d0000000-0000-4000-8000-00000000c312', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Funcional', 'Sede Suba', '[{"dia":5,"hora":"07:00","duracion":60}]', 12),
+  ('d0000000-0000-4000-8000-00000000c313', 'd0000000-0000-4000-8000-0000000000a3', 'clase', 'Yoga', 'Sede Suba', '[{"dia":5,"hora":"19:30","duracion":60}]', 13)
+on conflict (id) do update set nombre = excluded.nombre, descripcion = excluded.descripcion, horario = excluded.horario, orden = excluded.orden;

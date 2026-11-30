@@ -1690,3 +1690,14 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .tn-desde b { display: block; font-size: 15px; letter-spacing: .06em; }
 .tn-estilo { border-radius: 8px; }
 .tn-estilo i { border-radius: 6px; }
+/* Explorador Nef en la tarjeta (30/11/2026) */
+.tn-explorador { margin: 0 0 22px; padding: 16px 18px; border-radius: 14px; background: var(--tarjeta); box-shadow: inset 0 0 0 1.5px var(--linea); }
+.tn-explorador[hidden] { display: none; }
+.tn-exp-cab { display: flex; justify-content: space-between; align-items: baseline; }
+.tn-exp-cab b { font: 800 18px var(--serif); }
+.tn-exp-cab span { font-weight: 800; color: #C2410C; }
+.tn-exp-pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.tn-exp-pasos i { height: 8px; border-radius: 4px; background: var(--papel-hondo, #E8E1D4); }
+.tn-exp-pasos i.hecho { background: linear-gradient(90deg, #FF6B35, #C2410C); animation: pt-pr-llena .8s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left; }
+.tn-explorador p { margin: 0; font-size: 14px; color: var(--tinta-2); }
+.tn-explorador.logrado { background: linear-gradient(135deg, #FFF4E8, #FFE3D0); box-shadow: inset 0 0 0 1.5px #FF6B35; }
