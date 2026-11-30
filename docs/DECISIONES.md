@@ -197,3 +197,9 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
   Catálogo ("Tu historia (opcional)"), con RPC `panel_historia` / `fijar_historia` (dueño, gerente o admin). La portada
   muestra "Nuestra historia" debajo de los favoritos solo si hay texto; sin texto tampoco sale la foto.
 - Demo: Café Luna (ficticio) trae una historia de ejemplo. A los negocios reales (Los Fuertes, REPS) NO se les inventa.
+
+## 30/11/2026 · Juego mientras esperas el turno (punto 10 de Jacobo)
+- En la página del turno, solo mientras se espera: 30 s tocando lo que sube ("Atrapa las tijeras" en la barbería,
+  "Revienta la espuma" en el lavadero). Récord guardado en el celular. SIN premios (regla 2: el azar nunca decide un
+  premio) y lo dice en pantalla. Cuando le toca, el juego se cierra solo y suena el aviso de siempre.
+- El juego y su forma vienen del paquete del sector (`turnos.juego`); un sector sin juego no lo muestra.

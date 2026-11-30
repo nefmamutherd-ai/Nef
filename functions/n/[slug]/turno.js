@@ -14,7 +14,7 @@ export async function onRequestGet({ params, request, env }) {
   const tz = paquete(n.sector).turnos;
   if (!tz) return redirigir(new URL(`/n/${encodeURIComponent(n.slug)}`, url).href);
   const t = url.searchParams.get('t');
-  const config = JSON.stringify({ slug: n.slug, etapas: tz.etapas, aviso: tz.aviso, min: tz.minutos_por_turno }).replace(/</g, '\\u003c');
+  const config = JSON.stringify({ slug: n.slug, etapas: tz.etapas, aviso: tz.aviso, min: tz.minutos_por_turno, juego: tz.juego || null }).replace(/</g, '\\u003c');
 
   return html(`${inicioPagina(n, { titulo: `${tz.titulo} · ${n.nombre}`, extraHead: '<script src="/api/config"></script>' })}
 <main class="pt-pagina pt-turno" id="turno">
@@ -36,6 +36,11 @@ export async function onRequestGet({ params, request, env }) {
     </div>
     <ol class="pt-etapas" id="v-etapas">${tz.etapas.map((e, i) => `<li data-etapa="${i}"><i></i><span>${esc(e)}</span></li>`).join('')}</ol>
     <p class="pt-turno-estado" id="v-estado"></p>
+    ${tz.juego ? `<section class="pt-juego" id="v-juego" hidden aria-label="Juego mientras esperas">
+      <div class="pt-juego-cab"><b>Mientras esperas: ${esc(tz.juego.titulo)}</b><span id="j-info"></span></div>
+      <div class="pt-juego-campo" id="j-campo"><button type="button" class="pt-accion marca" id="j-jugar">Jugar · 30 segundos</button></div>
+      <p class="pt-juego-nota">Solo para pasar el rato: no da premios. Si te toca, te avisamos y el juego se cierra solo.</p>
+    </section>` : ''}
     <div class="pt-turno-listo" id="v-listo" hidden>${icono('estrella')}<b>${esc(tz.aviso)}</b></div>
     <div class="pt-turno-fin" id="v-fin" hidden>
       <b>¡Gracias por venir!</b>
@@ -52,7 +57,7 @@ export async function onRequestGet({ params, request, env }) {
   const C = ${config};
   const $ = (id) => document.getElementById(id);
   const CLAVE = 'nef_turno_' + C.slug;
-  let avisado = false, reloj = null;
+  let avisado = false, reloj = null, juego = null;
   const leer = () => { try { const v = JSON.parse(localStorage.getItem(CLAVE) || 'null'); return v && v.dia === new Date().toDateString() ? v : null; } catch (e) { return null; } };
   const guardar = (v) => { try { localStorage.setItem(CLAVE, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } };
   const borrar = () => { try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ } };
@@ -77,6 +82,13 @@ export async function onRequestGet({ params, request, env }) {
     $('v-listo').hidden = !listo || e.terminado;
     $('v-fin').hidden = !e.terminado; $('v-sumo').hidden = !(e.terminado && e.club);
     $('v-club').hidden = e.club || e.terminado;
+    // Juego mientras espera: solo antes de que le toque; si le toca jugando, se cierra solo
+    if ($('v-juego')) {
+      const esperando = !listo && !e.terminado;
+      $('v-juego').hidden = !esperando;
+      if (esperando && !juego) juego = (await import('/assets/juego-espera.js')).montarJuego({ campo: $('j-campo'), boton: $('j-jugar'), info: $('j-info'), forma: C.juego.forma, clave: 'nef_juego_' + C.slug });
+      if (!esperando && juego) juego.parar();
+    }
     document.getElementById('turno').classList.toggle('listo', listo);
     if (listo && !avisado) {
       avisado = true;
