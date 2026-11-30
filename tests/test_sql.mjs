@@ -198,6 +198,21 @@ await caso('con el celular de otra persona y otro nombre no se obtiene su tarjet
   const [{ r }] = await q(`select club_registrar('cafe-luna','Pedro','3001112233', true) r`);
   assert.equal(r.error, 'ya_registrado'); assert.ok(!r.token);
 });
+await caso('recuperar con el nombre escrito distinto: tildes, apodo y segundo nombre sí; un nombre corto o ajeno no', async () => {
+  await como('anon');
+  for (const n of ['LAURA', 'Láura', 'Martinez', 'Laurita Martínez']) {
+    const [{ r }] = await q(`select club_registrar('cafe-luna', $1, '3001112233', true) r`, [n]);
+    assert.equal(r.token, tokenLaura, n + ' recupera la tarjeta de Laura Martínez');
+  }
+  for (const n of ['Lau', 'Mar', 'Pedro Pérez']) {
+    const [{ r }] = await q(`select club_registrar('cafe-luna', $1, '3001112233', true) r`, [n]);
+    assert.equal(r.error, 'ya_registrado', n + ' no basta');
+  }
+  await db.exec('reset role;');
+  assert.equal((await q(`select public._mismo_nombre('Juan Carlos', 'juanca') r`))[0].r, true);
+  await como('anon');
+  await assert.rejects(q(`select public._mismo_nombre('a', 'a')`), /permission|permiso/i, 'la comparación es interna');
+});
 await caso('recién registrado: saldo 0 y bienvenida pendiente 50; la tarjeta no trae teléfono', async () => {
   await como('anon');
   const [{ r }] = await q(`select club_tarjeta('cafe-luna', $1) r`, [tokenLaura]);

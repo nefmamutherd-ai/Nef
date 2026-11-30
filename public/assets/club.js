@@ -454,7 +454,7 @@ form.addEventListener('submit', async (e) => {
     const err = r && r.error;
     if (err === 'telefono') errorCampo('campo-celular', true);
     else if (err === 'nombre') errorCampo('campo-nombre', true);
-    else if (err === 'ya_registrado') errorGeneral('Ese celular ya está en el club con otro nombre. Escribe el nombre con el que te inscribiste.');
+    else if (err === 'ya_registrado') errorGeneral('Ese celular ya está en el club con otro nombre. Prueba con el nombre con el que te inscribiste, o pídele a la caja que te recupere la tarjeta: te muestran un código, lo escaneas y listo.');
     else errorGeneral('No pudimos inscribirte. Intenta de nuevo.');
   } catch {
     errorGeneral('No pudimos conectarnos. Revisa tu internet e intenta de nuevo.');
@@ -510,10 +510,17 @@ async function reclamarCompra() {
   toast(MENSAJES[r && r.error] || 'No se pudo sumar esta compra');
 }
 
+// Recuperar la tarjeta desde la caja (30/11/2026): si el cliente no recuerda con qué nombre se inscribió, la caja lo busca
+// por su número y le muestra un QR que trae su tarjeta a este celular (#recuperar=<token>, que no queda en el historial)
+const recuperada = /^#recuperar=([a-z0-9]{16,64})$/i.exec(location.hash);
+if (recuperada) {
+  guardar(CLAVE, recuperada[1]);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch { /* nada */ }
+}
 const token = leer(CLAVE);
 if (token) guardar(CLAVE, token); // si venía solo de la cookie, vuelve a quedar en las dos
 if (token) {
-  cargarTarjeta(token).then(() => reclamarCompra()).catch(() => {
+  cargarTarjeta(token).then(() => { if (recuperada) toast('¡Listo! Recuperaste tu tarjeta con tus ' + plural); reclamarCompra(); }).catch(() => {
     mostrar('registro');
     errorGeneral('No pudimos cargar tu tarjeta. Revisa tu internet y recarga.');
   });

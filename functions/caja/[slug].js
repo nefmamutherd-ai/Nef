@@ -66,10 +66,18 @@ export async function onRequestGet({ params, request, env }) {
         <button type="button" class="pt-sumar" id="sumar">+ Sumar</button>
         <button type="button" class="pt-canjear" id="canjear">Canjear</button>
       </div>
+      <button type="button" class="pt-link" id="recuperar">Recuperar su tarjeta en su celular</button>
     </div>
     <button type="button" class="pt-link" id="salir">Cerrar la caja</button>
   </section>
 
+  <div class="pt-fondo" hidden></div>
+  <div class="pt-hoja" id="hoja-recuperar" role="dialog" aria-labelledby="recuperar-tit" hidden>
+    <h2 id="recuperar-tit">Que lo escanee con su celular</h2>
+    <div class="pt-qr" id="recuperar-codigo"></div>
+    <p class="pt-ayuda-caja">Con la cámara de su celular le aparece su tarjeta con todas sus ${esc(n.moneda_plural || 'monedas')}. Muéstralo solo a la persona dueña de la tarjeta.</p>
+    <button type="button" class="pt-link" data-cerrar>Cerrar</button>
+  </div>
   <div class="pt-fondo" hidden></div>
   <div class="pt-hoja" id="hoja-canje" role="dialog" aria-label="Canjear" hidden>
     <h2>Canjear</h2>

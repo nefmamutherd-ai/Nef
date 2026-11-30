@@ -512,6 +512,18 @@ returns json language sql stable security definer set search_path = public as $$
 $$;
 
 -- Inscripción del cliente (una vez). La bienvenida queda PENDIENTE hasta su primera visita en caja.
+-- ¿Es el mismo nombre? (30/11/2026, Jacobo: "¿y si no recuerda qué nombre puso?"). Sin tildes ni mayúsculas; basta
+-- que coincida UNO de los nombres ("Carlos" = "Juan Carlos") o que uno empiece por el otro con al menos 4 letras
+-- ("Juan" = "Juanca"). No basta con saber el celular: sin un nombre que coincida, la tarjeta se recupera en la caja.
+create or replace function public._mismo_nombre(p_a text, p_b text)
+returns boolean language sql immutable set search_path = public as $$
+  with a as (select x from unnest(regexp_split_to_array(translate(lower(coalesce(p_a, '')), 'áàäâéèëêíìïîóòöôúùüûñ', 'aaaaeeeeiiiioooouuuun'), '[^a-z]+')) x where x <> ''),
+       b as (select y from unnest(regexp_split_to_array(translate(lower(coalesce(p_b, '')), 'áàäâéèëêíìïîóòöôúùüûñ', 'aaaaeeeeiiiioooouuuun'), '[^a-z]+')) y where y <> '')
+  select exists (select 1 from a, b where x = y
+    or (least(length(x), length(y)) >= 4 and (x like y || '%' or y like x || '%')))
+$$;
+revoke execute on function public._mismo_nombre(text, text) from public, anon, authenticated;
+
 create or replace function public.club_registrar(p_slug text, p_nombre text, p_telefono text, p_acepta boolean)
 returns json language plpgsql security definer set search_path = public as $$
 declare
@@ -534,8 +546,8 @@ begin
 
   select m.token into v_token from public.membresias m where m.cliente_id = v_cliente.id and m.negocio_id = n.id;
   if v_token is not null then
-    -- Ya era miembro: solo devolvemos su tarjeta si el primer nombre coincide (no basta con saber el celular)
-    if lower(split_part(v_cliente.nombre, ' ', 1)) <> lower(split_part(v_nombre, ' ', 1)) then
+    -- Ya era miembro: solo devolvemos su tarjeta si el nombre coincide (no basta con saber el celular). Ver _mismo_nombre.
+    if not public._mismo_nombre(v_cliente.nombre, v_nombre) then
       return json_build_object('error', 'ya_registrado');
     end if;
     return json_build_object('token', v_token, 'nuevo', false);

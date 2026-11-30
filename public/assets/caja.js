@@ -196,6 +196,19 @@ function pintarFicha() {
   $('ficha').hidden = false;
 }
 
+// ── Recuperar la tarjeta en el celular del cliente (30/11/2026) ─────────
+// Para quien no recuerda con qué nombre se inscribió: la caja (con PIN) ya lo encontró por su número; el QR lleva su tarjeta
+const hojaRecuperar = hoja($('hoja-recuperar'));
+$('recuperar').addEventListener('click', () => {
+  if (!cliente || !cliente.token) return;
+  const qr = window.qrcode(0, 'M');
+  qr.addData(`${location.origin}/n/${encodeURIComponent(slug)}/club#recuperar=${cliente.token}`);
+  qr.make();
+  $('recuperar-codigo').textContent = '';
+  $('recuperar-codigo').insertAdjacentHTML('afterbegin', qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true }));
+  hojaRecuperar.abrir();
+});
+
 // ── Sumar ────────────────────────────────────────────────────────────
 $('f-valor').addEventListener('input', (e) => {
   const d = e.target.value.replace(/\D/g, '').slice(0, 9);

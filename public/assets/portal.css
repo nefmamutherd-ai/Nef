@@ -1793,3 +1793,11 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 
 /* "Cerrar" de las hojas con área de toque cómoda (30/11/2026: era un texto de 20 px de alto) */
 .pt-hoja .pt-link[data-cerrar] { display: block; width: 100%; min-height: 48px; margin-top: 4px; }
+/* "Mi tarjeta Nef" legible en todas las pieles (30/11/2026: cada piel le ponía su color de texto oscuro sobre el fondo negro) */
+.pt-pagina a.pt-tarjeta-nef-link, .pt-pagina a.pt-tarjeta-nef-link :is(b, small, span, svg) { color: #F5F1EA !important; }
+.pt-pagina a.pt-tarjeta-nef-link { min-height: 64px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 22px -16px rgba(0, 0, 0, .55); }
+.pt-pagina a.pt-tarjeta-nef-link b { font: var(--peso-titulo, 700) 17px/1.15 var(--serif); }
+.pt-pagina a.pt-tarjeta-nef-link small { font: 500 13px var(--sans); opacity: .72; }
+.pt-tn-mini { position: relative; overflow: hidden; }
+.pt-tn-mini::after { content: ""; position: absolute; left: 6px; top: 9px; width: 9px; height: 7px; border-radius: 2px; background: linear-gradient(135deg, #F6E3A8, #B8913F); }
+[data-tema="neon"] .pt-pagina a.pt-tarjeta-nef-link { border-radius: 999px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--neon, #FF3EC8) 55%, transparent), 0 0 18px -6px var(--neon, #FF3EC8); }

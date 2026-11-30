@@ -183,3 +183,11 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - Fondo vivo por piel (Jacobo: "Café Luna tiene las animaciones, ¿y los demás?"): trattoria y barbería con dibujitos de
   lo suyo (pasta, albahaca, pizza / tijeras, peine, navaja, bigote); lavadero con burbujas que suben; Forja con chispas;
   REPS con destellos de neón. Sin movimiento si el celular pide menos movimiento.
+
+## 30/11/2026 · Recuperar la tarjeta sin recordar el nombre exacto
+- Jacobo: "¿y si no recuerda qué nombre puso?". Recuperar con nombre + celular ahora es tolerante (`_mismo_nombre`): sin
+  tildes ni mayúsculas, basta un nombre en común ("Carlos" = "Juan Carlos") o que uno empiece por el otro con 4+ letras
+  ("Juan" = "Juanca"). Sigue sin bastar el celular solo: cualquiera que lo sepa se llevaría las monedas de otro.
+- Si aun así no coincide: la caja (con PIN) lo busca por su número y toca "Recuperar su tarjeta en su celular": un QR que
+  abre el club con `#recuperar=<token>` y deja la tarjeta guardada (el fragmento no viaja al servidor ni queda en el
+  historial). Es el mismo dato que ya va en el QR "Mi código" del cliente.
