@@ -29,6 +29,7 @@ Para mostrar el "toque" de verdad, lleva un sticker NFC grabado con `https://nef
 
 ### 1.2 El inicio
 - Botones: **Ver la carta**, **Abre tu regalo** (el club), **Déjanos tu reseña**, **Elige por mí**; abajo WhatsApp y "Cómo llegar".
+  En la demo, WhatsApp abre el chat con Nef ("me gustó la demo…"); con ellos como clientes, abre SU WhatsApp con "Hola Los Fuertes,".
 - **"Los favoritos":** los platos destacados con foto (pizza, albóndigas, hamburguesa).
 
 ### 1.3 La carta

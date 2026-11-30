@@ -179,7 +179,7 @@ values (${q(N)}, ${q(E)}, 'demo-los-fuertes', 'Los Fuertes',
   'Pizzas y pastas',
   -- VARIABLE: link real de reseñas de Google de Los Fuertes (pendiente; este es de ejemplo)
   'https://www.google.com/maps/search/?api=1&query=Los+Fuertes+Pizzas+y+Pastas+Bogot%C3%A1',
-  '3108728707', null, 'monedas', 'moneda', 50, 10, 'trattoria',
+  '3224731560', null, 'monedas', 'moneda', 50, 10, 'trattoria', -- WhatsApp de Nef (es demo: "me gustó la demo"). El de ellos, 310 872 8707, va cuando sean clientes
   '[{"titulo":"Cómo llegar · Cra 92 #157-65","url":"https://www.google.com/maps/search/?api=1&query=Cra+92+%23157-65+Bogot%C3%A1"}]'::jsonb)
 on conflict (id) do update set empresa_id = excluded.empresa_id, slug = excluded.slug, nombre = excluded.nombre, descripcion = excluded.descripcion, color = excluded.color,
   servicios = excluded.servicios, ubicacion_etiqueta = excluded.ubicacion_etiqueta, resena_url = excluded.resena_url,

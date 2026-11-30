@@ -26,7 +26,7 @@ conviene confirmar con el restaurante antes de usarla de verdad:
 
 ## Datos que faltan (variables)
 - **Link de reseñas de Google:** falta. Hoy apunta a una búsqueda de "Los Fuertes Pizzas y Pastas" en Google Maps.
-- **WhatsApp:** 310 872 8707 (lo dio Jacobo). **Dirección:** Cra 92 #157-65, Bogotá (lo dio Jacobo).
+- **WhatsApp:** 310 872 8707 (lo dio Jacobo). En la DEMO el botón de WhatsApp va al número de Nef con "me gustó la demo" (30/11); el de ellos se pone cuando sean clientes. **Dirección:** Cra 92 #157-65, Bogotá (lo dio Jacobo).
 - **Instagram y WiFi:** no se pusieron.
 
 ## Ejemplo, no real
