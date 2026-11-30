@@ -1945,7 +1945,7 @@ alter table public.negocios add column if not exists tema text check (tema in ('
 -- Pieles para gimnasios (27/11/2026): neon (rosa claro + magenta con brillo de aviso de neón) e industrial (concreto,
 -- grafito y naranja fundido). Cualquier negocio puede elegirlas; el color de la marca lo sigue poniendo cada uno.
 alter table public.negocios drop constraint if exists negocios_tema_check;
-alter table public.negocios add constraint negocios_tema_check check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria'));
+alter table public.negocios add constraint negocios_tema_check check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero'));
 -- trattoria (27/11/2026): restaurante clásico italiano (verde salvia, dorado y papel crema; serif + manuscrita). Primero: demo de Los Fuertes.
 
 -- negocio_publico + tema (sigue sin nada privado)
