@@ -23,7 +23,7 @@ Hasta 10 puntos NFC + QR (mesas, consultorios, máquinas…), placa de caja y tu
 - Estudio estadístico trimestral: **$150.000**. El primero es gratis con el plan Club.
 
 ## Fundadores — solo 3 cupos
-Instalación a **$120.000**. (Desde el 28/11/2026 ya no se congela la mensualidad.)
+Instalación a **$150.000** (desde el 01/12/2026; antes $120.000). (Desde el 28/11/2026 ya no se congela la mensualidad.)
 
 ## Gimnasios (27/11/2026, la opción más atractiva para el dueño)
 - **Primera sede:** Plan Club, $95.000 al mes (o $950.000 al año).
@@ -32,8 +32,8 @@ Instalación a **$120.000**. (Desde el 28/11/2026 ya no se congela la mensualida
   ("Encuentra tu máquina"). **Sin cobro mensual por máquina.**
 - **Cómo se usa cada máquina:** el video de una persona usándola (lo graba el gimnasio o se acuerda grabarlo).
   Las máquinas en 3D de la demo son solo para mostrar; en 3D irán en el **plano 3D de cada piso: próximamente** (Jacobo, 27/11).
-- Fundadores: instalación a $120.000 **solo en la primera sede** (las demás a $250.000).
-- Ejemplo REPS (3 sedes): **$235.000 al mes**; instalación de fundador $120.000 + $250.000 + $250.000 = $620.000. Cuenta completa: `docs/ventas/precios-gimnasios-reps.md`.
+- Fundadores: instalación a $150.000 **solo en la primera sede** (las demás a $250.000).
+- Ejemplo REPS (3 sedes): **$235.000 al mes**; instalación de fundador $150.000 + $250.000 + $250.000 = $650.000. Cuenta completa: `docs/ventas/precios-gimnasios-reps.md`.
 
 ## Peluquerías, barberías y lavaderos de motos (30/11/2026, propuesta aprobada por Jacobo)
 Negocios más pequeños que un restaurante (2 a 5 puestos, tiquete más bajo); lo que más valoran es el turno en vivo.

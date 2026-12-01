@@ -574,7 +574,8 @@ await caso('exportar para el estudio: descarga 4 CSV + LEEME sin teléfonos ni n
   const descargas = [];
   const listo = new Promise((ok) => panel.on('download', async (d) => { descargas.push(d); if (descargas.length === 5) ok(); }));
   await panel.fill('#e-desde', '2026-09-01');
-  await panel.fill('#e-hasta', '2026-11-30');
+  // Hasta HOY en Bogotá: la llegada por NFC de esta misma prueba se registra hoy (antes estaba fija en 2026-11-30 y falló el 01/12)
+  await panel.fill('#e-hasta', new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date()));
   await panel.click('#e-exportar');
   await Promise.race([listo, new Promise((_, mal) => setTimeout(() => mal(new Error('descargas: ' + descargas.length)), 60000))]);
   const nombres = descargas.map((d) => d.suggestedFilename()).sort();

@@ -45,7 +45,7 @@ Escucha más de lo que hablas. Anota las respuestas.
 
 ## 5. El precio y el cierre
 Recomienda **un solo plan**, no les des a escoger entre muchos:
-> "Lo que les recomiendo es el **Plan Club: $95.000 al mes**, con todo lo que les mostré. La instalación normal es de $250.000, pero tengo **3 cupos de fundador a $120.000**. Ustedes serían de los primeros."
+> "Lo que les recomiendo es el **Plan Club: $95.000 al mes**, con todo lo que les mostré. La instalación normal es de $250.000, pero tengo **3 cupos de fundador a $150.000**. Ustedes serían de los primeros."
 
 - Si no quieren el club: **Plan Portal, $55.000 al mes** (carta, agotados, reseñas, WiFi y WhatsApp).
 - **Pago anual:** pagan 10 meses ($950.000 el Club).
@@ -75,7 +75,7 @@ Después de preguntar, **quédate callado** y espera la respuesta.
 - [ ] **Permiso** para usar su logo y su carta.
 - [ ] **Un día y una hora para las fotos**, en un momento de poco movimiento.
 - [ ] **Los 5 platos estrella** para el 3D.
-- [ ] **Cómo pagan:** instalación de fundador a $120.000 y el primer mes.
+- [ ] **Cómo pagan:** instalación de fundador a $150.000 y el primer mes.
 
 **Lo que sigue:** confirmas los datos, tomas las fotos, corregimos la carta, instalamos los stickers y les enseñas el panel con la guía.
 

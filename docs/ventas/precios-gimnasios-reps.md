@@ -13,7 +13,7 @@
 | **Estudio estadístico trimestral** | El primero gratis con el Plan Club · luego $150.000 |
 | **Plano en 3D de cada piso** | Próximamente (con la tecnología de Antesala) |
 
-**Fundadores (solo 3 cupos):** instalación a $120.000 **en la primera sede** (las demás a $250.000).
+**Fundadores (solo 3 cupos):** instalación a $150.000 **en la primera sede** (las demás a $250.000).
 
 **Condiciones:** plan mensual sin permanencia · el plan anual se paga por adelantado.
 
@@ -35,7 +35,7 @@ Sedes: Suba Salitre, Santa Rosita y Candelaria La Nueva.
 
 | | Precio normal | Como fundador |
 |---|---|---|
-| Instalación | 3 × $250.000 = **$750.000** | $120.000 + $250.000 + $250.000 = **$620.000** |
+| Instalación | 3 × $250.000 = **$750.000** | $150.000 + $250.000 + $250.000 = **$650.000** |
 | Mensualidad | $95.000 + $70.000 + $70.000 = **$235.000 al mes** | **$235.000 al mes** |
 | Plan anual (opcional) | $950.000 + 2 × $700.000 = **$2.350.000 al año** | igual |
 
@@ -55,9 +55,9 @@ todos los clientes.
 
 | | Precio normal | Como fundador |
 |---|---|---|
-| Instalación − materiales | $750.000 − $352.500 = **$397.500** | $620.000 − $352.500 = **$267.500** |
+| Instalación − materiales | $750.000 − $352.500 = **$397.500** | $650.000 − $352.500 = **$297.500** |
 | Mensualidad (casi toda es ganancia) | **$235.000 al mes** | **$235.000 al mes** |
-| **Primer año** (instalación + 12 meses) | ≈ **$3.217.500** | ≈ **$3.087.500** |
+| **Primer año** (instalación + 12 meses) | ≈ **$3.217.500** | ≈ **$3.117.500** |
 | **Desde el segundo año** | ≈ **$2.820.000 al año** | ≈ **$2.820.000 al año** |
 
 Falta descontar el tiempo de instalación (pegar 75 stickers, configurar y cargar las máquinas) y, si se acuerda, el de
@@ -69,6 +69,6 @@ grabar los videos de las máquinas.
 - **Demo con su estilo:** https://nef-73r.pages.dev/n/demo-reps
   - Una máquina, como si tocaran el NFC: https://nef-73r.pages.dev/t/demorepsprensa
   - Encuentra tu máquina: https://nef-73r.pages.dev/n/demo-reps/recorrido
-- **Fundador:** solo 3 cupos. Con la instalación de fundador entra a $620.000 +
+- **Fundador:** solo 3 cupos. Con la instalación de fundador entra a $650.000 +
   $235.000 al mes.
 - **Sin permanencia**: pagan mes a mes y pueden cancelar cuando quieran.

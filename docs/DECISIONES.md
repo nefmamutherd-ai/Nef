@@ -217,3 +217,17 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
   arte). Se hizo uno ORIGINAL del mismo tipo (saltar de plataforma en plataforma hacia arriba, moverse a los lados):
   "Gotita al cielo" (lavadero: gota sobre nubes de espuma) y "¡Arriba, Bigotes!" (barbería: bolita con bigote sobre
   peines). Plataformas que se mueven, que se rompen y resortes. Dura hasta caerse; récord en metros; sin premios.
+
+## 01/12/2026 · Oferta de fundadores: la instalación pasa de $120.000 a $150.000
+- Pedido de Jacobo. Aplica a restaurantes y cafés, y a gimnasios (solo la primera sede; las demás siguen a $250.000).
+  Los 3 cupos y "sin permanencia" no cambian. Barberías y lavaderos siguen sin oferta de fundador.
+- Cambiado en: landing (precios de restaurantes y de gimnasios), `docs/ventas/precios.md`,
+  `docs/ventas/precios-gimnasios-reps.md` (ejemplo REPS: instalación de fundador $150.000 + $250.000 + $250.000 =
+  $650.000; ganancia de la instalación $297.500; primer año ≈ $3.117.500) y la guía y el libreto de Los Fuertes.
+- No se tocan las entradas viejas de esta bitácora (28/11 y 25/11) que dicen $120.000: son la historia.
+- Revisado: en el FAQ, los términos (/terminos), la política de datos y los metadatos de la landing no aparece la oferta.
+
+## 01/12/2026 · Prueba e2e "exportar para el estudio" con la fecha fija
+- La prueba exportaba "hasta 2026-11-30" (fecha escrita a mano), pero la llegada por NFC que crea la misma prueba se
+  registra con la fecha de HOY. Desde el 01/12 quedaba fuera del rango (5.781 filas en vez de 5.782). Error de la
+  prueba, no del producto: ahora exporta hasta hoy en Bogotá. El número esperado (5.780 + 1 + cabecera) no cambia.
