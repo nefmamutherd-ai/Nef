@@ -231,3 +231,8 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - La prueba exportaba "hasta 2026-11-30" (fecha escrita a mano), pero la llegada por NFC que crea la misma prueba se
   registra con la fecha de HOY. Desde el 01/12 quedaba fuera del rango (5.781 filas en vez de 5.782). Error de la
   prueba, no del producto: ahora exporta hasta hoy en Bogotá. El número esperado (5.780 + 1 + cabecera) no cambia.
+
+## 02/12/2026 · Pedidos desde la mesa: definido, sin construir todavía
+- Propuesta en `docs/PROPUESTA-PEDIDOS-EN-LA-MESA.md` (escrita por el Claude de Tino), definida con Jacobo (§8): servicio
+  aparte y PROVISIONAL hasta Tino Restaurante; lo ven la tablet de la caja y el celular del mesero con el PIN; se pide sin
+  ser del Club; aceptar obligatorio; precio +$35.000/mes. No se construye hasta que Jacobo dé el "dale".
