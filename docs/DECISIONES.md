@@ -266,3 +266,18 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - Sigue el tope de 6 pedidos abiertos por mesa y la aceptación obligatoria en la caja.
 - NO se hizo (queda para cuando un cliente lo necesite): chips NFC firmados (NTAG 424 DNA) para exigir el toque físico
   del chip al pedir. Un QR impreso no se puede verificar: quien le toma una foto tiene el mismo link.
+
+## 05/12/2026 · Pedidos: flujo de trabajo afinado con una simulación de servicio (sin navegador)
+- Simulación (`_local/tmp/simulacion_almuerzo2.mjs`): mesas con varios celulares, reenvío por mala señal, pedido de broma,
+  60 pedidos de 60 celulares. Hallazgos y arreglos:
+  1. Una mesa con varios celulares salía en tarjetas sueltas → la caja **agrupa por mesa** con "X por cobrar" y
+     **"Cobrar mesa"** (cobra todos de un toque; cada uno suma las monedas de su cliente del club).
+  2. 4 toques por pedido → **"Cobrado" cierra el pedido** (queda entregado); flujo normal: Aceptar → Está listo → Cobrado.
+     Mesa de 3 pedidos: de 12 toques a 7.
+  3. La lista de la caja traía TODO el día en cada revisión (≈ 55 KB cada 6 s al final del día) → trae solo lo vivo y
+     los 15 terminados más recientes de la última media hora (máximo medido: 6,7 KB), más un resumen del día.
+  4. El aviso de pedido nuevo sonaba una sola vez → **vuelve a sonar cada 30 s** mientras alguno lleve más de 1 minuto
+     sin aceptar.
+- Guardado: los pedidos se guardan (sirven para "lo de siempre" y el estudio) y se borran solos a los **13 meses**;
+  los bloqueos de celulares, a los 7 días (`purgar_pedidos`, programado en `supabase/cron.sql` a las 3:00 a. m.).
+- La página "Tu pedido" del cliente revisa cada 8 s (antes 6) y deja de revisar al quedar entregado o cancelado.

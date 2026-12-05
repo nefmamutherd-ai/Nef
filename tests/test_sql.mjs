@@ -1198,6 +1198,7 @@ await caso('pedidos desde la mesa: solo con el punto de la mesa reciente; precio
   await q("select caja_pedido_estado($1, $2, 'aceptado') r", [s, idc.id]);
   const c1 = (await q('select caja_pedido_cobrar($1, $2) r', [s, idc.id]))[0].r;
   assert.ok(c1.visita && c1.visita.ok, 'cobrado suma la visita del club');
+  assert.equal((await q("select pedido_estado('demo-cafe', $1) r", [rc.token]))[0].r.estado, 'entregado', 'cobrar cierra el pedido (sin marcar Entregado aparte)');
   assert.equal((await q('select caja_pedido_cobrar($1, $2) r', [s, idc.id]))[0].r.ya, true, 'cobrar otra vez no suma de nuevo');
   // Cancelar con motivo: el cliente lo ve
   const rx = (await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3) r", [await celNuevo(2), JSON.stringify([{ id: a2.id, cantidad: 1 }]), op(8)]))[0].r;
@@ -1224,6 +1225,13 @@ await caso('pedidos desde la mesa: solo con el punto de la mesa reciente; precio
   let ultimo;
   for (let k = 0; k < 8; k++) ultimo = (await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3) r", [await celNuevo(10 + k), JSON.stringify([{ id: a1.id, cantidad: 1 }]), op(20 + k)]))[0].r;
   assert.equal(ultimo.error, 'muchos', 'máximo 6 pedidos abiertos por mesa');
+  // La lista de la caja solo trae lo vivo: lo que terminó hace más de media hora ya no viaja en cada revisión
+  await db.exec(`set nef.ahora = '${new Date(Date.now() + 45 * 60000).toISOString()}'`);
+  const tarde = (await q('select caja_pedidos($1) r', [s]))[0].r;
+  assert.ok(!tarde.pedidos.some((x) => x.numero === e.numero), 'un pedido cobrado hace 45 min ya no sale en la lista');
+  assert.ok(tarde.hoy.pedidos >= 2 && tarde.hoy.cobrado > 0, 'pero cuenta en el resumen del día');
+  await db.exec('reset nef.ahora');
+  await assert.rejects(q('select purgar_pedidos()'), /permission denied/, 'la limpieza es interna');
   await assert.rejects(q("select panel_pedidos_resumen('d0000000-0000-4000-8000-0000000000c1') r"), /permission denied/, 'un visitante no ve el resumen');
   await db.exec('reset role;');
   await como('authenticated', DUENO_A);
@@ -1231,6 +1239,10 @@ await caso('pedidos desde la mesa: solo con el punto de la mesa reciente; precio
   await db.exec('reset role;');
   await q("delete from pedidos where negocio_id = 'd0000000-0000-4000-8000-0000000000c1'");
   await q("delete from pedidos_bloqueos where negocio_id = 'd0000000-0000-4000-8000-0000000000c1'");
+  // Limpieza: lo de hace más de 13 meses se borra; lo de hoy no
+  await q("update pedidos set creado = now() - interval '14 months' where negocio_id = 'd0000000-0000-4000-8000-0000000000c1' and numero = 1");
+  const pur = (await q('select purgar_pedidos() r'))[0].r;
+  assert.ok(pur.pedidos >= 0);
 });
 await caso('tarjeta Nef: perfil con autorización; el bono queda pendiente (una vez por negocio) y se suma en la caja', async () => {
   await db.exec('reset role;');

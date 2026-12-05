@@ -3107,9 +3107,18 @@ begin
         case when extract(hour from d.creado at time zone 'America/Bogota') < 12 then ' a. m.' else ' p. m.' end,
       'minutos', floor(extract(epoch from (public._ahora() - d.creado)) / 60)::int)
       order by case d.estado when 'nuevo' then 0 when 'aceptado' then 1 when 'listo' then 2 when 'entregado' then 3 else 4 end, d.creado)
-    from public.pedidos d where d.negocio_id = v_negocio
-      and ((d.creado at time zone 'America/Bogota')::date = (public._ahora() at time zone 'America/Bogota')::date
-           or (d.estado in ('nuevo', 'aceptado', 'listo') and d.creado > public._ahora() - interval '24 hours'))), '[]'::json));
+    from public.pedidos d where d.negocio_id = v_negocio and d.creado > public._ahora() - interval '24 hours'
+      -- Solo lo vivo (05/12/2026): activos, entregados sin cobrar y lo que terminó en la última media hora. Así la lista
+      -- pesa lo mismo a las 9 a. m. que a las 9 p. m. (antes traía todo el día en cada revisión).
+      and (d.estado in ('nuevo', 'aceptado', 'listo') or (d.estado = 'entregado' and not d.cobrado)
+           -- de lo terminado, solo los 15 más recientes de la última media hora (tope fijo aunque sea hora pico)
+           or d.id in (select x.id from public.pedidos x where x.negocio_id = v_negocio
+                         and (x.estado = 'cancelado' or (x.estado = 'entregado' and x.cobrado))
+                         and x.actualizado > public._ahora() - interval '30 minutes'
+                       order by x.actualizado desc limit 15))), '[]'::json),
+    'hoy', (select json_build_object('pedidos', count(*), 'cobrado', coalesce(sum(total) filter (where cobrado), 0))
+      from public.pedidos where negocio_id = v_negocio and estado <> 'cancelado'
+        and (creado at time zone 'America/Bogota')::date = (public._ahora() at time zone 'America/Bogota')::date));
 end $$;
 
 -- Caja: mover el pedido. Solo hacia adelante: nuevo → aceptado → listo → entregado; cancelar antes de entregar.
@@ -3141,7 +3150,8 @@ begin
   if d.id is null then return json_build_object('error', 'pedido'); end if;
   if d.estado not in ('aceptado', 'listo', 'entregado') then return json_build_object('error', 'estado'); end if;
   if d.cobrado then return json_build_object('ok', true, 'ya', true); end if;
-  update public.pedidos set cobrado = true, actualizado = public._ahora() where id = d.id;
+  -- Cobrar cierra el pedido (05/12/2026): si no lo habían marcado entregado, queda entregado (menos toques en hora pico)
+  update public.pedidos set cobrado = true, estado = 'entregado', actualizado = public._ahora() where id = d.id;
   if d.membresia_id is not null then
     select token into v_token from public.membresias where id = d.membresia_id;
     v_visita := public._sumar_visita(v_negocio, v_token, md5('pedido-' || d.id::text)::uuid, least(d.total, 2147483647)::int);
@@ -3190,3 +3200,17 @@ grant execute on function public.caja_pedido_estado(text, uuid, text, text) to a
 grant execute on function public.caja_pedido_cobrar(text, uuid) to anon, authenticated;
 revoke execute on function public.panel_pedidos_resumen(uuid) from public, anon;
 grant execute on function public.panel_pedidos_resumen(uuid) to authenticated;
+
+-- Pedidos: se guardan 13 meses (historial del cliente y estudio trimestral) y luego se borran solos; los bloqueos de
+-- celulares, 7 días. Lo corre el cálculo nocturno (supabase/cron.sql). 05/12/2026.
+create or replace function public.purgar_pedidos()
+returns json language plpgsql security definer set search_path = public as $$
+declare v_p int; v_b int;
+begin
+  delete from public.pedidos where creado < public._ahora() - interval '13 months';
+  get diagnostics v_p = row_count;
+  delete from public.pedidos_bloqueos where dia < (public._ahora() at time zone 'America/Bogota')::date - 7;
+  get diagnostics v_b = row_count;
+  return json_build_object('pedidos', v_p, 'bloqueos', v_b);
+end $$;
+revoke execute on function public.purgar_pedidos() from public, anon, authenticated;

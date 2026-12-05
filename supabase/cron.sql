@@ -11,3 +11,7 @@ create extension if not exists pg_cron;
 -- Si ya existía, se reemplaza (idempotente)
 select cron.unschedule(jobid) from cron.job where jobname = 'nef-metricas';
 select cron.schedule('nef-metricas', '0 7 * * *', $$select public.recalcular_todo(current_date - 2)$$);
+
+-- Limpieza de pedidos viejos (13 meses) y bloqueos de celulares (7 días), cada noche a las 3:00 a. m. de Bogotá
+select cron.unschedule(jobid) from cron.job where jobname = 'nef-purgar-pedidos';
+select cron.schedule('nef-purgar-pedidos', '0 8 * * *', $$select public.purgar_pedidos()$$);

@@ -1,6 +1,8 @@
 // Caja › "Pedidos de las mesas" (02/12/2026, provisional hasta Tino Restaurante). La tablet de la caja y el celular del
-// mesero (con el mismo PIN) ven los pedidos en vivo: suena y se marca cuando llega uno nuevo. Cada pedido se acepta antes
-// de pasar a cocina; luego Listo → Entregado. "Cobrado" (se cobró en la caja de siempre) suma las monedas si es del club.
+// mesero (con el mismo PIN) ven los pedidos en vivo: suena y se marca cuando llega uno nuevo, y vuelve a sonar cada 30 s
+// mientras alguno lleve más de un minuto sin aceptar. Agrupados POR MESA, con la cuenta de la mesa y "Cobrar mesa".
+// Flujo corto (05/12/2026): Aceptar → Está listo → Cobrado ("Cobrado" cierra el pedido; "Entregado" es opcional).
+// "Cobrado" (se cobró en la caja de siempre) suma las monedas si es del club.
 import { rpc, hoja, pesos } from '/assets/nef-rpc.js';
 
 const raiz = document.getElementById('hoja-pedidos');
@@ -14,6 +16,9 @@ if (raiz) {
   let primera = true;
   const ESTADO = { nuevo: 'Nuevo', aceptado: 'En preparación', listo: 'Listo', entregado: 'Entregado', cancelado: 'Cancelado' };
   const SIGUE = { nuevo: ['aceptado', 'Aceptar'], aceptado: ['listo', 'Está listo'], listo: ['entregado', 'Entregado'] };
+  const cobrable = (d) => ['aceptado', 'listo', 'entregado'].includes(d.estado) && !d.cobrado;
+  const cerrado = (d) => d.estado === 'cancelado' || (d.estado === 'entregado' && d.cobrado);
+  let ultimoAviso = 0;
 
   function toast(m) { const t = document.getElementById('toast'); if (!t) return; t.textContent = m; t.classList.add('visible'); setTimeout(() => t.classList.remove('visible'), 2600); }
   function avisar() {
@@ -26,11 +31,11 @@ if (raiz) {
     return r;
   }
 
-  function tarjeta(d) {
+  function tarjeta(d, enMesa = false) {
     const el = document.createElement('article');
     el.className = 'pt-pedido-caja ' + d.estado + (d.cobrado ? ' cobrado' : '');
     const cab = document.createElement('div'); cab.className = 'pt-pedido-cab';
-    const b = document.createElement('b'); b.textContent = d.mesa + ' · #' + d.numero;
+    const b = document.createElement('b'); b.textContent = (enMesa ? 'Pedido' : d.mesa + ' ·') + ' #' + d.numero;
     const sm = document.createElement('small'); sm.textContent = [ESTADO[d.estado], d.hora, d.minutos >= 1 ? 'hace ' + d.minutos + ' min' : 'ahora', d.club ? 'Club ✓' : '', d.cobrado ? 'Cobrado ✓' : ''].filter(Boolean).join(' · ');
     cab.append(b, sm);
     const ul = document.createElement('ul');
@@ -48,12 +53,12 @@ if (raiz) {
     const acc = document.createElement('div'); acc.className = 'pt-dos';
     if (SIGUE[d.estado]) {
       const [est, txt] = SIGUE[d.estado];
-      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pt-accion marca'; btn.textContent = txt;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = est === 'entregado' ? 'pt-accion' : 'pt-accion marca'; btn.textContent = txt;
       btn.addEventListener('click', async () => { btn.disabled = true; await accion('caja_pedido_estado', { p_pedido: d.id, p_estado: est }); pintar(); });
       acc.append(btn);
     }
     if (['aceptado', 'listo', 'entregado'].includes(d.estado) && !d.cobrado) {
-      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pt-accion'; btn.textContent = 'Cobrado';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = d.estado === 'aceptado' ? 'pt-accion' : 'pt-accion marca'; btn.textContent = 'Cobrado';
       btn.addEventListener('click', async () => {
         btn.disabled = true;
         const r = await accion('caja_pedido_cobrar', { p_pedido: d.id });
@@ -94,6 +99,18 @@ if (raiz) {
     return el;
   }
 
+  // "Cobrar mesa": todos los pedidos por cobrar de esa mesa de un toque (cada uno suma las monedas de su cliente del club)
+  async function cobrarMesa(mesa, pedidos, btn) {
+    btn.disabled = true;
+    let monedas = 0, n = 0;
+    for (const d of pedidos) {
+      const r = await accion('caja_pedido_cobrar', { p_pedido: d.id });
+      if (r && r.ok) { n++; if (r.visita && r.visita.monedas) monedas += r.visita.monedas; }
+    }
+    toast(`${mesa}: ${n} ${n === 1 ? 'pedido cobrado' : 'pedidos cobrados'}${monedas ? ` · +${monedas} monedas del club` : ''}`);
+    pintar();
+  }
+
   let ocupado = false;
   async function pintar() {
     if (ocupado) return;
@@ -106,18 +123,57 @@ if (raiz) {
     insignia.textContent = nuevos.length;
     const llegaron = nuevos.filter((d) => !vistos.has(d.id));
     nuevos.forEach((d) => vistos.add(d.id));
-    if (llegaron.length && !primera) { avisar(); toast(llegaron.length === 1 ? `Pedido nuevo: ${llegaron[0].mesa}` : `${llegaron.length} pedidos nuevos`); }
+    if (llegaron.length && !primera) { avisar(); ultimoAviso = Date.now(); toast(llegaron.length === 1 ? `Pedido nuevo: ${llegaron[0].mesa}` : `${llegaron.length} pedidos nuevos`); }
+    // Si alguno lleva más de un minuto sin aceptar, vuelve a sonar cada 30 s (la cajera puede estar atendiendo a alguien)
+    const olvidados = nuevos.filter((d) => d.minutos >= 1);
+    if (olvidados.length && !primera && Date.now() - ultimoAviso > 30000) { avisar(); ultimoAviso = Date.now(); toast(olvidados.length === 1 ? `${olvidados[0].mesa} espera que aceptes su pedido` : `${olvidados.length} pedidos esperan que los aceptes`); }
     primera = false;
     if (raiz.hidden) return;
     // No repintar mientras escriben el motivo de una cancelación
     if (lista.querySelector('.pt-pedido-cancelar input:focus')) return;
     lista.textContent = '';
-    if (!r.pedidos.length) {
-      const v = document.createElement('p'); v.className = 'pt-vacio';
-      const b = document.createElement('b'); b.textContent = 'Aún no hay pedidos hoy';
-      v.append(b, 'Cuando una mesa pida desde la carta, aparece aquí y suena.'); lista.append(v); return;
+    if (r.hoy) {
+      const res = document.createElement('p'); res.className = 'pt-pedidos-hoy';
+      res.textContent = `Hoy: ${r.hoy.pedidos} ${r.hoy.pedidos === 1 ? 'pedido' : 'pedidos'} · ${pesos(r.hoy.cobrado)} cobrados`;
+      lista.append(res);
     }
-    for (const d of r.pedidos) lista.append(tarjeta(d));
+    const vivos = r.pedidos.filter((d) => !cerrado(d));
+    if (!vivos.length) {
+      const v = document.createElement('p'); v.className = 'pt-vacio';
+      const b = document.createElement('b'); b.textContent = 'No hay pedidos pendientes';
+      v.append(b, 'Cuando una mesa pida desde la carta, aparece aquí y suena.'); lista.append(v);
+    }
+    // Agrupados por mesa, en el orden en que llegaron (los nuevos primero, como los trae la caja)
+    const mesas = new Map();
+    for (const d of vivos) { if (!mesas.has(d.mesa)) mesas.set(d.mesa, []); mesas.get(d.mesa).push(d); }
+    for (const [mesa, ds] of mesas) {
+      const grupo = document.createElement('section'); grupo.className = 'pt-mesa-grupo';
+      const cab = document.createElement('div'); cab.className = 'pt-mesa-cab';
+      const b = document.createElement('b'); b.textContent = mesa;
+      const porCobrar = ds.filter(cobrable);
+      const tot = porCobrar.reduce((t, d) => t + d.total, 0);
+      const sm = document.createElement('small');
+      sm.textContent = [ds.length === 1 ? '1 pedido' : `${ds.length} pedidos`, porCobrar.length ? `${pesos(tot)} por cobrar` : ''].filter(Boolean).join(' · ');
+      cab.append(b, sm);
+      if (porCobrar.length > 1) {
+        const cm = document.createElement('button'); cm.type = 'button'; cm.className = 'pt-accion marca pt-cobrar-mesa';
+        cm.textContent = `Cobrar mesa · ${pesos(tot)}`;
+        cm.addEventListener('click', () => cobrarMesa(mesa, porCobrar, cm));
+        cab.append(cm);
+      }
+      grupo.append(cab);
+      for (const d of ds) grupo.append(tarjeta(d, true));
+      lista.append(grupo);
+    }
+    // Lo terminado hace poco, plegado (por si se equivocaron y quieren revisar)
+    const hechos = r.pedidos.filter(cerrado);
+    if (hechos.length) {
+      const det = document.createElement('details'); det.className = 'pt-pedidos-hechos';
+      const su = document.createElement('summary'); su.textContent = `Terminados hace poco (${hechos.length})`;
+      det.append(su);
+      for (const d of hechos) det.append(tarjeta(d));
+      lista.append(det);
+    }
   }
   document.getElementById('pedidos-btn').addEventListener('click', () => { h.abrir(); pintar(); });
   pintar();

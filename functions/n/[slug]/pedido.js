@@ -97,7 +97,7 @@ export async function onRequestGet({ params, request, env }) {
     }
     if (cancelado || e.estado === 'entregado') clearInterval(reloj);
   }
-  actualizar(); reloj = setInterval(actualizar, 6000);
+  actualizar(); reloj = setInterval(actualizar, 8000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) actualizar(); });
 </script>
 </body></html>`);
