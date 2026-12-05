@@ -103,3 +103,10 @@ pago en línea) se decide con clientes reales.
   facturan y si el mesero escribe ahí cada pedido.
 - **CONSTRUIDO el 02/12/2026** ("dale" de Jacobo): ver `docs/DECISIONES.md` (entrada "Pedidos desde la mesa: construido").
 - Si se construye, cambiar el FAQ de la landing ("¿Mis clientes pueden pedir desde la mesa? No…").
+
+## 9. Para después (anotado el 05/12/2026, Jacobo: "lo hacemos después")
+- **Plano 2.5D de las mesas en la caja:** el local visto en diagonal (SVG + perspectiva CSS, como el plano de los
+  gimnasios; liviano, sin 3D pesado), cada mesa pintada por estado (gris libre, rojo que palpita = nuevo, naranja = en
+  preparación, verde = listo, azul = falta cobrar), globito con número de pedidos y total; tocar la mesa abre sus pedidos
+  con "Cobrar mesa"; botón plano/lista. Ubicación de las mesas: cuadrícula automática y, en el panel, arrastrarlas a su
+  lugar una vez (guardar x, y por tag). Usa la misma lista que ya trae la caja (sin consultas extra). ≈ 2 días.
