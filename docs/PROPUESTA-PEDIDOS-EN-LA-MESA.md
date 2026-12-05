@@ -95,7 +95,8 @@ pago en línea) se decide con clientes reales.
   el PIN de la caja (no con la cuenta del dueño). Se reutiliza lo del turno en vivo ("Turnos de hoy").
 - **Se puede pedir sin ser del Club.** Si es del Club, al marcar "Cobrado" desde la caja suma su visita (regla 6).
 - **Aceptar cada pedido es obligatorio** (evita bromas). Además, solo se pide si el celular tocó el chip/QR de la mesa
-  hace poco (≈ 2 horas): una foto del QR desde la casa no sirve.
+  hace poco (1 hora desde el 05/12). Ojo: una foto del QR sí da el mismo link; por eso aceptar en la caja
+  es obligatorio, y desde el 05/12 hay límites por celular (1 por minuto, máx. 3 sin aceptar) y "bloquear este celular".
 - **Precio aprobado:** extra de **+$35.000 al mes** sobre el plan de restaurante; sin costo extra de instalación (usa
   los chips de las mesas). Costo real para Nef: ≈ $2.000–$5.000 al mes por restaurante (consultas en vivo).
 - **Pendiente:** (1) si Los Fuertes entra con piloto gratis de 2 meses (propuesto); (2) preguntarles con qué programa

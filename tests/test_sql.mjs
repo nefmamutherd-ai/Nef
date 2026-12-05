@@ -1144,6 +1144,7 @@ await caso('pedidos desde la mesa: solo con el punto de la mesa reciente; precio
   const [a1, a2, a3] = platos;
   const cel = 'aaaaaaaa-0000-4000-8000-00000000c0de', otro = 'bbbbbbbb-0000-4000-8000-00000000c0de';
   const op = (k) => `00000000-0000-4000-8000-0000000000${String(k).padStart(2, '0')}`;
+  const celNuevo = async (k) => { const id = `cccccccc-0000-4000-8000-0000000000${String(k).padStart(2, '0')}`; await q("select resolver_toque('democafe', 'qr', null, $1) r", [id]); return id; };
   const items = JSON.stringify([{ id: a1.id, cantidad: 2, nota: 'sin cebolla' }, { id: a2.id, cantidad: 1, precio: 1 }]);
   await como('anon');
   // Sin tocar el punto de la mesa, no se puede pedir (un link guardado de otro día no sirve)
@@ -1189,7 +1190,9 @@ await caso('pedidos desde la mesa: solo con el punto de la mesa reciente; precio
   const [cli] = await q("insert into clientes (telefono, nombre) values ('573009990055', 'Sara Pedido') returning id");
   await q("insert into membresias (cliente_id, negocio_id, token, acepto_datos_at) values ($1, 'd0000000-0000-4000-8000-0000000000c1', 'clubpedido00000000000000000000001', now())", [cli.id]);
   await como('anon');
-  const rc = (await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3, 'clubpedido00000000000000000000001') r", [cel, JSON.stringify([{ id: a1.id, cantidad: 1 }]), op(7)]))[0].r;
+  // Límites por celular: uno por minuto
+  assert.equal((await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3) r", [cel, JSON.stringify([{ id: a1.id, cantidad: 1 }]), op(9)]))[0].r.error, 'rapido', 'un pedido por minuto desde el mismo celular');
+  const rc = (await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3, 'clubpedido00000000000000000000001') r", [await celNuevo(1), JSON.stringify([{ id: a1.id, cantidad: 1 }]), op(7)]))[0].r;
   const idc = (await q('select caja_pedidos($1) r', [s]))[0].r.pedidos.find((x) => x.numero === rc.numero);
   assert.equal(idc.club, true);
   await q("select caja_pedido_estado($1, $2, 'aceptado') r", [s, idc.id]);
@@ -1197,14 +1200,29 @@ await caso('pedidos desde la mesa: solo con el punto de la mesa reciente; precio
   assert.ok(c1.visita && c1.visita.ok, 'cobrado suma la visita del club');
   assert.equal((await q('select caja_pedido_cobrar($1, $2) r', [s, idc.id]))[0].r.ya, true, 'cobrar otra vez no suma de nuevo');
   // Cancelar con motivo: el cliente lo ve
-  const rx = (await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3) r", [cel, JSON.stringify([{ id: a2.id, cantidad: 1 }]), op(8)]))[0].r;
+  const rx = (await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3) r", [await celNuevo(2), JSON.stringify([{ id: a2.id, cantidad: 1 }]), op(8)]))[0].r;
   const idx = (await q('select caja_pedidos($1) r', [s]))[0].r.pedidos.find((x) => x.numero === rx.numero);
   await q("select caja_pedido_estado($1, $2, 'cancelado', 'Se acabó el pan') r", [s, idx.id]);
   const ex = (await q("select pedido_estado('demo-cafe', $1) r", [rx.token]))[0].r;
   assert.equal(ex.estado, 'cancelado'); assert.equal(ex.motivo, 'Se acabó el pan');
-  // Tope de pedidos abiertos por mesa
+  // Máximo 3 pedidos SIN ACEPTAR por celular (con más de un minuto entre uno y otro)
+  const lento = await celNuevo(3);
+  const hora = (min) => db.exec(`set nef.ahora = '${new Date(Date.now() + min * 60000).toISOString()}'`);
+  const enviarLento = async (k) => (await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3) r", [lento, JSON.stringify([{ id: a1.id, cantidad: 1 }]), op(40 + k)]))[0].r;
+  for (let k = 0; k < 3; k++) { await hora(2 * k); assert.ok((await enviarLento(k)).token, 'pedido ' + (k + 1) + ' del mismo celular'); }
+  await hora(8);
+  assert.equal((await enviarLento(3)).error, 'espera', 'el cuarto sin aceptar espera');
+  // La caja bloquea ese celular por hoy: se cancelan sus pedidos sin aceptar y no puede volver a pedir
+  const delLento = (await q('select caja_pedidos($1) r', [s]))[0].r.pedidos.filter((x) => x.estado === 'nuevo' && x.bloqueable);
+  const bl = (await q('select caja_pedido_bloquear($1, $2) r', [s, delLento[delLento.length - 1].id]))[0].r;
+  assert.equal(bl.ok, true); assert.ok(bl.cancelados >= 3, 'se cancelan sus pedidos sin aceptar');
+  await hora(10);
+  assert.equal((await enviarLento(5)).error, 'bloqueado', 'bloqueado por hoy en este negocio');
+  assert.equal((await q('select caja_pedido_bloquear($1, $2) r', [sg, delLento[0].id]))[0].r.error, 'pedido', 'la caja de otro negocio no bloquea');
+  await db.exec('reset nef.ahora');
+  // Tope de pedidos abiertos por mesa (cada pedido desde un celular distinto)
   let ultimo;
-  for (let k = 0; k < 8; k++) ultimo = (await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3) r", [cel, JSON.stringify([{ id: a1.id, cantidad: 1 }]), op(20 + k)]))[0].r;
+  for (let k = 0; k < 8; k++) ultimo = (await q("select pedido_enviar('demo-cafe', 'democafe', $1, $2::jsonb, null, $3) r", [await celNuevo(10 + k), JSON.stringify([{ id: a1.id, cantidad: 1 }]), op(20 + k)]))[0].r;
   assert.equal(ultimo.error, 'muchos', 'máximo 6 pedidos abiertos por mesa');
   await assert.rejects(q("select panel_pedidos_resumen('d0000000-0000-4000-8000-0000000000c1') r"), /permission denied/, 'un visitante no ve el resumen');
   await db.exec('reset role;');
@@ -1212,6 +1230,7 @@ await caso('pedidos desde la mesa: solo con el punto de la mesa reciente; precio
   assert.equal((await q('select count(*)::int n from pedidos'))[0].n, 0, 'un dueño de otra empresa no ve pedidos ajenos');
   await db.exec('reset role;');
   await q("delete from pedidos where negocio_id = 'd0000000-0000-4000-8000-0000000000c1'");
+  await q("delete from pedidos_bloqueos where negocio_id = 'd0000000-0000-4000-8000-0000000000c1'");
 });
 await caso('tarjeta Nef: perfil con autorización; el bono queda pendiente (una vez por negocio) y se suma en la caja', async () => {
   await db.exec('reset role;');

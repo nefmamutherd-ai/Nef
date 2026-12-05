@@ -256,3 +256,13 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - Landing: el FAQ ya no dice "Nef no toma pedidos"; precios de restaurantes con el extra +$35.000/mes. Demo: Café Luna
   (Mesa 4) y Los Fuertes (sus 5 mesas) con pedidos.
 - Arreglo aparte: los avisos flotantes (`.pt-toast`) ya no bloquean toques aunque estén invisibles (tapaban la barra).
+
+## 05/12/2026 · Pedidos desde la mesa: límites por celular (Jacobo: "si alguien guarda el link puede hacer 1000 pedidos")
+- Ventana del toque de la mesa: de 2 horas a **1 hora**. Por celular (cookie anónima `nef_d`, guardada en
+  `pedidos.dispositivo_id`): **1 pedido por minuto** y **máximo 3 pedidos sin aceptar**. Se revisan después de validar el
+  pedido (un pedido con datos malos recibe "revisa tu pedido", no "espera").
+- Caja: "Cancelar y bloquear este celular (hoy)" (`caja_pedido_bloquear`, tabla `pedidos_bloqueos` con RLS): cancela ese
+  pedido y los demás sin aceptar del mismo celular, y ese celular no pide más en ese negocio hasta mañana.
+- Sigue el tope de 6 pedidos abiertos por mesa y la aceptación obligatoria en la caja.
+- NO se hizo (queda para cuando un cliente lo necesite): chips NFC firmados (NTAG 424 DNA) para exigir el toque físico
+  del chip al pedir. Un QR impreso no se puede verificar: quien le toma una foto tiene el mismo link.

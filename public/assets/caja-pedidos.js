@@ -75,7 +75,19 @@ if (raiz) {
         const no = document.createElement('button'); no.type = 'button'; no.className = 'pt-link'; no.textContent = 'No';
         si.addEventListener('click', async () => { si.disabled = true; await accion('caja_pedido_estado', { p_pedido: d.id, p_estado: 'cancelado', p_motivo: inp.value.trim() }); pintar(); });
         no.addEventListener('click', () => { caja.remove(); x.hidden = false; });
-        caja.append(inp, si, no); el.append(caja); inp.focus();
+        caja.append(inp, si);
+        // Pedido de broma: cancelar y bloquear ese celular por hoy (cancela también sus otros pedidos sin aceptar)
+        if (d.bloqueable) {
+          const bl = document.createElement('button'); bl.type = 'button'; bl.className = 'pt-accion pt-bloquear'; bl.textContent = 'Cancelar y bloquear este celular (hoy)';
+          bl.addEventListener('click', async () => {
+            bl.disabled = true;
+            const r = await accion('caja_pedido_bloquear', { p_pedido: d.id });
+            if (r && r.ok) toast(r.cancelados > 1 ? `Celular bloqueado por hoy · ${r.cancelados} pedidos cancelados` : 'Celular bloqueado por hoy');
+            pintar();
+          });
+          caja.append(bl);
+        }
+        caja.append(no); el.append(caja); inp.focus();
       });
       el.append(x);
     }

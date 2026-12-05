@@ -89,6 +89,9 @@ if (raiz && zona) {
     muchos: 'Esta mesa ya tiene varios pedidos abiertos. Pídele a quien te atiende.',
     servicio: 'Este negocio no está recibiendo pedidos por aquí. Pídele a quien te atiende.',
     items: 'Revisa tu pedido: algo no está bien.',
+    rapido: 'Espera un minuto antes de enviar otro pedido.',
+    espera: 'Ya tienes 3 pedidos esperando que la caja los confirme. Espera un momento.',
+    bloqueado: 'Por hoy no puedes pedir desde este celular. Pídele a quien te atiende.',
   };
   $('ph-enviar').addEventListener('click', async () => {
     const btn = $('ph-enviar'), err = $('ph-error');

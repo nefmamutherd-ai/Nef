@@ -1900,3 +1900,5 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 
 /* El club nunca se corre de lado por una animación que se salga (onda, monedas que caen) */
 #club { overflow-x: clip; }
+
+.pt-pedido-cancelar .pt-bloquear { background: color-mix(in srgb, var(--alerta, #B3261E) 12%, var(--tarjeta)); color: var(--alerta, #B3261E); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--alerta, #B3261E) 40%, transparent); }

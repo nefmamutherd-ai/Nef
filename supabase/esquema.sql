@@ -2948,8 +2948,9 @@ $$;
 --  PROVISIONAL hasta Tino Restaurante. Servicio aparte (servicios.pedidos) para restaurantes. Nef RECIBE y MUESTRA el
 --  pedido; el restaurante cobra y factura en su propio programa (regla 7: Nef no toca la plata).
 --  - El cliente pide desde la carta de SU mesa: la mesa la pone el chip/QR (tags), no la escribe. Solo si ese celular
---    tocó el punto de la mesa hace menos de 2 horas (cookie nef_d → toques.dispositivo_id): un link guardado de otro día
+--    tocó el punto de la mesa hace menos de 1 hora (cookie nef_d → toques.dispositivo_id): un link guardado de otro día
 --    no sirve. Igual, NINGÚN pedido sigue sin que alguien en la caja lo acepte (evita bromas o pedidos falsos).
+--    Por celular: 1 pedido por minuto, máximo 3 sin aceptar, y la caja puede bloquearlo por el día (05/12/2026).
 --  - Precios y "Agotado hoy" salen de la base, nunca del celular. Doble toque = un solo pedido (op del celular).
 --  - La caja (PIN) lo ve y lo mueve: nuevo → aceptado → listo → entregado (o cancelado, con motivo). "Cobrado" lo marca
 --    la caja y, si el cliente es del Club, suma su visita una sola vez (regla 6: monedas solo desde la caja).
@@ -2974,6 +2975,22 @@ create table if not exists public.pedidos (
   unique (negocio_id, op_id)
 );
 create index if not exists pedidos_negocio_dia_idx on public.pedidos(negocio_id, creado);
+-- De qué celular vino (cookie anónima nef_d, sin datos personales): para los límites por celular y para bloquearlo
+alter table public.pedidos add column if not exists dispositivo_id uuid;
+create index if not exists pedidos_dispositivo_idx on public.pedidos(negocio_id, dispositivo_id, creado);
+-- Celulares que la caja bloqueó por pedidos de broma: solo ese día y solo en ese negocio
+create table if not exists public.pedidos_bloqueos (
+  negocio_id      uuid not null references public.negocios(id) on delete cascade,
+  dispositivo_id  uuid not null,
+  dia             date not null,
+  creado          timestamptz not null default now(),
+  primary key (negocio_id, dispositivo_id, dia)
+);
+alter table public.pedidos_bloqueos enable row level security;
+drop policy if exists admin_todo on public.pedidos_bloqueos;
+create policy admin_todo on public.pedidos_bloqueos for all to authenticated using (public.es_admin()) with check (public.es_admin());
+drop policy if exists dueno_ver on public.pedidos_bloqueos;
+create policy dueno_ver on public.pedidos_bloqueos for select to authenticated using (public.es_mi_negocio(negocio_id));
 alter table public.pedidos enable row level security;
 drop policy if exists admin_todo on public.pedidos;
 create policy admin_todo on public.pedidos for all to authenticated using (public.es_admin()) with check (public.es_admin());
@@ -3014,9 +3031,9 @@ begin
   -- Doble toque o reenvío por mala señal: el mismo pedido, no uno nuevo
   select token into v_existente from public.pedidos where negocio_id = n.id and op_id = p_op;
   if v_existente is not null then return json_build_object('token', v_existente, 'repetido', true); end if;
-  -- Solo con un toque reciente del punto de ESA mesa desde ESTE celular
+  -- Solo con un toque reciente (1 hora) del punto de ESA mesa desde ESTE celular
   if p_dispositivo is null or not exists (select 1 from public.toques q where q.tag_id = t.id and q.dispositivo_id = p_dispositivo
-      and q.creado > public._ahora() - interval '2 hours') then
+      and q.creado > public._ahora() - interval '1 hour') then
     return json_build_object('error', 'mesa_vieja');
   end if;
   -- Tope de pedidos abiertos por mesa (frena bromas en cadena)
@@ -3037,14 +3054,25 @@ begin
       'nota', nullif(left(btrim(coalesce(e->>'nota', '')), 60), '')));
     v_total := v_total + coalesce(p.precio, 0) * v_cant;
   end loop;
+  -- Límites por celular (05/12/2026, Jacobo): bloqueado hoy por la caja; máximo 3 pedidos sin aceptar; uno por minuto
+  if exists (select 1 from public.pedidos_bloqueos b where b.negocio_id = n.id and b.dispositivo_id = p_dispositivo and b.dia = v_hoy) then
+    return json_build_object('error', 'bloqueado');
+  end if;
+  if (select count(*) from public.pedidos where negocio_id = n.id and dispositivo_id = p_dispositivo and estado = 'nuevo') >= 3 then
+    return json_build_object('error', 'espera');
+  end if;
+  if exists (select 1 from public.pedidos where negocio_id = n.id and dispositivo_id = p_dispositivo
+      and creado > public._ahora() - interval '1 minute') then
+    return json_build_object('error', 'rapido');
+  end if;
   if coalesce(p_club, '') <> '' then
     select id into v_mem from public.membresias where token = p_club and negocio_id = n.id;
   end if;
   select coalesce(max(numero), 0) + 1 into v_num from public.pedidos
   where negocio_id = n.id and (creado at time zone 'America/Bogota')::date = v_hoy;
-  insert into public.pedidos (negocio_id, tag_id, mesa, numero, op_id, membresia_id, items, nota, total, creado, actualizado)
+  insert into public.pedidos (negocio_id, tag_id, mesa, numero, op_id, membresia_id, items, nota, total, creado, actualizado, dispositivo_id)
   values (n.id, t.id, coalesce(nullif(t.nombre, ''), 'Mesa'), v_num, p_op, v_mem, v_items,
-    nullif(left(btrim(coalesce(p_nota, '')), 140), ''), v_total, public._ahora(), public._ahora())
+    nullif(left(btrim(coalesce(p_nota, '')), 140), ''), v_total, public._ahora(), public._ahora(), p_dispositivo)
   on conflict (negocio_id, op_id) do nothing
   returning * into r;
   if r.id is null then
@@ -3075,7 +3103,7 @@ begin
   if v_negocio is null then return json_build_object('error', 'sesion'); end if;
   return json_build_object('pedidos', coalesce((select json_agg(json_build_object('id', d.id, 'numero', d.numero, 'mesa', d.mesa,
       'items', d.items, 'nota', d.nota, 'total', d.total, 'estado', d.estado, 'motivo', d.motivo, 'cobrado', d.cobrado,
-      'club', d.membresia_id is not null, 'hora', to_char(d.creado at time zone 'America/Bogota', 'FMHH12:MI') ||
+      'club', d.membresia_id is not null, 'bloqueable', d.dispositivo_id is not null, 'hora', to_char(d.creado at time zone 'America/Bogota', 'FMHH12:MI') ||
         case when extract(hour from d.creado at time zone 'America/Bogota') < 12 then ' a. m.' else ' p. m.' end,
       'minutos', floor(extract(epoch from (public._ahora() - d.creado)) / 60)::int)
       order by case d.estado when 'nuevo' then 0 when 'aceptado' then 1 when 'listo' then 2 when 'entregado' then 3 else 4 end, d.creado)
@@ -3120,6 +3148,29 @@ begin
   end if;
   return json_build_object('ok', true, 'visita', v_visita);
 end $$;
+
+-- Caja: "Cancelar y bloquear este celular (hoy)". Cancela ese pedido y los demás sin aceptar del mismo celular, y ese
+-- celular no puede volver a pedir en este negocio hasta mañana (05/12/2026, Jacobo: pedidos de broma).
+create or replace function public.caja_pedido_bloquear(p_sesion text, p_pedido uuid)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  v_negocio uuid := public._sesion_valida(p_sesion);
+  d public.pedidos;
+  v_hoy date := (public._ahora() at time zone 'America/Bogota')::date;
+  v_n int;
+begin
+  if v_negocio is null then return json_build_object('error', 'sesion'); end if;
+  select * into d from public.pedidos where id = p_pedido and negocio_id = v_negocio;
+  if d.id is null then return json_build_object('error', 'pedido'); end if;
+  if d.dispositivo_id is null then return json_build_object('error', 'sin_celular'); end if;
+  insert into public.pedidos_bloqueos (negocio_id, dispositivo_id, dia, creado) values (v_negocio, d.dispositivo_id, v_hoy, public._ahora())
+  on conflict do nothing;
+  update public.pedidos set estado = 'cancelado', motivo = 'Pedido no válido', actualizado = public._ahora()
+  where negocio_id = v_negocio and dispositivo_id = d.dispositivo_id and (id = d.id and estado in ('nuevo', 'aceptado', 'listo') or estado = 'nuevo');
+  get diagnostics v_n = row_count;
+  return json_build_object('ok', true, 'cancelados', v_n);
+end $$;
+grant execute on function public.caja_pedido_bloquear(text, uuid) to anon, authenticated;
 
 -- Panel del dueño: resumen del día (los pedidos se atienden en la caja, no aquí)
 create or replace function public.panel_pedidos_resumen(p_negocio uuid)
