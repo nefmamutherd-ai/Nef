@@ -257,6 +257,7 @@ function abrirDetalle(p) {
   $('d-agotado').hidden = !p.agotado;
   $('d-desc').textContent = p.descripcion || '';
   detalle.abrir();
+  document.dispatchEvent(new CustomEvent('nef:detalle', { detail: p })); // pedidos desde la mesa (pedido-carta.js)
   history.pushState({ hoja: 'detalle' }, '');
   conHistoria = true;
   evento('ver_producto', p.id);
@@ -478,7 +479,8 @@ $('lo-pido').addEventListener('click', () => {
   evento('ruleta_acepto', elegido.id);
   $('g-acciones').hidden = true;
   const f = $('g-frase');
-  f.textContent = `Pídele a quien te atiende: ${elegido.nombre}.`;
+  if (window.nefPedido) { window.nefPedido.agregar(elegido, 1); f.textContent = `Agregado a tu pedido: ${elegido.nombre}.`; }
+  else f.textContent = `Pídele a quien te atiende: ${elegido.nombre}.`;
   f.hidden = false;
   confeti();
 });

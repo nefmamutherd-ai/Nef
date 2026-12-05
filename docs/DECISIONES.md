@@ -236,3 +236,23 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - Propuesta en `docs/PROPUESTA-PEDIDOS-EN-LA-MESA.md` (escrita por el Claude de Tino), definida con Jacobo (§8): servicio
   aparte y PROVISIONAL hasta Tino Restaurante; lo ven la tablet de la caja y el celular del mesero con el PIN; se pide sin
   ser del Club; aceptar obligatorio; precio +$35.000/mes. No se construye hasta que Jacobo dé el "dale".
+
+## 02/12/2026 · Pedidos desde la mesa: construido (provisional hasta Tino Restaurante)
+- Servicio `servicios.pedidos` (lo prende Jacobo en /admin; solo sector café/restaurante). Tabla `pedidos` con RLS (admin
+  todo, dueño solo ve los suyos); todo pasa por RPC: `pedido_enviar`, `pedido_estado`, `caja_pedidos`,
+  `caja_pedido_estado`, `caja_pedido_cobrar`, `panel_pedidos_resumen`.
+- **Cliente:** en la carta que se abre desde el punto de la mesa (?t=) cada plato trae "Agregar al pedido" (cantidad y
+  nota); abajo la barra "Tu pedido"; "Enviar pedido" va a la Function `POST /n/<slug>/pedido`, que lee la cookie
+  anónima `nef_d` del toque. Luego `/n/<slug>/pedido?p=` muestra Recibido → En preparación → Listo → Entregado.
+  Sin la mesa del punto no se pide (sale un aviso de cómo pedir). "Lo pido" de Elige por mí lo agrega al pedido.
+- **Protección:** precios y "Agotado hoy" salen de la base; doble toque = un pedido (op del celular); solo con un toque
+  de ESA mesa desde ESE celular en las últimas 2 horas (un link guardado de otro día no sirve; una foto del QR sí podría,
+  por eso aceptar en la caja es obligatorio); máximo 6 pedidos abiertos por mesa.
+- **Caja (PIN):** "Pedidos de las mesas" con número de nuevos, sonido y vibración; Aceptar → Está listo → Entregado,
+  Cancelar con motivo (el cliente lo ve) y "Cobrado", que suma la visita del club una sola vez (regla 6). La misma
+  pantalla sirve en la tablet de la caja y en el celular del mesero.
+- La guarda "ninguna RPC pública crea monedas salvo la caja" ahora incluye `caja_pedido_cobrar` (usa la sesión del PIN,
+  como `caja_turno_etapa`): cambio legítimo de la prueba, no del código.
+- Landing: el FAQ ya no dice "Nef no toma pedidos"; precios de restaurantes con el extra +$35.000/mes. Demo: Café Luna
+  (Mesa 4) y Los Fuertes (sus 5 mesas) con pedidos.
+- Arreglo aparte: los avisos flotantes (`.pt-toast`) ya no bloquean toques aunque estén invisibles (tapaban la barra).

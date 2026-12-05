@@ -45,7 +45,7 @@ Negocios más pequeños que un restaurante (2 a 5 puestos, tiquete más bajo); l
 - Punto adicional $15.000. Estudio trimestral $150.000 (el primero gratis con el Plan Club).
 - Fundadores en estos nichos: sin definir todavía (no se anuncia).
 
-## Pedidos desde la mesa (02/12/2026, aprobado; TODAVÍA NO EXISTE, no se anuncia)
+## Pedidos desde la mesa (02/12/2026, aprobado y construido; en la landing como extra de restaurantes)
 - Extra de **+$35.000 al mes** sobre el plan de restaurante; instalación sin costo extra (usa los chips de las mesas).
 - Provisional hasta Tino Restaurante. Detalle: `docs/PROPUESTA-PEDIDOS-EN-LA-MESA.md` §8.
 

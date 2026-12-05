@@ -34,6 +34,7 @@ y lo recupera cuando deja de venir.
 | **Base** | Tags NFC+QR con links dinámicos, portal, botón de reseñas, enlaces (WiFi, WhatsApp, Instagram), estadísticas nivel 1 |
 | **Catálogo** | Carta del café ("Agotado hoy"); clases y máquinas (con video y "En mantenimiento") del gimnasio; "Elige por mí" |
 | **Club** | Inscripción por celular, monedas, premios, caja, niveles, racha, hora dorada, socios en riesgo |
+| **Pedidos** (restaurantes, extra) | El cliente pide desde la carta de SU mesa (la mesa la pone el punto); la caja lo acepta, lo prepara, lo entrega y lo marca cobrado. Nef no cobra ni factura. Provisional hasta Tino Restaurante (ver `docs/PROPUESTA-PEDIDOS-EN-LA-MESA.md`) |
 | **Estudio** | Informe estadístico trimestral (descriptivo + inferencial) hecho por Jacobo |
 | **Red** (después) | Grupos de sedes y redes de negocios aliados |
 
@@ -127,5 +128,5 @@ sistema de acceso del gimnasio. Detalle y casos en `docs/ARQUITECTURA.md` §5.
   máquina → video. Va de la mano con **Antesala** (tour 3D realista para vender membresías).
   Sin seguimiento en tiempo real: cada placa es un "estás aquí".
 - Realidad aumentada de platos (fotos con la hermana de Jacobo).
-- Álbum de la carta, trae un amigo, cumpleaños, Wallet, WhatsApp automático, pedir desde la mesa,
+- Álbum de la carta, trae un amigo, cumpleaños, Wallet, WhatsApp automático,
   moneda compartida entre negocios distintos.

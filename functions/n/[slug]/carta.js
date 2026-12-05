@@ -45,6 +45,11 @@ export async function onRequestGet({ params, request, env }) {
   if (!secciones.length) return redirigir(new URL(`/n/${encodeURIComponent(n.slug)}`, url).href);
 
   const titulo = mayuscula(paquete(n.sector).palabras.catalogo);
+  // Pedidos desde la mesa (02/12/2026, provisional hasta Tino Restaurante): servicio contratado + paquete del sector;
+  // solo se pide con la mesa del punto (?t=). Sin mesa, un aviso de cómo pedir.
+  const pz = paquete(n.sector).pedidos;
+  const conPedidos = !!(pz && n.servicios && n.servicios.pedidos);
+  const pedir = conPedidos && t;
   const todos = secciones.flatMap((s) => s.productos.map((p) => ({ ...p, seccion: s.id })));
   // "Elige por mí" pregunta primero qué se le antoja (Jacobo, 27/11/2026: a quien va a desayunar no se le sugiere un plato
   // fuerte). Las opciones son las secciones de la carta que tienen algo disponible con precio, más "Sorpréndeme".
@@ -94,6 +99,11 @@ ${fondoVivo(n.sector, n.tema)}
     <span class="pt-precio" id="d-precio"></span>
     <span class="pt-agotado" id="d-agotado" hidden>Agotado hoy</span>
     <p id="d-desc"></p>
+    ${pedir ? `<div class="pt-agregar" id="d-agregar" hidden>
+      <div class="pt-cant grande"><button type="button" id="d-menos" aria-label="Uno menos">−</button><span id="d-cant" aria-live="polite">1</span><button type="button" id="d-mas" aria-label="Uno más">+</button></div>
+      <input id="d-nota" maxlength="60" placeholder="Nota (opcional): sin cebolla…" aria-label="Nota para este plato">
+      <button type="button" class="pt-accion marca" id="d-agregar-btn">${esc(pz.agregar)}</button>
+    </div>` : ''}
     <button type="button" class="pt-link" data-cerrar>Cerrar</button>
   </div>
 
@@ -131,9 +141,26 @@ ${fondoVivo(n.sector, n.tema)}
     <div class="pt-vacio" id="g-vacio" hidden><b>Hoy no hay platos disponibles</b>Vuelve a intentarlo más tarde.</div>
     <button type="button" class="pt-link" data-cerrar>Cerrar</button>
   </div>
+  ${pedir ? `<div id="pedido-zona">
+    <a class="pt-pedido-ver" id="pedido-ver" href="#" hidden>${icono('reloj')}Ver cómo va mi pedido</a>
+    <button type="button" class="pt-pedido-barra" id="pedido-barra" hidden><span><b>Tu pedido</b><small id="pb-cant"></small></span><strong id="pb-total"></strong></button>
+    <div class="pt-fondo" hidden></div>
+    <div class="pt-hoja" id="hoja-pedido" role="dialog" aria-labelledby="ph-tit" hidden>
+      <h2 id="ph-tit">Tu pedido</h2>
+      <ul class="pt-pedido-lista" id="ph-lista"></ul>
+      <label class="pt-campo"><span>Nota para la cocina (opcional)</span><input id="ph-nota" maxlength="140" placeholder="Ej.: traer todo junto"></label>
+      <div class="pt-pedido-total"><span>Total aproximado</span><b id="ph-total"></b></div>
+      <p class="pt-error" id="ph-error" role="alert" hidden></p>
+      <button type="button" class="pt-accion marca" id="ph-enviar">Enviar pedido</button>
+      <p class="pt-frase pt-pedido-paga">${esc(pz.paga)}</p>
+      <button type="button" class="pt-link" data-cerrar>Seguir viendo la carta</button>
+    </div>
+    <div class="pt-toast" id="toast-pedido" role="status"></div>
+  </div>` : conPedidos ? `<p class="pt-pedido-sinmesa">${esc(pz.sin_mesa)}</p>` : ''}
   <script type="application/json" id="datos-carta">${datos}</script>
   ${firma()}
 </main>
 <script type="module" src="/assets/carta.js"></script>
+${pedir ? '<script type="module" src="/assets/pedido-carta.js"></script>' : ''}
 </body></html>`);
 }

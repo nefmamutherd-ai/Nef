@@ -23,6 +23,8 @@ update public.negocios set pin_caja_hash = extensions.crypt('1234', extensions.g
 update public.negocios set logo_url = '/assets/demo/los-fuertes/logo.webp' where id = 'd0000000-0000-4000-8000-0000000000f1';
 -- Modo rápido (hora pico) prendido para mostrarlo en la visita; el dueño lo apaga o le pone horario en su panel (pestaña Club)
 update public.negocios set rapido_activo = true, rapido_monedas = 10 where id = 'd0000000-0000-4000-8000-0000000000f1' and not rapido_activo;
+-- Pedidos desde la mesa (02/12/2026): lo preguntaron ellos; se muestra en la demo. Provisional hasta Tino Restaurante.
+update public.negocios set servicios = servicios || '{"pedidos": true}'::jsonb where id = 'd0000000-0000-4000-8000-0000000000f1';
 
 insert into public.tags (id, codigo, negocio_id, nombre) values
   ('d0000000-0000-4000-8000-00000f600001', 'demofuertes', 'd0000000-0000-4000-8000-0000000000f1', 'Mesa 5'),

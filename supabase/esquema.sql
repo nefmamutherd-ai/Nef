@@ -2941,3 +2941,201 @@ returns json language sql stable security definer set search_path = public as $$
   )
   from public.negocios where slug = lower(trim(p_slug)) and activo and public._negocio_habilitado(id);
 $$;
+
+
+-- =====================================================================
+--  Pedidos desde la mesa (02/12/2026, "dale" de Jacobo; definición en docs/PROPUESTA-PEDIDOS-EN-LA-MESA.md §8).
+--  PROVISIONAL hasta Tino Restaurante. Servicio aparte (servicios.pedidos) para restaurantes. Nef RECIBE y MUESTRA el
+--  pedido; el restaurante cobra y factura en su propio programa (regla 7: Nef no toca la plata).
+--  - El cliente pide desde la carta de SU mesa: la mesa la pone el chip/QR (tags), no la escribe. Solo si ese celular
+--    tocó el punto de la mesa hace menos de 2 horas (cookie nef_d → toques.dispositivo_id): un link guardado de otro día
+--    no sirve. Igual, NINGÚN pedido sigue sin que alguien en la caja lo acepte (evita bromas o pedidos falsos).
+--  - Precios y "Agotado hoy" salen de la base, nunca del celular. Doble toque = un solo pedido (op del celular).
+--  - La caja (PIN) lo ve y lo mueve: nuevo → aceptado → listo → entregado (o cancelado, con motivo). "Cobrado" lo marca
+--    la caja y, si el cliente es del Club, suma su visita una sola vez (regla 6: monedas solo desde la caja).
+-- =====================================================================
+create table if not exists public.pedidos (
+  id            uuid primary key default gen_random_uuid(),
+  negocio_id    uuid not null references public.negocios(id) on delete cascade,
+  tag_id        uuid references public.tags(id) on delete set null,
+  mesa          text not null check (char_length(mesa) between 1 and 60),
+  numero        int not null,
+  token         text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  op_id         uuid not null,
+  membresia_id  uuid references public.membresias(id) on delete set null,
+  items         jsonb not null check (jsonb_typeof(items) = 'array' and jsonb_array_length(items) between 1 and 30),
+  nota          text check (nota is null or char_length(nota) <= 140),
+  total         bigint not null default 0 check (total >= 0),
+  estado        text not null default 'nuevo' check (estado in ('nuevo', 'aceptado', 'listo', 'entregado', 'cancelado')),
+  motivo        text check (motivo is null or char_length(motivo) <= 80),
+  cobrado       boolean not null default false,
+  creado        timestamptz not null default now(),
+  actualizado   timestamptz not null default now(),
+  unique (negocio_id, op_id)
+);
+create index if not exists pedidos_negocio_dia_idx on public.pedidos(negocio_id, creado);
+alter table public.pedidos enable row level security;
+drop policy if exists admin_todo on public.pedidos;
+create policy admin_todo on public.pedidos for all to authenticated using (public.es_admin()) with check (public.es_admin());
+drop policy if exists dueno_ver on public.pedidos;
+create policy dueno_ver on public.pedidos for select to authenticated using (public.es_mi_negocio(negocio_id));
+
+-- ¿Este negocio tiene el servicio de pedidos? (lo prende Jacobo en /admin; el paquete del sector debe permitirlo)
+create or replace function public._pedidos_activos(n public.negocios)
+returns boolean language sql stable set search_path = public as $$
+  select n.activo and coalesce((n.servicios->>'pedidos')::boolean, false) and n.sector = 'cafe'
+$$;
+revoke execute on function public._pedidos_activos(public.negocios) from public, anon, authenticated;
+
+-- El cliente envía su pedido. p_items: [{"id": uuid, "cantidad": 1..20, "nota": "sin cebolla"}]
+create or replace function public.pedido_enviar(p_slug text, p_tag text, p_dispositivo uuid, p_items jsonb, p_nota text,
+  p_op uuid, p_club text default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  n public.negocios;
+  t public.tags;
+  v_existente text;
+  v_items jsonb := '[]'::jsonb;
+  v_total bigint := 0;
+  v_mem uuid;
+  v_num int;
+  e jsonb;
+  p public.productos;
+  v_id uuid;
+  v_cant int;
+  v_hoy date := (public._ahora() at time zone 'America/Bogota')::date;
+  r public.pedidos;
+begin
+  select * into n from public.negocios where slug = lower(trim(p_slug));
+  if n.id is null or not public._pedidos_activos(n) then return json_build_object('error', 'servicio'); end if;
+  select * into t from public.tags where codigo = lower(trim(coalesce(p_tag, ''))) and negocio_id = n.id and activo;
+  if t.id is null then return json_build_object('error', 'mesa'); end if;
+  if p_op is null then return json_build_object('error', 'items'); end if;
+  -- Doble toque o reenvío por mala señal: el mismo pedido, no uno nuevo
+  select token into v_existente from public.pedidos where negocio_id = n.id and op_id = p_op;
+  if v_existente is not null then return json_build_object('token', v_existente, 'repetido', true); end if;
+  -- Solo con un toque reciente del punto de ESA mesa desde ESTE celular
+  if p_dispositivo is null or not exists (select 1 from public.toques q where q.tag_id = t.id and q.dispositivo_id = p_dispositivo
+      and q.creado > public._ahora() - interval '2 hours') then
+    return json_build_object('error', 'mesa_vieja');
+  end if;
+  -- Tope de pedidos abiertos por mesa (frena bromas en cadena)
+  if (select count(*) from public.pedidos where tag_id = t.id and estado in ('nuevo', 'aceptado', 'listo')
+      and creado > public._ahora() - interval '12 hours') >= 6 then
+    return json_build_object('error', 'muchos');
+  end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 30 then return json_build_object('error', 'items'); end if;
+  for e in select * from jsonb_array_elements(p_items) loop
+    if coalesce(e->>'id', '') !~ '^[0-9a-fA-F-]{36}$' then return json_build_object('error', 'items'); end if;
+    v_id := (e->>'id')::uuid;
+    v_cant := case when coalesce(e->>'cantidad', '') ~ '^[0-9]{1,2}$' then (e->>'cantidad')::int else 0 end;
+    if v_cant not between 1 and 20 then return json_build_object('error', 'items'); end if;
+    select * into p from public.productos where id = v_id and negocio_id = n.id and activo and tipo = 'plato';
+    if p.id is null then return json_build_object('error', 'items'); end if;
+    if p.agotado then return json_build_object('error', 'agotado', 'plato', p.nombre); end if;
+    v_items := v_items || jsonb_build_array(jsonb_build_object('id', p.id, 'nombre', p.nombre, 'precio', p.precio, 'cantidad', v_cant,
+      'nota', nullif(left(btrim(coalesce(e->>'nota', '')), 60), '')));
+    v_total := v_total + coalesce(p.precio, 0) * v_cant;
+  end loop;
+  if coalesce(p_club, '') <> '' then
+    select id into v_mem from public.membresias where token = p_club and negocio_id = n.id;
+  end if;
+  select coalesce(max(numero), 0) + 1 into v_num from public.pedidos
+  where negocio_id = n.id and (creado at time zone 'America/Bogota')::date = v_hoy;
+  insert into public.pedidos (negocio_id, tag_id, mesa, numero, op_id, membresia_id, items, nota, total, creado, actualizado)
+  values (n.id, t.id, coalesce(nullif(t.nombre, ''), 'Mesa'), v_num, p_op, v_mem, v_items,
+    nullif(left(btrim(coalesce(p_nota, '')), 140), ''), v_total, public._ahora(), public._ahora())
+  on conflict (negocio_id, op_id) do nothing
+  returning * into r;
+  if r.id is null then
+    select token into v_existente from public.pedidos where negocio_id = n.id and op_id = p_op;
+    return json_build_object('token', v_existente, 'repetido', true);
+  end if;
+  return json_build_object('token', r.token, 'numero', r.numero, 'mesa', r.mesa, 'total', r.total);
+end $$;
+
+-- El cliente mira cómo va su pedido (con SU token). Sin datos de nadie más.
+create or replace function public.pedido_estado(p_slug text, p_token text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object('numero', d.numero, 'mesa', d.mesa, 'estado', d.estado, 'motivo', d.motivo, 'cobrado', d.cobrado,
+    'items', (select json_agg(json_build_object('nombre', i->>'nombre', 'cantidad', (i->>'cantidad')::int, 'nota', i->>'nota'))
+              from jsonb_array_elements(d.items) i),
+    'nota', d.nota, 'total', d.total, 'club', d.membresia_id is not null,
+    'hora', to_char(d.creado at time zone 'America/Bogota', 'FMHH12:MI') ||
+      case when extract(hour from d.creado at time zone 'America/Bogota') < 12 then ' a. m.' else ' p. m.' end)
+  from public.pedidos d join public.negocios n on n.id = d.negocio_id
+  where d.token = p_token and n.slug = lower(trim(p_slug))
+$$;
+
+-- Caja: los pedidos de hoy (y los que sigan abiertos de antes), los nuevos primero
+create or replace function public.caja_pedidos(p_sesion text)
+returns json language plpgsql stable security definer set search_path = public as $$
+declare v_negocio uuid := public._sesion_valida(p_sesion);
+begin
+  if v_negocio is null then return json_build_object('error', 'sesion'); end if;
+  return json_build_object('pedidos', coalesce((select json_agg(json_build_object('id', d.id, 'numero', d.numero, 'mesa', d.mesa,
+      'items', d.items, 'nota', d.nota, 'total', d.total, 'estado', d.estado, 'motivo', d.motivo, 'cobrado', d.cobrado,
+      'club', d.membresia_id is not null, 'hora', to_char(d.creado at time zone 'America/Bogota', 'FMHH12:MI') ||
+        case when extract(hour from d.creado at time zone 'America/Bogota') < 12 then ' a. m.' else ' p. m.' end,
+      'minutos', floor(extract(epoch from (public._ahora() - d.creado)) / 60)::int)
+      order by case d.estado when 'nuevo' then 0 when 'aceptado' then 1 when 'listo' then 2 when 'entregado' then 3 else 4 end, d.creado)
+    from public.pedidos d where d.negocio_id = v_negocio
+      and ((d.creado at time zone 'America/Bogota')::date = (public._ahora() at time zone 'America/Bogota')::date
+           or (d.estado in ('nuevo', 'aceptado', 'listo') and d.creado > public._ahora() - interval '24 hours'))), '[]'::json));
+end $$;
+
+-- Caja: mover el pedido. Solo hacia adelante: nuevo → aceptado → listo → entregado; cancelar antes de entregar.
+create or replace function public.caja_pedido_estado(p_sesion text, p_pedido uuid, p_estado text, p_motivo text default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare v_negocio uuid := public._sesion_valida(p_sesion); d public.pedidos;
+begin
+  if v_negocio is null then return json_build_object('error', 'sesion'); end if;
+  select * into d from public.pedidos where id = p_pedido and negocio_id = v_negocio;
+  if d.id is null then return json_build_object('error', 'pedido'); end if;
+  if not ((d.estado = 'nuevo' and p_estado in ('aceptado', 'cancelado'))
+       or (d.estado = 'aceptado' and p_estado in ('listo', 'cancelado'))
+       or (d.estado = 'listo' and p_estado in ('entregado', 'cancelado'))) then
+    return json_build_object('error', 'estado');
+  end if;
+  update public.pedidos set estado = p_estado, actualizado = public._ahora(),
+    motivo = case when p_estado = 'cancelado' then coalesce(nullif(left(btrim(coalesce(p_motivo, '')), 80), ''), 'El restaurante no pudo atenderlo') else motivo end
+  where id = d.id;
+  return json_build_object('ok', true);
+end $$;
+
+-- Caja: "Cobrado" (se cobró en la caja de siempre). Si el cliente es del Club, suma su visita una sola vez.
+create or replace function public.caja_pedido_cobrar(p_sesion text, p_pedido uuid)
+returns json language plpgsql security definer set search_path = public as $$
+declare v_negocio uuid := public._sesion_valida(p_sesion); d public.pedidos; v_token text; v_visita json;
+begin
+  if v_negocio is null then return json_build_object('error', 'sesion'); end if;
+  select * into d from public.pedidos where id = p_pedido and negocio_id = v_negocio;
+  if d.id is null then return json_build_object('error', 'pedido'); end if;
+  if d.estado not in ('aceptado', 'listo', 'entregado') then return json_build_object('error', 'estado'); end if;
+  if d.cobrado then return json_build_object('ok', true, 'ya', true); end if;
+  update public.pedidos set cobrado = true, actualizado = public._ahora() where id = d.id;
+  if d.membresia_id is not null then
+    select token into v_token from public.membresias where id = d.membresia_id;
+    v_visita := public._sumar_visita(v_negocio, v_token, md5('pedido-' || d.id::text)::uuid, least(d.total, 2147483647)::int);
+  end if;
+  return json_build_object('ok', true, 'visita', v_visita);
+end $$;
+
+-- Panel del dueño: resumen del día (los pedidos se atienden en la caja, no aquí)
+create or replace function public.panel_pedidos_resumen(p_negocio uuid)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not (public.es_admin() or public.es_mi_negocio(p_negocio)) then raise exception 'no autorizado'; end if;
+  return (select json_build_object('hoy', count(*), 'cancelados', count(*) filter (where estado = 'cancelado'),
+      'total', coalesce(sum(total) filter (where estado <> 'cancelado'), 0))
+    from public.pedidos where negocio_id = p_negocio
+      and (creado at time zone 'America/Bogota')::date = (public._ahora() at time zone 'America/Bogota')::date);
+end $$;
+
+grant execute on function public.pedido_enviar(text, text, uuid, jsonb, text, uuid, text) to anon, authenticated;
+grant execute on function public.pedido_estado(text, text) to anon, authenticated;
+grant execute on function public.caja_pedidos(text) to anon, authenticated;
+grant execute on function public.caja_pedido_estado(text, uuid, text, text) to anon, authenticated;
+grant execute on function public.caja_pedido_cobrar(text, uuid) to anon, authenticated;
+revoke execute on function public.panel_pedidos_resumen(uuid) from public, anon;
+grant execute on function public.panel_pedidos_resumen(uuid) to authenticated;

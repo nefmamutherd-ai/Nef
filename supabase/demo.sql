@@ -341,3 +341,7 @@ where id in ('d0000000-0000-4000-8000-00000000b302', 'd0000000-0000-4000-8000-00
 update public.negocios set historia = 'Café Luna empezó en 2016 con una sola cafetera y la receta de pan de la abuela Rosa. Hoy tostamos nuestro propio café de Huila y horneamos todo aquí mismo, cada mañana. Si vienes seguido, ya sabes: tu tinto de siempre te espera.',
   historia_foto = '/assets/demo/cafe-filtrado.webp'
 where id = 'd0000000-0000-4000-8000-0000000000c1' and historia is null;
+
+-- Pedidos desde la mesa (02/12/2026): servicio prendido en Café Luna para mostrarlo (Mesa 4 = punto democafe)
+update public.negocios set servicios = servicios || '{"pedidos": true}'::jsonb
+where id = 'd0000000-0000-4000-8000-0000000000c1' and not coalesce((servicios->>'pedidos')::boolean, false);

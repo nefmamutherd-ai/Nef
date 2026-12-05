@@ -99,5 +99,6 @@ pago en línea) se decide con clientes reales.
 - **Precio aprobado:** extra de **+$35.000 al mes** sobre el plan de restaurante; sin costo extra de instalación (usa
   los chips de las mesas). Costo real para Nef: ≈ $2.000–$5.000 al mes por restaurante (consultas en vivo).
 - **Pendiente:** (1) si Los Fuertes entra con piloto gratis de 2 meses (propuesto); (2) preguntarles con qué programa
-  facturan y si el mesero escribe ahí cada pedido; (3) el "dale" de Jacobo para construir (≈ 5 a 7 días).
+  facturan y si el mesero escribe ahí cada pedido.
+- **CONSTRUIDO el 02/12/2026** ("dale" de Jacobo): ver `docs/DECISIONES.md` (entrada "Pedidos desde la mesa: construido").
 - Si se construye, cambiar el FAQ de la landing ("¿Mis clientes pueden pedir desde la mesa? No…").

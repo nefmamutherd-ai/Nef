@@ -18,6 +18,16 @@ export async function onRequestGet({ params, request, env }) {
   const nombre = esc(n.nombre);
   // Turnos en vivo (barberías y lavaderos, 28/11/2026): el empleado pasa cada turno a la siguiente etapa (caja-turnos.js)
   const tz = paquete(n.sector).turnos;
+  // Pedidos desde la mesa (02/12/2026, provisional hasta Tino Restaurante): la caja los recibe, acepta y marca cobrados
+  const conPedidos = !!(paquete(n.sector).pedidos && n.servicios && n.servicios.pedidos);
+  const pedidos = conPedidos ? `<div class="pt-fondo" hidden></div>
+  <div class="pt-hoja" id="hoja-pedidos" role="dialog" aria-label="Pedidos de las mesas" hidden>
+    <h2>Pedidos de las mesas</h2>
+    <p class="pt-ayuda-caja">Acepta cada pedido antes de pasarlo a cocina. Se cobra en tu caja de siempre; "Cobrado" suma las monedas si es del club.</p>
+    <div id="lista-pedidos"></div>
+    <button type="button" class="pt-link" data-cerrar>Cerrar</button>
+  </div>
+  <script type="module" src="/assets/caja-pedidos.js"></script>` : '';
   const turnos = tz ? `<div class="pt-fondo" hidden></div>
   <div class="pt-hoja" id="hoja-turnos" role="dialog" aria-label="Turnos de hoy" data-etapas="${esc(JSON.stringify(tz.etapas))}" hidden>
     <h2>Turnos de hoy</h2>
@@ -53,6 +63,7 @@ export async function onRequestGet({ params, request, env }) {
     </div>
     <button type="button" class="pt-escanear" id="cobrar-qr" hidden>${icono('qr')}Cobrar con QR</button>
     ${tz ? `<button type="button" class="pt-escanear pt-turnos-btn" id="turnos-btn">${icono('reloj')}Turnos de hoy</button>` : ''}
+    ${conPedidos ? `<button type="button" class="pt-escanear pt-pedidos-btn" id="pedidos-btn">${icono('carta')}Pedidos de las mesas<b class="pt-insignia" id="pedidos-nuevos" hidden></b></button>` : ''}
     <button type="button" class="pt-escanear" id="modo-rapido">${icono('racha')}Modo rápido (hora pico)</button>
     <div class="pt-vacio" id="buscar-vacio" hidden></div>
 
@@ -119,6 +130,7 @@ export async function onRequestGet({ params, request, env }) {
     <button type="button" class="pt-link" data-cerrar>Cerrar</button>
   </div>
   ${turnos}
+  ${pedidos}
   <div class="pt-toast" id="toast" role="status"></div>
 </main>
 <script type="module" src="/assets/caja.js"></script>

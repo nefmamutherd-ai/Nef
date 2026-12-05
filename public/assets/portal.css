@@ -443,7 +443,8 @@ body.pt { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.
   30% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -34px) scale(1); } }
 /* Onda dorada al terminar de contar */
 .pt-onda { position: absolute; inset: 0; border-radius: 50%; z-index: 0; pointer-events: none; border: 6px solid var(--oro); animation: pt-expande .8s cubic-bezier(.2, .8, .2, 1) forwards; }
-@keyframes pt-expande { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.28); } }
+/* Crece poco hacia los lados (02/12/2026: con 1.28 se salía de la pantalla y la página se corría de lado) */
+@keyframes pt-expande { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.08, 1.28); } }
 /* Camino: la bienvenida como tramo fantasma y la siguiente parada que llama */
 .pt-pista { overflow: visible; }
 .pt-pista i { position: absolute; left: 0; top: 0; }
@@ -1837,3 +1838,65 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 /* Juego de saltar (30/11/2026): el lienzo ocupa el campo; mientras se juega, el campo se queda con el dedo */
 .pt-juego-lienzo { position: absolute; inset: 0; display: block; }
 .pt-juego-campo.jugando { touch-action: none; cursor: pointer; }
+
+/* ── Pedidos desde la mesa (02/12/2026, provisional hasta Tino Restaurante) ── */
+#pedido-zona { display: contents; } /* sin caja propia: la animación de entrada no mueve la barra ni las hojas */
+.pt-agregar { display: grid; gap: 10px; margin: 6px 0 4px; }
+.pt-agregar[hidden] { display: none; }
+.pt-agregar input, .pt-pedido-cancelar input { width: 100%; min-height: 46px; padding: 0 14px; border-radius: var(--r-medio, 14px); border: 1.5px solid var(--linea); background: var(--tarjeta); color: var(--tinta); font: 15px var(--sans); }
+.pt-cant { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.pt-cant button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--linea); background: var(--tarjeta); color: var(--tinta); font: 700 20px/1 var(--sans); cursor: pointer; }
+.pt-cant span { min-width: 26px; text-align: center; font: 800 17px var(--sans); font-variant-numeric: tabular-nums; }
+.pt-cant.grande { justify-self: center; }
+.pt-cant.grande button { width: 46px; height: 46px; font-size: 24px; }
+.pt-cant.grande span { min-width: 40px; font-size: 22px; }
+.pt-pedido-barra { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 9; transform: translateX(-50%); width: min(calc(100% - 28px), 452px);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--marca); color: var(--sobre-marca); box-shadow: 0 14px 30px -12px color-mix(in srgb, var(--marca) 70%, black); animation: pt-barra-entra .3s cubic-bezier(.2, .8, .2, 1); }
+.pt-pedido-barra[hidden] { display: none; }
+.pt-pedido-barra span { display: grid; text-align: left; }
+.pt-pedido-barra b { font: 800 16px var(--sans); }
+.pt-pedido-barra small { font: 600 13px var(--sans); opacity: .85; }
+.pt-pedido-barra strong { font: 800 18px var(--sans); font-variant-numeric: tabular-nums; }
+@keyframes pt-barra-entra { from { transform: translate(-50%, 30px); opacity: 0; } }
+.pt-pedido-ver { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; font: 700 15px var(--sans); color: var(--marca); }
+.pt-pedido-ver[hidden] { display: none; }
+.pt-pedido-ver svg { width: 18px; height: 18px; }
+.pt-pedido-lista, .pt-pedido-items { list-style: none; margin: 0 0 12px; padding: 0; display: grid; }
+.pt-pedido-lista li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.pt-pedido-lista li div { display: grid; min-width: 0; }
+.pt-pedido-lista b, .pt-pedido-items b { font: 700 16px var(--sans); }
+.pt-pedido-lista small, .pt-pedido-items small { font-size: 13px; color: var(--tinta-2); }
+.pt-pedido-items li { display: grid; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.pt-pedido-items li.nota { font-size: 14px; color: var(--tinta-2); border: 0; }
+.pt-pedido-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 6px 0 12px; font-size: 15px; color: var(--tinta-2); }
+.pt-pedido-total b { font: 800 22px var(--sans); color: var(--tinta); font-variant-numeric: tabular-nums; }
+.pt-pedido-paga { font-size: 14px; text-align: center; }
+.pt-pedido-sinmesa { margin: 18px 0 0; padding: 14px 16px; border-radius: var(--r-medio, 14px); background: var(--papel-hondo); font-size: 14px; line-height: 1.45; color: var(--tinta-2); text-align: center; }
+.pt-pedido-ficha b { font-size: 34px; margin: 10px 0 4px; }
+.pt-pedido .pt-accion { margin-top: 6px; }
+/* Caja */
+.pt-pedidos-btn { position: relative; }
+.pt-insignia { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 99px; background: #FF2D55; color: #fff; font: 800 14px/26px var(--sans); text-align: center;
+  box-shadow: 0 0 0 3px var(--papel); animation: pt-punto-late 1.4s ease-in-out infinite; }
+.pt-insignia[hidden] { display: none; }
+.pt-pedido-caja { margin: 0 0 12px; padding: 14px; border-radius: var(--r-grande, 18px); background: var(--tarjeta); box-shadow: inset 0 0 0 1.5px var(--linea); }
+.pt-pedido-caja.nuevo { box-shadow: inset 0 0 0 2.5px var(--marca), 0 10px 22px -16px var(--marca); }
+.pt-pedido-caja.cancelado, .pt-pedido-caja.entregado.cobrado { opacity: .55; }
+.pt-pedido-cab { display: grid; gap: 2px; margin-bottom: 6px; }
+.pt-pedido-cab b { font: 800 19px var(--sans); }
+.pt-pedido-cab small { font-size: 13px; color: var(--tinta-2); }
+.pt-pedido-caja ul { list-style: none; margin: 0; padding: 0; }
+.pt-pedido-caja li { display: grid; padding: 6px 0; border-bottom: 1px dashed var(--linea); }
+.pt-pedido-caja li small { color: var(--tinta-2); }
+.pt-pedido-nota { margin: 8px 0 0; font-size: 14px; color: var(--tinta-2); }
+.pt-pedido-caja .pt-dos { margin-top: 8px; }
+.pt-pedido-caja .pt-dos:has(> :only-child) { grid-template-columns: 1fr; }
+.pt-pedido-cancelar { display: grid; gap: 8px; margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .pt-pedido-barra, .pt-insignia { animation: none; } }
+/* Los avisos flotantes nunca bloquean toques (02/12/2026: tapaban la barra "Tu pedido" aun después de desaparecer) */
+.pt-toast { pointer-events: none; }
+#pedido-zona .pt-toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+/* El club nunca se corre de lado por una animación que se salga (onda, monedas que caen) */
+#club { overflow-x: clip; }
