@@ -1914,3 +1914,4 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .pt-mesa-grupo .pt-pedido-caja:last-child { margin-bottom: 0; }
 .pt-pedidos-hechos { margin-top: 10px; }
 .pt-pedidos-hechos summary { cursor: pointer; padding: 10px 2px; font: 700 15px var(--sans); color: var(--tinta-2); }
+.pt-elige[hidden] { display: none; }

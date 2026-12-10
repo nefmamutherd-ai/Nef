@@ -87,9 +87,9 @@ nav .entrar:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hero .flota.f3 { right: 3%; bottom: 22px; width: 92px; height: 92px; animation-delay: -4s; }
 @keyframes flota { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-12px) rotate(4deg); } }
 /* Cada burbuja cambia con la pantalla del teléfono: comida mientras se ve el café, máquinas mientras se ve el gimnasio (s. 8-12 y 16-20) */
-.hero .flota img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero .flota img.gym { object-fit: contain; padding: 10%; background: var(--blanco); opacity: 0; animation: burbuja-gym 20s infinite; }
-@keyframes burbuja-gym { 0%, 38% { opacity: 0; transform: scale(.85); } 41%, 58% { opacity: 1; transform: none; } 61%, 78% { opacity: 0; transform: scale(.85); } 81%, 98% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.hero .flota img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: pantalla 20s infinite; animation-delay: calc(var(--k) * 2.5s); }
+/* Las burbujas cambian junto con el celular (10/12/2026): comida, máquinas, cortes o motos según la demo */
+.hero .flota img.o { object-fit: contain; padding: 10%; background: var(--blanco); }
 .etiqueta-nuevo { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: var(--mandarina); color: var(--tinta); font-size: 12px; font-weight: 800; letter-spacing: .04em; vertical-align: middle; }
 .nicho.pronto { background: var(--arena); }
 .nicho.pronto p { margin-top: 10px; color: var(--texto-2); line-height: 1.5; }
@@ -305,6 +305,12 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
   .demos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .planes { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .pr-panel, .pr-extras, .fundadores, .pr-garantias { max-width: 860px; }
+  /* Centrado en computador (10/12/2026) */
+  #precios > .et, #precios > .t1, #precios > .lead-sec { text-align: center; margin-inline: auto; }
+  #precios .pr-nichos { display: flex; width: fit-content; margin-inline: auto; justify-content: center; }
+  #precios .pr-panel { margin-inline: auto; }
+  #precios .pr-otro { text-align: center; }
+  #precios .pr-garantias { justify-content: center; margin-inline: auto; }
   .pr-panel { padding: 24px; }
   .vitrina { grid-template-columns: 1.15fr 1fr; align-items: start; }
   .vt.fila { padding: 20px; }
@@ -403,15 +409,15 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
 .paso:hover .cap img { transform: translateY(-6px) rotate(-1deg); }
 /* Los pasos alternan café y gimnasio (Nef no es solo para cafés), los tres a la vez y con su etiqueta */
 .paso .cap { position: relative; padding-top: 52px; }
-.paso .cap img.g { position: absolute; top: 52px; left: 50%; margin-left: calc(min(62%, 220px) / -2); }
-.paso .cap img.g, .paso .cap .cap-rubro .g { opacity: 0; animation: cap-g 10s 3s infinite; }
-.paso .cap .cap-rubro b:not(.g) { animation: cap-c 10s 3s infinite; }
+/* "Cómo funciona" pasa por 5 negocios (10/12/2026): café, restaurante, gimnasio, barbería y lavadero, 3 s cada uno */
+.paso .cap.cap-5 img { opacity: 0; animation: cap-rubro 15s infinite; animation-delay: calc(var(--k) * 3s); }
+.paso .cap.cap-5 img + img { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); }
+.paso:hover .cap.cap-5 img + img { transform: translateX(-50%) translateY(-6px) rotate(-1deg); }
+.paso .cap.cap-5 .cap-rubro b { opacity: 0; animation: cap-rubro 15s infinite; animation-delay: calc(var(--k) * 3s); }
+@keyframes cap-rubro { 0% { opacity: 0; } 3%, 19% { opacity: 1; } 22%, 100% { opacity: 0; } }
 .paso .cap .cap-rubro { position: absolute; top: 16px; left: 0; right: 0; display: grid; justify-items: center; }
 .paso .cap .cap-rubro b { grid-area: 1 / 1; padding: 3px 12px; border-radius: 999px; background: var(--blanco); font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--tinta); }
-@keyframes cap-g { 0%, 44% { opacity: 0; } 50%, 94% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes cap-c { 0%, 44% { opacity: 1; } 50%, 94% { opacity: 0; } 100% { opacity: 1; } }
-@media (max-width: 760px) { .paso .cap img.g { margin-left: calc(min(70%, 230px) / -2); } }
-.kpi .num { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .kpi .num { font-variant-numeric: tabular-nums; }
 
 /* "Pruébalo desde tu celular" (10/12/2026, Jacobo: guiar la vista hacia la demo). La animación corre SIEMPRE, también con
    "reducir movimiento" (pedido explícito): es suave, pausada y sin destellos. Solo transform y opacity. */
@@ -455,9 +461,9 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     <!-- TODO(Jacobo): reemplazar por la foto real del sticker en una mesa (WebP, 1200×1400). Mientras tanto: la captura del portal. -->
     <div class="vis" aria-hidden="true">
       <div class="tel"><div class="pantallas"><img src="/assets/img/portal-cafe.webp" alt="" width="416" height="870" fetchpriority="high"><img src="/assets/img/portal-fuertes.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-gym.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-reps.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-barberia.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-lavadero.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/carta.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/plano-gym-3d.webp" alt="" width="416" height="870" loading="lazy"></div></div>
-      <span class="flota f1"><img src="/assets/demo/huevos-rancheros.webp" alt="" width="600" height="600" loading="lazy"><img class="gym" src="/assets/demo/gym/industrial/prensa-45.webp" alt="" width="240" height="240" loading="lazy"></span>
-      <span class="flota f2"><img src="/assets/demo/chocolate.webp" alt="" width="600" height="600" loading="lazy"><img class="gym" src="/assets/demo/gym/industrial/mancuernas.webp" alt="" width="240" height="240" loading="lazy"></span>
-      <span class="flota f3"><img src="/assets/demo/torta-chocolate.webp" alt="" width="600" height="600" loading="lazy"><img class="gym" src="/assets/demo/gym/industrial/jalon.webp" alt="" width="240" height="240" loading="lazy"></span>
+      <span class="flota f1"><img class="c" src="/assets/demo/huevos-rancheros.webp" alt="" style="--k:0" loading="lazy"><img class="c" src="/assets/demo/pasta.webp" alt="" style="--k:1" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/prensa-45.webp" alt="" style="--k:2" loading="lazy"><img class="o" src="/assets/demo/gym/neon/cruce-poleas.webp" alt="" style="--k:3" loading="lazy"><img class="c" src="/assets/demo/cortes/fade.svg" alt="" style="--k:4" loading="lazy"><img class="c" src="/assets/demo/lavadero/moto.svg" alt="" style="--k:5" loading="lazy"><img class="c" src="/assets/demo/capuchino.webp" alt="" style="--k:6" loading="lazy"><img class="o" src="/assets/demo/gym/neon/fondos.webp" alt="" style="--k:7" loading="lazy"></span>
+      <span class="flota f2"><img class="c" src="/assets/demo/chocolate.webp" alt="" style="--k:0" loading="lazy"><img class="c" src="/assets/demo/pizza.webp" alt="" style="--k:1" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/mancuernas.webp" alt="" style="--k:2" loading="lazy"><img class="o" src="/assets/demo/gym/neon/bici-spinning.webp" alt="" style="--k:3" loading="lazy"><img class="c" src="/assets/demo/cortes/pompadour.svg" alt="" style="--k:4" loading="lazy"><img class="c" src="/assets/demo/lavadero/espuma.svg" alt="" style="--k:5" loading="lazy"><img class="c" src="/assets/demo/croissant.webp" alt="" style="--k:6" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/press-pecho.webp" alt="" style="--k:7" loading="lazy"></span>
+      <span class="flota f3"><img class="c" src="/assets/demo/torta-chocolate.webp" alt="" style="--k:0" loading="lazy"><img class="c" src="/assets/demo/hamburguesa.webp" alt="" style="--k:1" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/jalon.webp" alt="" style="--k:2" loading="lazy"><img class="o" src="/assets/demo/gym/neon/remo.webp" alt="" style="--k:3" loading="lazy"><img class="c" src="/assets/demo/cortes/barba.svg" alt="" style="--k:4" loading="lazy"><img class="c" src="/assets/demo/lavadero/casco.svg" alt="" style="--k:5" loading="lazy"><img class="c" src="/assets/demo/tostada-aguacate.webp" alt="" style="--k:6" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/extension.webp" alt="" style="--k:7" loading="lazy"></span>
       <div class="punto"><span class="ondas"><i></i><i></i><i></i></span><svg class="ojo" viewBox="0 0 100 100" width="60" height="60" aria-hidden="true"><g class="globo"><circle cx="50" cy="50" r="42.32" fill="none" stroke="#FF6B35" stroke-width="7.36"/><g class="mira"><circle class="pupila" cx="50" cy="50" r="18.86" fill="#FF6B35"/></g></g></svg></div>
     </div>
   </header>
@@ -531,11 +537,11 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     <h2 class="t1">Tres pasos. Ninguno es descargar una app.</h2>
     <div class="pasos">
       <div class="paso"><div class="n">1</div><h3>Acerca el celular</h3><p>Al punto de la mesa, la recepción o la máquina. Si no tiene NFC, escanea el QR que está al lado.</p>
-        <div class="cap"><span class="cap-rubro" aria-hidden="true"><b>En un café</b><b class="g">En un gimnasio</b></span><img src="/assets/img/portal-cafe.webp" alt="Portal de un café: tres botones grandes" width="416" height="870" loading="lazy"><img class="g" src="/assets/img/portal-gym.webp" alt="Portal de un gimnasio: clases, entrenamientos y reseña" width="416" height="870" loading="lazy"></div></div>
+        <div class="cap cap-5"><span class="cap-rubro" aria-hidden="true"><b style="--k:0">En un café</b><b style="--k:1">En un restaurante</b><b style="--k:2">En un gimnasio</b><b style="--k:3">En una barbería</b><b style="--k:4">En un lavadero</b></span><img src="/assets/img/portal-cafe.webp" alt="Portal de un café: tres botones grandes" width="416" height="870" loading="lazy" style="--k:0"><img src="/assets/img/portal-fuertes.webp" alt="Portal de un restaurante" width="416" height="870" loading="lazy" style="--k:1"><img src="/assets/img/portal-gym.webp" alt="Portal de un gimnasio" width="416" height="870" loading="lazy" style="--k:2"><img src="/assets/img/portal-barberia.webp" alt="Portal de una barbería" width="416" height="870" loading="lazy" style="--k:3"><img src="/assets/img/portal-lavadero.webp" alt="Portal de un lavadero de motos" width="416" height="870" loading="lazy" style="--k:4"></div></div>
       <div class="paso"><div class="n">2</div><h3>Ve tu portal</h3><p>Tu carta, tus clases, sus monedas. Tres botones grandes y nada que buscar.</p>
-        <div class="cap"><span class="cap-rubro" aria-hidden="true"><b>En un café</b><b class="g">En un gimnasio</b></span><img src="/assets/img/carta.webp" alt="Carta de un café con precios y fotos" width="416" height="870" loading="lazy"><img class="g" src="/assets/img/clases-gym.webp" alt="Clases de la semana de un gimnasio" width="416" height="870" loading="lazy"></div></div>
+        <div class="cap cap-5"><span class="cap-rubro" aria-hidden="true"><b style="--k:0">En un café</b><b style="--k:1">En un restaurante</b><b style="--k:2">En un gimnasio</b><b style="--k:3">En una barbería</b><b style="--k:4">En un lavadero</b></span><img src="/assets/img/carta.webp" alt="Carta de un café con precios y fotos" width="416" height="870" loading="lazy" style="--k:0"><img src="/assets/img/carta-fuertes.webp" alt="Carta de un restaurante" width="416" height="870" loading="lazy" style="--k:1"><img src="/assets/img/clases-gym.webp" alt="Clases de la semana de un gimnasio" width="416" height="870" loading="lazy" style="--k:2"><img src="/assets/img/cortes-barberia.webp" alt="Cortes y precios de una barbería" width="416" height="870" loading="lazy" style="--k:3"><img src="/assets/img/servicios-lavadero.webp" alt="Servicios y precios de un lavadero" width="416" height="870" loading="lazy" style="--k:4"></div></div>
       <div class="paso"><div class="n">3</div><h3>Vuelve</h3><p>Cada visita suma monedas. Y si deja de venir, te avisamos para que le escribas.</p>
-        <div class="cap"><span class="cap-rubro" aria-hidden="true"><b>En un café</b><b class="g">En un gimnasio</b></span><img src="/assets/img/monedas.webp" alt="Tarjeta de monedas del cliente" width="416" height="870" loading="lazy"><img class="g" src="/assets/img/monedas-gym.webp" alt="Tarjeta de monedas de un socio del gimnasio" width="416" height="870" loading="lazy"></div></div>
+        <div class="cap cap-5"><span class="cap-rubro" aria-hidden="true"><b style="--k:0">En un café</b><b style="--k:1">En un restaurante</b><b style="--k:2">En un gimnasio</b><b style="--k:3">En una barbería</b><b style="--k:4">En un lavadero</b></span><img src="/assets/img/monedas.webp" alt="Tarjeta de monedas del cliente" width="416" height="870" loading="lazy" style="--k:0"><img src="/assets/img/club-fuertes.webp" alt="Club de un restaurante" width="416" height="870" loading="lazy" style="--k:1"><img src="/assets/img/monedas-gym.webp" alt="Monedas por entrenar en un gimnasio" width="416" height="870" loading="lazy" style="--k:2"><img src="/assets/img/turno-barberia.webp" alt="Turno en vivo en una barbería" width="416" height="870" loading="lazy" style="--k:3"><img src="/assets/img/turno-lavadero.webp" alt="¿Cómo va mi moto? en un lavadero" width="416" height="870" loading="lazy" style="--k:4"></div></div>
     </div>
   </section>
 
