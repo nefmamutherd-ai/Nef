@@ -224,8 +224,8 @@ on conflict (id) do nothing;
 -- Se entra por /n/demo-reps. Los productos y premios son copia de Forja Gym con ids fijos (md5), así es idempotente.
 insert into public.negocios (id, empresa_id, slug, nombre, descripcion, color, sector, servicios, ubicacion_etiqueta,
   resena_url, whatsapp, bienvenida, monedas_por_visita)
-values ('d0000000-0000-4000-8000-0000000000a3', 'd0000000-0000-4000-8000-000000000001', 'demo-reps', 'REPS',
-  'Demostración de Nef para REPS', '#c61b98', 'gimnasio', '{"base":true,"catalogo":true,"club":true,"estudio":true}',
+values ('d0000000-0000-4000-8000-0000000000a3', 'd0000000-0000-4000-8000-000000000001', 'demo-reps', 'GREPS',
+  'Demostración de Nef: gimnasio GREPS', '#c61b98', 'gimnasio', '{"base":true,"catalogo":true,"club":true,"estudio":true}',
   'Bogotá', 'https://www.google.com/maps', '3224731560', 50, 10)
 on conflict (id) do update set slug = excluded.slug, nombre = excluded.nombre, descripcion = excluded.descripcion,
   color = excluded.color, servicios = excluded.servicios, ubicacion_etiqueta = excluded.ubicacion_etiqueta, activo = true;
@@ -267,7 +267,7 @@ update public.productos set modelo_url = replace(modelo_url, '/gym/industrial/',
   foto_url = replace(foto_url, '/gym/industrial/', '/gym/neon/')
 where negocio_id = 'd0000000-0000-4000-8000-0000000000a3' and modelo_url like '%/gym/industrial/%';
 insert into public.premios (id, negocio_id, nombre, valor_pesos, orden)
-select md5('reps-' || p.id::text)::uuid, 'd0000000-0000-4000-8000-0000000000a3', replace(p.nombre, 'Forja', 'REPS'), p.valor_pesos, p.orden
+select md5('reps-' || p.id::text)::uuid, 'd0000000-0000-4000-8000-0000000000a3', replace(p.nombre, 'Forja', 'GREPS'), p.valor_pesos, p.orden
 from public.premios p where p.negocio_id = 'd0000000-0000-4000-8000-0000000000a2'
 on conflict (id) do nothing;
 insert into public.tags (id, codigo, negocio_id, nombre, destino, producto_id) values
@@ -345,3 +345,8 @@ where id = 'd0000000-0000-4000-8000-0000000000c1' and historia is null;
 -- Pedidos desde la mesa (02/12/2026): servicio prendido en Café Luna para mostrarlo (Mesa 4 = punto democafe)
 update public.negocios set servicios = servicios || '{"pedidos": true}'::jsonb
 where id = 'd0000000-0000-4000-8000-0000000000c1' and not coalesce((servicios->>'pedidos')::boolean, false);
+
+-- GREPS (10/12/2026, Jacobo: por derechos de autor la demo ya no usa el nombre REPS). Los premios copiados antes
+-- quedaron con "REPS" en el nombre: se corrigen (idempotente).
+update public.premios set nombre = replace(nombre, 'REPS', 'GREPS')
+where negocio_id = 'd0000000-0000-4000-8000-0000000000a3' and nombre like '%REPS%' and nombre not like '%GREPS%';
