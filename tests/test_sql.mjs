@@ -1107,6 +1107,13 @@ await caso('turnos en vivo (barbería y lavadero): tomar turno, ver la fila, la 
   assert.equal(e.etapa, 0); assert.equal(e.etapas, 2); assert.equal(e.delante, 3, 'van 3 en la fila antes (a 1 ya le toca)'); assert.equal(e.club, false);
   assert.equal((await q(`select turno_estado('demo-lavadero', $1) r`, [t.token]))[0].r, null, 'el token de otro negocio no sirve');
   assert.equal((await q(`select turno_tomar('demo-cafe', 'x', 'y') r`))[0].r.error, 'negocio', 'un café no toma turnos');
+  // Nichos nuevos (10/12/2026): la veterinaria toma turnos de 3 etapas; el salón de belleza no maneja fila
+  const tv = (await q(`select turno_tomar('demo-veterinaria', 'Laura', 'Luna, gata') r`))[0].r;
+  assert.ok(tv.token, 'la veterinaria toma turnos');
+  assert.equal((await q(`select turno_estado('demo-veterinaria', $1) r`, [tv.token]))[0].r.etapas, 3, 'En la sala → En consulta → Lista');
+  assert.equal((await q(`select turno_tomar('demo-belleza', 'x', 'y') r`))[0].r.error, 'negocio', 'el salón de belleza no maneja fila (citas por WhatsApp)');
+  assert.equal((await q(`select carta_publica('demo-belleza') r`))[0].r.categorias.length, 3, 'el salón trae sus diseños y servicios');
+  assert.equal((await q(`select negocio_publico('demo-veterinaria') r`))[0].r.tema, 'veterinaria');
   assert.equal((await q(`select caja_turnos('sesion-falsa') r`))[0].r.error, 'sesion', 'sin PIN no se ven los turnos');
   const s = (await q(`select caja_entrar('demo-barberia', '1234') r`))[0].r.sesion;
   const lista = (await q(`select caja_turnos($1) r`, [s]))[0].r;

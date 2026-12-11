@@ -86,3 +86,77 @@ insert into public.turnos (negocio_id, numero, nombre, detalle, etapa, token, cr
   ('d0000000-0000-4000-8000-0000000000e1', 1, 'Diego', 'ABC12D', 2, 'demoe11' || md5('demo-lavadero' || 0), public._ahora() - interval '36 minutes', public._ahora()),
   ('d0000000-0000-4000-8000-0000000000e1', 2, 'Laura', 'XYZ98E', 1, 'demoe12' || md5('demo-lavadero' || 1), public._ahora() - interval '24 minutes', public._ahora()),
   ('d0000000-0000-4000-8000-0000000000e1', 3, null, 'KLM34F', 0, 'demoe13' || md5('demo-lavadero' || 2), public._ahora() - interval '12 minutes', public._ahora());
+
+-- ---------- Veterinaria Huellitas ----------
+insert into public.negocios (id, empresa_id, slug, nombre, descripcion, color, sector, servicios, ubicacion_etiqueta,
+  resena_url, whatsapp, moneda_plural, moneda_singular, bienvenida, monedas_por_visita, tema)
+values ('d0000000-0000-4000-8000-0000000000f2', 'd0000000-0000-4000-8000-000000000001', 'demo-veterinaria', 'Veterinaria Huellitas', 'Clínica de mascotas · demostración', '#F2765A', 'veterinaria',
+  '{"base":true,"catalogo":true,"club":true,"estudio":false}', 'Cedritos', 'https://www.google.com/maps', '3224731560',
+  'monedas', 'moneda', 50, 50, 'veterinaria')
+on conflict (id) do update set slug = excluded.slug, nombre = excluded.nombre, descripcion = excluded.descripcion, color = excluded.color,
+  sector = excluded.sector, servicios = excluded.servicios, ubicacion_etiqueta = excluded.ubicacion_etiqueta, tema = excluded.tema, activo = true;
+update public.negocios set pin_caja_hash = extensions.crypt('1234', extensions.gen_salt('bf')) where id = 'd0000000-0000-4000-8000-0000000000f2' and pin_caja_hash is null;
+insert into public.tags (id, codigo, negocio_id, nombre) values ('d0000000-0000-4000-8000-0000f2600001', 'demoveterinaria', 'd0000000-0000-4000-8000-0000000000f2', 'Recepción') on conflict (id) do nothing;
+insert into public.categorias (id, negocio_id, nombre, orden) values
+  ('d0000000-0000-4000-8000-0000f2200001', 'd0000000-0000-4000-8000-0000000000f2', 'Consulta y salud', 1),
+  ('d0000000-0000-4000-8000-0000f2200002', 'd0000000-0000-4000-8000-0000000000f2', 'Baño y peluquería', 2),
+  ('d0000000-0000-4000-8000-0000f2200003', 'd0000000-0000-4000-8000-0000000000f2', 'Tienda', 3)
+on conflict (id) do update set nombre = excluded.nombre, orden = excluded.orden;
+insert into public.productos (id, negocio_id, categoria_id, tipo, nombre, descripcion, precio, etiquetas, destacado, agotado, orden, foto_url) values
+  ('d0000000-0000-4000-8000-0000f2100001', 'd0000000-0000-4000-8000-0000000000f2', 'd0000000-0000-4000-8000-0000f2200001', 'servicio', 'Consulta general', 'Revisión completa, peso y recomendaciones. Con cita o por turno.', 45000, '{}', true, false, 1, '/assets/demo/veterinaria/consulta.svg'),
+  ('d0000000-0000-4000-8000-0000f2100002', 'd0000000-0000-4000-8000-0000000000f2', 'd0000000-0000-4000-8000-0000f2200001', 'servicio', 'Vacuna', 'Triple, rabia o la que le toque según su carné.', 38000, '{}', true, false, 2, '/assets/demo/veterinaria/vacuna.svg'),
+  ('d0000000-0000-4000-8000-0000f2100003', 'd0000000-0000-4000-8000-0000000000f2', 'd0000000-0000-4000-8000-0000f2200001', 'servicio', 'Desparasitación', 'Interna y externa, según su peso.', 25000, '{}', false, false, 3, '/assets/demo/veterinaria/desparasitacion.svg'),
+  ('d0000000-0000-4000-8000-0000f2100004', 'd0000000-0000-4000-8000-0000000000f2', 'd0000000-0000-4000-8000-0000f2200002', 'servicio', 'Baño medicado', 'Champú según su piel, secado y perfume suave.', 40000, '{}', true, false, 1, '/assets/demo/veterinaria/bano.svg'),
+  ('d0000000-0000-4000-8000-0000f2100005', 'd0000000-0000-4000-8000-0000000000f2', 'd0000000-0000-4000-8000-0000f2200002', 'servicio', 'Peluquería canina', 'Corte a tijera o máquina, uñas y oídos.', 55000, '{}', false, false, 2, '/assets/demo/veterinaria/peluqueria.svg'),
+  ('d0000000-0000-4000-8000-0000f2100006', 'd0000000-0000-4000-8000-0000000000f2', 'd0000000-0000-4000-8000-0000f2200003', 'servicio', 'Concentrado 2 kg', null, 48000, '{}', false, false, 1, null),
+  ('d0000000-0000-4000-8000-0000f2100007', 'd0000000-0000-4000-8000-0000000000f2', 'd0000000-0000-4000-8000-0000f2200003', 'servicio', 'Snacks dentales', null, 15000, '{}', false, false, 2, null),
+  ('d0000000-0000-4000-8000-0000f2100008', 'd0000000-0000-4000-8000-0000000000f2', 'd0000000-0000-4000-8000-0000f2200003', 'servicio', 'Collar antipulgas', null, 32000, '{}', false, false, 3, null)
+on conflict (id) do update set nombre = excluded.nombre, descripcion = excluded.descripcion, precio = excluded.precio, destacado = excluded.destacado,
+  orden = excluded.orden, foto_url = excluded.foto_url, categoria_id = excluded.categoria_id;
+insert into public.premios (id, negocio_id, nombre, valor_pesos, orden) values
+  ('d0000000-0000-4000-8000-0000f2300001', 'd0000000-0000-4000-8000-0000000000f2', 'Corte de uñas gratis', 10000, 1),
+  ('d0000000-0000-4000-8000-0000f2300002', 'd0000000-0000-4000-8000-0000000000f2', 'Desparasitación gratis', 25000, 2),
+  ('d0000000-0000-4000-8000-0000f2300003', 'd0000000-0000-4000-8000-0000000000f2', 'Un baño por cuenta de la casa', 40000, 3)
+on conflict (id) do nothing;
+-- Turnos de ejemplo de HOY (se renuevan en cada carga): así la caja y la fila se ven con movimiento
+delete from public.turnos where negocio_id = 'd0000000-0000-4000-8000-0000000000f2' and token like 'demo%';
+insert into public.turnos (negocio_id, numero, nombre, detalle, etapa, token, creado, actualizado) values
+  ('d0000000-0000-4000-8000-0000000000f2', 1, 'Toby', 'Vacuna', 2, 'demof21' || md5('demo-veterinaria' || 0), public._ahora() - interval '48 minutes', public._ahora()),
+  ('d0000000-0000-4000-8000-0000000000f2', 2, 'Luna', 'Consulta', 1, 'demof22' || md5('demo-veterinaria' || 1), public._ahora() - interval '36 minutes', public._ahora()),
+  ('d0000000-0000-4000-8000-0000000000f2', 3, 'Max', 'Baño', 0, 'demof23' || md5('demo-veterinaria' || 2), public._ahora() - interval '24 minutes', public._ahora()),
+  ('d0000000-0000-4000-8000-0000000000f2', 4, null, 'Consulta', 0, 'demof24' || md5('demo-veterinaria' || 3), public._ahora() - interval '12 minutes', public._ahora());
+
+-- ---------- Salón Canela ----------
+insert into public.negocios (id, empresa_id, slug, nombre, descripcion, color, sector, servicios, ubicacion_etiqueta,
+  resena_url, whatsapp, moneda_plural, moneda_singular, bienvenida, monedas_por_visita, tema)
+values ('d0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-000000000001', 'demo-belleza', 'Salón Canela', 'Uñas y belleza · demostración', '#C2185B', 'belleza',
+  '{"base":true,"catalogo":true,"club":true,"estudio":false}', 'Usaquén', 'https://www.google.com/maps', '3224731560',
+  'monedas', 'moneda', 50, 50, 'belleza')
+on conflict (id) do update set slug = excluded.slug, nombre = excluded.nombre, descripcion = excluded.descripcion, color = excluded.color,
+  sector = excluded.sector, servicios = excluded.servicios, ubicacion_etiqueta = excluded.ubicacion_etiqueta, tema = excluded.tema, activo = true;
+update public.negocios set pin_caja_hash = extensions.crypt('1234', extensions.gen_salt('bf')) where id = 'd0000000-0000-4000-8000-0000000000f3' and pin_caja_hash is null;
+insert into public.tags (id, codigo, negocio_id, nombre) values ('d0000000-0000-4000-8000-0000f3600001', 'demobelleza', 'd0000000-0000-4000-8000-0000000000f3', 'Puesto 2') on conflict (id) do nothing;
+insert into public.categorias (id, negocio_id, nombre, orden) values
+  ('d0000000-0000-4000-8000-0000f3200001', 'd0000000-0000-4000-8000-0000000000f3', 'Diseños de uñas', 1),
+  ('d0000000-0000-4000-8000-0000f3200002', 'd0000000-0000-4000-8000-0000000000f3', 'Manos y pies', 2),
+  ('d0000000-0000-4000-8000-0000f3200003', 'd0000000-0000-4000-8000-0000000000f3', 'Pestañas y cejas', 3)
+on conflict (id) do update set nombre = excluded.nombre, orden = excluded.orden;
+insert into public.productos (id, negocio_id, categoria_id, tipo, nombre, descripcion, precio, etiquetas, destacado, agotado, orden, foto_url) values
+  ('d0000000-0000-4000-8000-0000f3100001', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200001', 'servicio', 'Francesa', 'La clásica: base natural y punta blanca. Nunca falla.', 35000, '{}', true, false, 1, '/assets/demo/belleza/francesa.svg'),
+  ('d0000000-0000-4000-8000-0000f3100002', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200001', 'servicio', 'Nude elegante', 'Tono piel, brillo suave. Para todos los días.', 32000, '{}', false, false, 2, '/assets/demo/belleza/nude.svg'),
+  ('d0000000-0000-4000-8000-0000f3100003', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200001', 'servicio', 'Glitter', 'Brillo en todas las uñas o solo en una.', 40000, '{}', true, false, 3, '/assets/demo/belleza/glitter.svg'),
+  ('d0000000-0000-4000-8000-0000f3100004', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200001', 'servicio', 'Flores pintadas a mano', 'Florecitas sobre blanco, pintadas una por una.', 48000, '{}', false, false, 4, '/assets/demo/belleza/flores.svg'),
+  ('d0000000-0000-4000-8000-0000f3100005', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200001', 'servicio', 'Degradado', 'De rosa a lila, en semipermanente.', 45000, '{}', false, false, 5, '/assets/demo/belleza/ombre.svg'),
+  ('d0000000-0000-4000-8000-0000f3100006', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200001', 'servicio', 'Rojo clásico', 'Rojo intenso en semipermanente, dura tres semanas.', 33000, '{}', false, false, 6, '/assets/demo/belleza/rojo.svg'),
+  ('d0000000-0000-4000-8000-0000f3100007', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200002', 'servicio', 'Manicure tradicional', null, 22000, '{}', false, false, 1, null),
+  ('d0000000-0000-4000-8000-0000f3100008', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200002', 'servicio', 'Pedicure spa', 'Exfoliación, masaje y esmalte.', 38000, '{}', false, false, 2, null),
+  ('d0000000-0000-4000-8000-0000f3100009', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200002', 'servicio', 'Retiro de semipermanente', null, 12000, '{}', false, false, 3, null),
+  ('d0000000-0000-4000-8000-0000f3100010', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200003', 'servicio', 'Lifting de pestañas', null, 70000, '{}', false, false, 1, null),
+  ('d0000000-0000-4000-8000-0000f3100011', 'd0000000-0000-4000-8000-0000000000f3', 'd0000000-0000-4000-8000-0000f3200003', 'servicio', 'Diseño de cejas', null, 25000, '{}', false, false, 2, null)
+on conflict (id) do update set nombre = excluded.nombre, descripcion = excluded.descripcion, precio = excluded.precio, destacado = excluded.destacado,
+  orden = excluded.orden, foto_url = excluded.foto_url, categoria_id = excluded.categoria_id;
+insert into public.premios (id, negocio_id, nombre, valor_pesos, orden) values
+  ('d0000000-0000-4000-8000-0000f3300001', 'd0000000-0000-4000-8000-0000000000f3', 'Retiro de semipermanente gratis', 12000, 1),
+  ('d0000000-0000-4000-8000-0000f3300002', 'd0000000-0000-4000-8000-0000000000f3', 'Diseño de cejas gratis', 25000, 2),
+  ('d0000000-0000-4000-8000-0000f3300003', 'd0000000-0000-4000-8000-0000000000f3', 'Una manicure por cuenta de la casa', 32000, 3)
+on conflict (id) do nothing;

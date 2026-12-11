@@ -45,6 +45,14 @@ Negocios más pequeños que un restaurante (2 a 5 puestos, tiquete más bajo); l
 - Punto adicional $15.000. Estudio trimestral $150.000 (el primero gratis con el Plan Club).
 - Fundadores en estos nichos: sin definir todavía (no se anuncia).
 
+## Veterinarias y salones de uñas/belleza (10/12/2026, PROPUESTA de Claude: Jacobo debe confirmar)
+- **Veterinarias:** Plan Turnos $55.000/mes (portal, turno en vivo en la sala de espera, servicios con dibujos, reseña);
+  Plan Club $95.000/mes (+ monedas, "el baño de la sexta visita", juego mientras esperan, mascotas en riesgo). Instalación
+  $150.000 (hasta 5 puntos: recepción, consultorios y caja). Más que una barbería porque el tiquete es más alto.
+- **Salones de uñas y belleza:** Plan Portal $45.000/mes ("Elige tu diseño", cita por WhatsApp, reseña); Plan Club
+  $75.000/mes (+ "la sexta manicure", clientas en riesgo). Instalación $150.000 (hasta 5 puntos). Igual que barberías.
+- Punto adicional $15.000; estudio trimestral $150.000. Sin oferta de fundador todavía.
+
 ## Pedidos desde la mesa (02/12/2026, aprobado y construido; en la landing como extra de restaurantes)
 - Extra de **+$35.000 al mes** sobre el plan de restaurante; instalación sin costo extra (usa los chips de las mesas).
 - Provisional hasta Tino Restaurante. Detalle: `docs/PROPUESTA-PEDIDOS-EN-LA-MESA.md` §8.

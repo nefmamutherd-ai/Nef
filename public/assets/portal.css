@@ -1915,3 +1915,77 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .pt-pedidos-hechos { margin-top: 10px; }
 .pt-pedidos-hechos summary { cursor: pointer; padding: 10px 2px; font: 700 15px var(--sans); color: var(--tinta-2); }
 .pt-elige[hidden] { display: none; }
+
+/* ══ Veterinaria (10/12/2026): coral, crema y azul noche; huellitas que caminan; la portada como una tarjeta de mascota ══ */
+[data-tema="veterinaria"] {
+  --papel: #FFF6EF; --papel-hondo: #FDE7DA; --tarjeta: #FFFFFF; --linea: #F3D5C4; --linea-fina: #F8E4D8;
+  --tinta: #1E2A4A; --tinta-2: #4A5677; --tinta-3: #7A84A0;
+  --marca: #F2765A; --sobre-marca: #FFFFFF; --menta: #57C4A8;
+  --oro: #FFC93C; --oro-suave: #FFF2CC; --oro-tinta: #5C4300;
+  --ok: #1F9E6E; --ok-suave: #DDF5EA; --alerta: #C8321E; --alerta-suave: #FBE3DF;
+  --serif: "Bricolage", system-ui, sans-serif; --peso-titulo: 800;
+  --r-medio: 18px; --r-grande: 26px;
+}
+[data-tema="veterinaria"] body.pt { background: var(--papel); }
+[data-tema="veterinaria"] .pt-mancha { display: none !important; }
+[data-tema="veterinaria"] .pt-doodle { stroke: var(--marca) !important; opacity: .28; stroke-width: 1.6; }
+[data-tema="veterinaria"] .pt-doodle:is(.d1, .d4) { stroke: var(--menta) !important; opacity: .4; }
+[data-tema="veterinaria"] .pt-inicio .pt-portada { position: relative; margin: calc(var(--e-24) * -1) calc(var(--e-24) * -1) 26px; padding: 36px 24px 40px; text-align: center;
+  background: var(--marca); color: #fff; border-radius: 0 0 36px 36px; overflow: hidden; }
+/* Huellitas que cruzan la portada */
+[data-tema="veterinaria"] .pt-inicio .pt-portada::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Ccircle cx='7' cy='9' r='1.8'/%3E%3Ccircle cx='11' cy='6.5' r='1.8'/%3E%3Ccircle cx='15.5' cy='7.5' r='1.8'/%3E%3Ccircle cx='18' cy='11.5' r='1.6'/%3E%3Cpath d='M8 15.5c0-2.6 2-4.5 4.3-4.5s4.2 2 4.2 4.5c0 2.2-1.7 3.5-4.2 3.5S8 17.7 8 15.5z'/%3E%3C/svg%3E");
+  background-size: 90px 90px; transform: rotate(-12deg) scale(1.3); animation: vet-huellas 22s linear infinite; }
+@keyframes vet-huellas { to { background-position: 360px -180px; } }
+[data-tema="veterinaria"] .pt-inicio .pt-portada > * { position: relative; }
+[data-tema="veterinaria"] .pt-inicio .pt-logo { background: #fff; color: var(--marca); border-radius: 50%; box-shadow: 0 0 0 6px rgba(255, 255, 255, .35); font-family: var(--serif); }
+[data-tema="veterinaria"] .pt-inicio .pt-cabeza h1 { color: #fff; font: 800 clamp(34px, 10vw, 46px)/1.02 var(--serif); letter-spacing: -.02em; }
+[data-tema="veterinaria"] .pt-inicio .pt-portada .pt-versalitas, [data-tema="veterinaria"] .pt-inicio .pt-lugar { color: #FFE9DF; }
+[data-tema="veterinaria"] .pt-inicio .pt-filete { color: #fff; }
+[data-tema="veterinaria"] .pt-inicio .pt-boton { border: 0; border-radius: var(--r-grande); background: #fff; box-shadow: 0 14px 28px -18px rgba(30, 42, 74, .45); }
+[data-tema="veterinaria"] .pt-inicio .pt-boton > span { font: 800 21px/1.1 var(--serif); letter-spacing: -.01em; }
+[data-tema="veterinaria"] .pt-inicio .pt-boton > .pt-ico { border-radius: 50%; background: #E4F6F0; color: #16856B; }
+[data-tema="veterinaria"] .pt-inicio .pt-boton.principal { background: var(--tinta); color: #fff; }
+[data-tema="veterinaria"] .pt-inicio .pt-boton.principal > .pt-ico { background: var(--marca); color: #fff; }
+[data-tema="veterinaria"] .pt-baldosa { border: 0; border-radius: var(--r-grande); background: #fff; box-shadow: 0 14px 28px -18px rgba(30, 42, 74, .45); }
+[data-tema="veterinaria"] .pt-turno-ficha b { color: var(--marca); }
+[data-tema="veterinaria"] .pt-etapas li.hecha i, [data-tema="veterinaria"] .pt-etapas li.ahora i { background: var(--marca); }
+[data-tema="veterinaria"] .pt-turno-listo { background: var(--menta); color: #fff; }
+[data-tema="veterinaria"] :is(.pt-carta-cabeza h1, .pt-barra h1) { color: var(--tinta); }
+
+/* ══ Salón de uñas y belleza (10/12/2026): negro, frambuesa y dorado; letra elegante; destellos dorados ══ */
+[data-tema="belleza"] {
+  --papel: #FBF3F5; --papel-hondo: #F4E3E8; --tarjeta: #FFFFFF; --linea: #EBCFD8; --linea-fina: #F3E1E7;
+  --tinta: #2A1A22; --tinta-2: #6A5560; --tinta-3: #957F89;
+  --marca: #C2185B; --sobre-marca: #FFFFFF; --dorado: #C9A45C;
+  --oro: #C9A45C; --oro-suave: #F6EBD6; --oro-tinta: #5A4417;
+  --ok: #2E7D5B; --ok-suave: #E0F2EA; --alerta: #B3261E; --alerta-suave: #F8E3E0;
+  --serif: "Cormorant Garamond", Georgia, serif; --peso-titulo: 600;
+  --r-medio: 14px; --r-grande: 20px;
+}
+[data-tema="belleza"] body.pt { background: var(--papel); }
+[data-tema="belleza"] .pt-mancha { display: none !important; }
+[data-tema="belleza"] .pt-doodle { stroke: var(--dorado) !important; opacity: .45; stroke-width: 1.4; }
+[data-tema="belleza"] .pt-doodle:is(.d0, .d3) { stroke: var(--marca) !important; opacity: .3; }
+[data-tema="belleza"] .pt-inicio .pt-portada { position: relative; margin: calc(var(--e-24) * -1) calc(var(--e-24) * -1) 26px; padding: 40px 26px 38px; text-align: center;
+  background: var(--tinta); color: #F7EDE9; }
+[data-tema="belleza"] .pt-inicio .pt-portada::after { content: ""; position: absolute; inset: 12px; border: 1px solid var(--dorado); pointer-events: none; }
+[data-tema="belleza"] .pt-inicio .pt-logo { background: transparent; color: var(--dorado); border: 1.5px solid var(--dorado); border-radius: 50%; font: italic 600 34px var(--serif); box-shadow: none; }
+[data-tema="belleza"] .pt-inicio .pt-cabeza h1 { color: #F7EDE9; font: italic 600 clamp(40px, 11vw, 54px)/1 var(--serif); letter-spacing: 0; }
+[data-tema="belleza"] .pt-inicio .pt-portada .pt-versalitas, [data-tema="belleza"] .pt-inicio .pt-lugar { color: var(--dorado); font-family: "Josefin Sans", var(--sans); letter-spacing: .2em; }
+[data-tema="belleza"] .pt-inicio .pt-filete { color: var(--dorado); }
+[data-tema="belleza"] .pt-inicio .pt-boton, [data-tema="belleza"] .pt-baldosa { border-radius: var(--r-grande); background: #fff; border: 0;
+  box-shadow: inset 0 0 0 1px var(--linea), 0 12px 26px -20px rgba(42, 26, 34, .5); }
+[data-tema="belleza"] .pt-inicio .pt-boton > span { font: italic 600 25px/1.05 var(--serif); }
+[data-tema="belleza"] .pt-inicio .pt-boton > em, [data-tema="belleza"] .pt-baldosa > em { font-family: "Josefin Sans", var(--sans); letter-spacing: .02em; }
+[data-tema="belleza"] .pt-inicio .pt-boton > .pt-ico { border-radius: 50%; background: #FCE4EC; color: var(--marca); }
+[data-tema="belleza"] .pt-inicio .pt-boton.principal { background: var(--marca); color: #fff; box-shadow: 0 14px 30px -16px rgba(194, 24, 91, .7); }
+[data-tema="belleza"] .pt-inicio .pt-boton.principal > .pt-ico { background: rgba(255, 255, 255, .18); color: #fff; }
+[data-tema="belleza"] :is(.pt-carta-cabeza h1, .pt-barra h1) { font-style: italic; color: var(--tinta); }
+/* Destellos dorados que se prenden y se apagan */
+[data-tema="belleza"] .pt-part { display: block; position: absolute; left: var(--x); top: var(--y); width: calc(8px * var(--e) + 4px); aspect-ratio: 1; opacity: 0; background: var(--dorado);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: belleza-destello calc(3.4s + var(--k) * .4s) ease-in-out infinite; animation-delay: calc(var(--k) * -.8s); }
+@keyframes belleza-destello { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 45% { opacity: .85; transform: scale(1) rotate(45deg); } }
+:is([data-tema="veterinaria"], [data-tema="belleza"]) .pt-deco { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+:is([data-tema="veterinaria"], [data-tema="belleza"]) .pt-deco ~ main { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { [data-tema="veterinaria"] .pt-inicio .pt-portada::before { animation: none; } }

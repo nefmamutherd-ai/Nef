@@ -71,8 +71,8 @@ nav .entrar:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hero .tel { position: absolute; right: 8%; top: 32px; width: 210px; border-radius: 30px; border: 7px solid var(--tinta); background: var(--tinta); transform: rotate(4deg); box-shadow: 0 30px 40px -20px rgba(29,27,24,.45); }
 .hero .tel img { border-radius: 23px; width: 100%; height: auto; }
 .hero .pantallas { position: relative; aspect-ratio: 416 / 870; border-radius: 23px; overflow: hidden; }
-/* 8 pantallas, una por demo (10/12/2026: más rápido y todas las demos), 2,5 s cada una */
-.hero .pantallas img { position: absolute; inset: 0; opacity: 0; animation: pantalla 20s infinite; }
+/* 10 pantallas, una por demo (10/12/2026: también veterinaria y salón de belleza), 2,5 s cada una */
+.hero .pantallas img { position: absolute; inset: 0; opacity: 0; animation: pantalla 25s infinite; }
 .hero .pantallas img:nth-child(2) { animation-delay: 2.5s; }
 .hero .pantallas img:nth-child(3) { animation-delay: 5.0s; }
 .hero .pantallas img:nth-child(4) { animation-delay: 7.5s; }
@@ -80,14 +80,16 @@ nav .entrar:hover { text-decoration: underline; text-underline-offset: 4px; }
 .hero .pantallas img:nth-child(6) { animation-delay: 12.5s; }
 .hero .pantallas img:nth-child(7) { animation-delay: 15.0s; }
 .hero .pantallas img:nth-child(8) { animation-delay: 17.5s; }
-@keyframes pantalla { 0% { opacity: 0; transform: scale(1.03); } 2%, 12.5% { opacity: 1; transform: none; } 14.5%, 100% { opacity: 0; } }
+.hero .pantallas img:nth-child(9) { animation-delay: 20.0s; }
+.hero .pantallas img:nth-child(10) { animation-delay: 22.5s; }
+@keyframes pantalla { 0% { opacity: 0; transform: scale(1.03); } 1.6%, 10% { opacity: 1; transform: none; } 11.6%, 100% { opacity: 0; } }
 .hero .flota { position: absolute; width: 110px; height: 110px; border-radius: 50%; overflow: hidden; background: var(--blanco); box-shadow: 0 18px 30px -16px rgba(29,27,24,.55); border: 4px solid var(--blanco); animation: flota 6s ease-in-out infinite; }
 .hero .flota.f1 { left: 6%; top: 28px; }
 .hero .flota.f2 { left: 34%; top: 150px; width: 84px; height: 84px; animation-delay: -2s; }
 .hero .flota.f3 { right: 3%; bottom: 22px; width: 92px; height: 92px; animation-delay: -4s; }
 @keyframes flota { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-12px) rotate(4deg); } }
 /* Cada burbuja cambia con la pantalla del teléfono: comida mientras se ve el café, máquinas mientras se ve el gimnasio (s. 8-12 y 16-20) */
-.hero .flota img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: pantalla 20s infinite; animation-delay: calc(var(--k) * 2.5s); }
+.hero .flota img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: pantalla 25s infinite; animation-delay: calc(var(--k) * 2.5s); }
 /* Las burbujas cambian junto con el celular (10/12/2026): comida, máquinas, cortes o motos según la demo */
 .hero .flota img.o { object-fit: contain; padding: 10%; background: var(--blanco); }
 .etiqueta-nuevo { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 99px; background: var(--mandarina); color: var(--tinta); font-size: 12px; font-weight: 800; letter-spacing: .04em; vertical-align: middle; }
@@ -410,11 +412,12 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
 /* Los pasos alternan café y gimnasio (Nef no es solo para cafés), los tres a la vez y con su etiqueta */
 .paso .cap { position: relative; padding-top: 52px; }
 /* "Cómo funciona" pasa por 5 negocios (10/12/2026): café, restaurante, gimnasio, barbería y lavadero, 3 s cada uno */
-.paso .cap.cap-5 img { opacity: 0; animation: cap-rubro 15s infinite; animation-delay: calc(var(--k) * 3s); }
+.paso .cap.cap-5 img { opacity: 0; animation: cap-rubro 21s infinite; animation-delay: calc(var(--k) * 3s); }
 .paso .cap.cap-5 img + img { position: absolute; top: 52px; left: 50%; transform: translateX(-50%); }
 .paso:hover .cap.cap-5 img + img { transform: translateX(-50%) translateY(-6px) rotate(-1deg); }
-.paso .cap.cap-5 .cap-rubro b { opacity: 0; animation: cap-rubro 15s infinite; animation-delay: calc(var(--k) * 3s); }
-@keyframes cap-rubro { 0% { opacity: 0; } 3%, 19% { opacity: 1; } 22%, 100% { opacity: 0; } }
+.paso .cap.cap-5 .cap-rubro b { opacity: 0; animation: cap-rubro 21s infinite; animation-delay: calc(var(--k) * 3s); }
+/* 7 negocios (10/12/2026: también veterinaria y salón de belleza): cada uno 1/7 del ciclo */
+@keyframes cap-rubro { 0% { opacity: 0; } 2%, 13.3% { opacity: 1; } 15.5%, 100% { opacity: 0; } }
 .paso .cap .cap-rubro { position: absolute; top: 16px; left: 0; right: 0; display: grid; justify-items: center; }
 .paso .cap .cap-rubro b { grid-area: 1 / 1; padding: 3px 12px; border-radius: 999px; background: var(--blanco); font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--tinta); }
 @media (max-width: 760px) { .kpi .num { font-variant-numeric: tabular-nums; }
@@ -460,10 +463,10 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     </div>
     <!-- TODO(Jacobo): reemplazar por la foto real del sticker en una mesa (WebP, 1200×1400). Mientras tanto: la captura del portal. -->
     <div class="vis" aria-hidden="true">
-      <div class="tel"><div class="pantallas"><img src="/assets/img/portal-cafe.webp" alt="" width="416" height="870" fetchpriority="high"><img src="/assets/img/portal-fuertes.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-gym.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-reps.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-barberia.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-lavadero.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/carta.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/plano-gym-3d.webp" alt="" width="416" height="870" loading="lazy"></div></div>
-      <span class="flota f1"><img class="c" src="/assets/demo/huevos-rancheros.webp" alt="" style="--k:0" loading="lazy"><img class="c" src="/assets/demo/pasta.webp" alt="" style="--k:1" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/prensa-45.webp" alt="" style="--k:2" loading="lazy"><img class="o" src="/assets/demo/gym/neon/cruce-poleas.webp" alt="" style="--k:3" loading="lazy"><img class="c" src="/assets/demo/cortes/fade.svg" alt="" style="--k:4" loading="lazy"><img class="c" src="/assets/demo/lavadero/moto.svg" alt="" style="--k:5" loading="lazy"><img class="c" src="/assets/demo/capuchino.webp" alt="" style="--k:6" loading="lazy"><img class="o" src="/assets/demo/gym/neon/fondos.webp" alt="" style="--k:7" loading="lazy"></span>
-      <span class="flota f2"><img class="c" src="/assets/demo/chocolate.webp" alt="" style="--k:0" loading="lazy"><img class="c" src="/assets/demo/pizza.webp" alt="" style="--k:1" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/mancuernas.webp" alt="" style="--k:2" loading="lazy"><img class="o" src="/assets/demo/gym/neon/bici-spinning.webp" alt="" style="--k:3" loading="lazy"><img class="c" src="/assets/demo/cortes/pompadour.svg" alt="" style="--k:4" loading="lazy"><img class="c" src="/assets/demo/lavadero/espuma.svg" alt="" style="--k:5" loading="lazy"><img class="c" src="/assets/demo/croissant.webp" alt="" style="--k:6" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/press-pecho.webp" alt="" style="--k:7" loading="lazy"></span>
-      <span class="flota f3"><img class="c" src="/assets/demo/torta-chocolate.webp" alt="" style="--k:0" loading="lazy"><img class="c" src="/assets/demo/hamburguesa.webp" alt="" style="--k:1" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/jalon.webp" alt="" style="--k:2" loading="lazy"><img class="o" src="/assets/demo/gym/neon/remo.webp" alt="" style="--k:3" loading="lazy"><img class="c" src="/assets/demo/cortes/barba.svg" alt="" style="--k:4" loading="lazy"><img class="c" src="/assets/demo/lavadero/casco.svg" alt="" style="--k:5" loading="lazy"><img class="c" src="/assets/demo/tostada-aguacate.webp" alt="" style="--k:6" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/extension.webp" alt="" style="--k:7" loading="lazy"></span>
+      <div class="tel"><div class="pantallas"><img src="/assets/img/portal-cafe.webp" alt="" width="416" height="870" fetchpriority="high"><img src="/assets/img/portal-fuertes.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-gym.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-reps.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-barberia.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-lavadero.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/carta.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/plano-gym-3d.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-veterinaria.webp" alt="" width="416" height="870" loading="lazy"><img src="/assets/img/portal-belleza.webp" alt="" width="416" height="870" loading="lazy"></div></div>
+      <span class="flota f1"><img class="c" src="/assets/demo/huevos-rancheros.webp" alt="" style="--k:0" loading="lazy"><img class="c" src="/assets/demo/pasta.webp" alt="" style="--k:1" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/prensa-45.webp" alt="" style="--k:2" loading="lazy"><img class="o" src="/assets/demo/gym/neon/cruce-poleas.webp" alt="" style="--k:3" loading="lazy"><img class="c" src="/assets/demo/cortes/fade.svg" alt="" style="--k:4" loading="lazy"><img class="c" src="/assets/demo/lavadero/moto.svg" alt="" style="--k:5" loading="lazy"><img class="c" src="/assets/demo/capuchino.webp" alt="" style="--k:6" loading="lazy"><img class="o" src="/assets/demo/gym/neon/fondos.webp" alt="" style="--k:7" loading="lazy"><img class="c" src="/assets/demo/veterinaria/consulta.svg" alt="" style="--k:8" loading="lazy"><img class="c" src="/assets/demo/belleza/francesa.svg" alt="" style="--k:9" loading="lazy"></span>
+      <span class="flota f2"><img class="c" src="/assets/demo/chocolate.webp" alt="" style="--k:0" loading="lazy"><img class="c" src="/assets/demo/pizza.webp" alt="" style="--k:1" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/mancuernas.webp" alt="" style="--k:2" loading="lazy"><img class="o" src="/assets/demo/gym/neon/bici-spinning.webp" alt="" style="--k:3" loading="lazy"><img class="c" src="/assets/demo/cortes/pompadour.svg" alt="" style="--k:4" loading="lazy"><img class="c" src="/assets/demo/lavadero/espuma.svg" alt="" style="--k:5" loading="lazy"><img class="c" src="/assets/demo/croissant.webp" alt="" style="--k:6" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/press-pecho.webp" alt="" style="--k:7" loading="lazy"><img class="c" src="/assets/demo/veterinaria/vacuna.svg" alt="" style="--k:8" loading="lazy"><img class="c" src="/assets/demo/belleza/glitter.svg" alt="" style="--k:9" loading="lazy"></span>
+      <span class="flota f3"><img class="c" src="/assets/demo/torta-chocolate.webp" alt="" style="--k:0" loading="lazy"><img class="c" src="/assets/demo/hamburguesa.webp" alt="" style="--k:1" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/jalon.webp" alt="" style="--k:2" loading="lazy"><img class="o" src="/assets/demo/gym/neon/remo.webp" alt="" style="--k:3" loading="lazy"><img class="c" src="/assets/demo/cortes/barba.svg" alt="" style="--k:4" loading="lazy"><img class="c" src="/assets/demo/lavadero/casco.svg" alt="" style="--k:5" loading="lazy"><img class="c" src="/assets/demo/tostada-aguacate.webp" alt="" style="--k:6" loading="lazy"><img class="o" src="/assets/demo/gym/industrial/extension.webp" alt="" style="--k:7" loading="lazy"><img class="c" src="/assets/demo/veterinaria/bano.svg" alt="" style="--k:8" loading="lazy"><img class="c" src="/assets/demo/belleza/flores.svg" alt="" style="--k:9" loading="lazy"></span>
       <div class="punto"><span class="ondas"><i></i><i></i><i></i></span><svg class="ojo" viewBox="0 0 100 100" width="60" height="60" aria-hidden="true"><g class="globo"><circle cx="50" cy="50" r="42.32" fill="none" stroke="#FF6B35" stroke-width="7.36"/><g class="mira"><circle class="pupila" cx="50" cy="50" r="18.86" fill="#FF6B35"/></g></g></svg></div>
     </div>
   </header>
@@ -519,6 +522,20 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
         </a>
         <button type="button" class="demo-qr" data-url="/n/demo-lavadero" data-nombre="Lavadero La Espuma" aria-label="Mostrar el QR de Lavadero La Espuma"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg><span>QR</span></button>
       </div>
+      <div class="demo-item">
+        <a class="demo-card" href="/n/demo-veterinaria" data-demo>
+          <img src="/assets/img/portal-veterinaria.webp" alt="" width="600" height="600" loading="lazy">
+          <div><small>Demo · Veterinaria</small><b>Veterinaria Huellitas</b><span>Turno en la sala de espera, servicios con precios y el club de mascotas.</span></div>
+        </a>
+        <button type="button" class="demo-qr" data-url="/n/demo-veterinaria" data-nombre="Veterinaria Huellitas" aria-label="Mostrar el QR de Veterinaria Huellitas"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg><span>QR</span></button>
+      </div>
+      <div class="demo-item">
+        <a class="demo-card" href="/n/demo-belleza" data-demo>
+          <img src="/assets/img/portal-belleza.webp" alt="" width="600" height="600" loading="lazy">
+          <div><small>Demo · Salón de uñas y belleza</small><b>Salón Canela</b><span>"Elige tu diseño" de uñas, citas por WhatsApp y la sexta manicure gratis.</span></div>
+        </a>
+        <button type="button" class="demo-qr" data-url="/n/demo-belleza" data-nombre="Salón Canela" aria-label="Mostrar el QR de Salón Canela"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg><span>QR</span></button>
+      </div>
     </div>
     <div class="qr-capa" id="qr-capa" role="dialog" aria-modal="true" aria-labelledby="qr-nombre" hidden>
       <div class="qr-tarjeta">
@@ -537,11 +554,11 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     <h2 class="t1">Tres pasos. Ninguno es descargar una app.</h2>
     <div class="pasos">
       <div class="paso"><div class="n">1</div><h3>Acerca el celular</h3><p>Al punto de la mesa, la recepción o la máquina. Si no tiene NFC, escanea el QR que está al lado.</p>
-        <div class="cap cap-5"><span class="cap-rubro" aria-hidden="true"><b style="--k:0">En un café</b><b style="--k:1">En un restaurante</b><b style="--k:2">En un gimnasio</b><b style="--k:3">En una barbería</b><b style="--k:4">En un lavadero</b></span><img src="/assets/img/portal-cafe.webp" alt="Portal de un café: tres botones grandes" width="416" height="870" loading="lazy" style="--k:0"><img src="/assets/img/portal-fuertes.webp" alt="Portal de un restaurante" width="416" height="870" loading="lazy" style="--k:1"><img src="/assets/img/portal-gym.webp" alt="Portal de un gimnasio" width="416" height="870" loading="lazy" style="--k:2"><img src="/assets/img/portal-barberia.webp" alt="Portal de una barbería" width="416" height="870" loading="lazy" style="--k:3"><img src="/assets/img/portal-lavadero.webp" alt="Portal de un lavadero de motos" width="416" height="870" loading="lazy" style="--k:4"></div></div>
+        <div class="cap cap-5"><span class="cap-rubro" aria-hidden="true"><b style="--k:0">En un café</b><b style="--k:1">En un restaurante</b><b style="--k:2">En un gimnasio</b><b style="--k:3">En una barbería</b><b style="--k:4">En un lavadero</b><b style="--k:5">En una veterinaria</b><b style="--k:6">En un salón de belleza</b></span><img src="/assets/img/portal-cafe.webp" alt="Portal de un café: tres botones grandes" width="416" height="870" loading="lazy" style="--k:0"><img src="/assets/img/portal-fuertes.webp" alt="Portal de un restaurante" width="416" height="870" loading="lazy" style="--k:1"><img src="/assets/img/portal-gym.webp" alt="Portal de un gimnasio" width="416" height="870" loading="lazy" style="--k:2"><img src="/assets/img/portal-barberia.webp" alt="Portal de una barbería" width="416" height="870" loading="lazy" style="--k:3"><img src="/assets/img/portal-lavadero.webp" alt="Portal de un lavadero de motos" width="416" height="870" loading="lazy" style="--k:4"><img src="/assets/img/portal-veterinaria.webp" alt="Portal de una veterinaria" width="416" height="870" loading="lazy" style="--k:5"><img src="/assets/img/portal-belleza.webp" alt="Portal de un salón de belleza" width="416" height="870" loading="lazy" style="--k:6"></div></div>
       <div class="paso"><div class="n">2</div><h3>Ve tu portal</h3><p>Tu carta, tus clases, sus monedas. Tres botones grandes y nada que buscar.</p>
-        <div class="cap cap-5"><span class="cap-rubro" aria-hidden="true"><b style="--k:0">En un café</b><b style="--k:1">En un restaurante</b><b style="--k:2">En un gimnasio</b><b style="--k:3">En una barbería</b><b style="--k:4">En un lavadero</b></span><img src="/assets/img/carta.webp" alt="Carta de un café con precios y fotos" width="416" height="870" loading="lazy" style="--k:0"><img src="/assets/img/carta-fuertes.webp" alt="Carta de un restaurante" width="416" height="870" loading="lazy" style="--k:1"><img src="/assets/img/clases-gym.webp" alt="Clases de la semana de un gimnasio" width="416" height="870" loading="lazy" style="--k:2"><img src="/assets/img/cortes-barberia.webp" alt="Cortes y precios de una barbería" width="416" height="870" loading="lazy" style="--k:3"><img src="/assets/img/servicios-lavadero.webp" alt="Servicios y precios de un lavadero" width="416" height="870" loading="lazy" style="--k:4"></div></div>
+        <div class="cap cap-5"><span class="cap-rubro" aria-hidden="true"><b style="--k:0">En un café</b><b style="--k:1">En un restaurante</b><b style="--k:2">En un gimnasio</b><b style="--k:3">En una barbería</b><b style="--k:4">En un lavadero</b><b style="--k:5">En una veterinaria</b><b style="--k:6">En un salón de belleza</b></span><img src="/assets/img/carta.webp" alt="Carta de un café con precios y fotos" width="416" height="870" loading="lazy" style="--k:0"><img src="/assets/img/carta-fuertes.webp" alt="Carta de un restaurante" width="416" height="870" loading="lazy" style="--k:1"><img src="/assets/img/clases-gym.webp" alt="Clases de la semana de un gimnasio" width="416" height="870" loading="lazy" style="--k:2"><img src="/assets/img/cortes-barberia.webp" alt="Cortes y precios de una barbería" width="416" height="870" loading="lazy" style="--k:3"><img src="/assets/img/servicios-lavadero.webp" alt="Servicios y precios de un lavadero" width="416" height="870" loading="lazy" style="--k:4"><img src="/assets/img/servicios-veterinaria.webp" alt="Servicios y precios de una veterinaria" width="416" height="870" loading="lazy" style="--k:5"><img src="/assets/img/disenos-belleza.webp" alt="Diseños de uñas de un salón" width="416" height="870" loading="lazy" style="--k:6"></div></div>
       <div class="paso"><div class="n">3</div><h3>Vuelve</h3><p>Cada visita suma monedas. Y si deja de venir, te avisamos para que le escribas.</p>
-        <div class="cap cap-5"><span class="cap-rubro" aria-hidden="true"><b style="--k:0">En un café</b><b style="--k:1">En un restaurante</b><b style="--k:2">En un gimnasio</b><b style="--k:3">En una barbería</b><b style="--k:4">En un lavadero</b></span><img src="/assets/img/monedas.webp" alt="Tarjeta de monedas del cliente" width="416" height="870" loading="lazy" style="--k:0"><img src="/assets/img/club-fuertes.webp" alt="Club de un restaurante" width="416" height="870" loading="lazy" style="--k:1"><img src="/assets/img/monedas-gym.webp" alt="Monedas por entrenar en un gimnasio" width="416" height="870" loading="lazy" style="--k:2"><img src="/assets/img/turno-barberia.webp" alt="Turno en vivo en una barbería" width="416" height="870" loading="lazy" style="--k:3"><img src="/assets/img/turno-lavadero.webp" alt="¿Cómo va mi moto? en un lavadero" width="416" height="870" loading="lazy" style="--k:4"></div></div>
+        <div class="cap cap-5"><span class="cap-rubro" aria-hidden="true"><b style="--k:0">En un café</b><b style="--k:1">En un restaurante</b><b style="--k:2">En un gimnasio</b><b style="--k:3">En una barbería</b><b style="--k:4">En un lavadero</b><b style="--k:5">En una veterinaria</b><b style="--k:6">En un salón de belleza</b></span><img src="/assets/img/monedas.webp" alt="Tarjeta de monedas del cliente" width="416" height="870" loading="lazy" style="--k:0"><img src="/assets/img/club-fuertes.webp" alt="Club de un restaurante" width="416" height="870" loading="lazy" style="--k:1"><img src="/assets/img/monedas-gym.webp" alt="Monedas por entrenar en un gimnasio" width="416" height="870" loading="lazy" style="--k:2"><img src="/assets/img/turno-barberia.webp" alt="Turno en vivo en una barbería" width="416" height="870" loading="lazy" style="--k:3"><img src="/assets/img/turno-lavadero.webp" alt="¿Cómo va mi moto? en un lavadero" width="416" height="870" loading="lazy" style="--k:4"><img src="/assets/img/turno-veterinaria.webp" alt="Turno en la sala de espera de una veterinaria" width="416" height="870" loading="lazy" style="--k:5"><img src="/assets/img/club-belleza.webp" alt="Club de un salón de belleza" width="416" height="870" loading="lazy" style="--k:6"></div></div>
     </div>
   </section>
 
@@ -556,6 +573,8 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
       <button type="button" role="tab" aria-selected="false" aria-controls="gimnasios" id="neg-tab-gimnasios">Gimnasios <span class="etiqueta-nuevo">Nuevo</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="peluquerias" id="neg-tab-peluquerias">Peluquerías <span class="etiqueta-nuevo">Nuevo</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="lavaderos" id="neg-tab-lavaderos">Lavaderos de motos <span class="etiqueta-nuevo">Nuevo</span></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="veterinarias" id="neg-tab-veterinarias">Veterinarias <span class="etiqueta-nuevo">Nuevo</span></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="salones" id="neg-tab-salones">Salones de uñas y belleza <span class="etiqueta-nuevo">Nuevo</span></button>
       <button type="button" role="tab" aria-selected="false" aria-controls="otros-negocios" id="neg-tab-otros">Otro negocio</button>
     </div>
 
@@ -671,6 +690,54 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
       <p class="neg-demos">Pruébalo: <a href="/n/demo-lavadero">Lavadero La Espuma</a></p>
     </div>
 
+    <div class="neg-panel" id="veterinarias" role="tabpanel" aria-labelledby="neg-tab-veterinarias" hidden>
+      <h3 class="neg-titulo">Que vuelvan para el baño, la vacuna y el control.</h3>
+      <p class="lead-sec">El dueño escanea el punto de la recepción, toma su turno y espera tranquilo: el celular le avisa cuando su mascota pasa a consulta. Y tú sabes quién no ha vuelto para la siguiente vacuna.</p>
+      <div class="vitrina">
+        <article class="vt grande neg-plano">
+          <div class="neg-tel"><img src="/assets/img/turno-veterinaria.webp" alt="" width="416" height="870" loading="lazy"></div>
+          <div><h3>La sala de espera, en vivo</h3><p>En la sala, en consulta, lista para ir a casa. Cada etapa se marca desde la caja con un toque, y mientras espera, un juego cortito con un perrito.</p></div>
+        </article>
+        <div class="vt-lado">
+          <article class="vt fila"><img src="/assets/img/servicios-veterinaria.webp" alt="" width="416" height="870" loading="lazy">
+            <div><h3>Servicios y precios</h3><p>Consulta, vacunas, desparasitación, baño y peluquería, con dibujos claros. Y la tienda: concentrado, snacks, collares.</p></div></article>
+          <article class="vt fila oscura"><div class="dado"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6.5" r="1.8"/><circle cx="15.5" cy="7.5" r="1.8"/><circle cx="18" cy="11.5" r="1.6"/><path d="M8 15.5c0-2.6 2-4.5 4.3-4.5s4.2 2 4.2 4.5c0 2.2-1.7 3.5-4.2 3.5S8 17.7 8 15.5z"/></svg></div>
+            <div><h3>El baño de la sexta visita, por la casa</h3><p>Cada visita suma monedas para el dueño; los premios los decides tú.</p></div></article>
+          <article class="vt fila amarilla"><div class="dado"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <div><h3>Quién no volvió</h3><p>Si una mascota no vuelve en 75 días, te avisamos para que le escribas al dueño.</p></div></article>
+        </div>
+      </div>
+      <div class="nicho neg-ventajas">
+        <h3>Lo que gana tu veterinaria</h3>
+        <ul><li>Una sala de espera tranquila: nadie preguntando "¿cuánto falta?".</li><li>La reseña de Google cuando sale la mascota feliz.</li><li>Sabes quién dejó de venir y le escribes con un toque.</li></ul>
+      </div>
+      <p class="neg-demos">Pruébalo: <a href="/n/demo-veterinaria">Veterinaria Huellitas</a> · <a href="#precios" data-nicho="tab-veterinarias">Ver precios para veterinarias</a></p>
+    </div>
+
+    <div class="neg-panel" id="salones" role="tabpanel" aria-labelledby="neg-tab-salones" hidden>
+      <h3 class="neg-titulo">Tus clientas vuelven cada dos semanas. Que vuelvan contigo.</h3>
+      <p class="lead-sec">Escanean el punto del puesto, eligen su diseño, piden la cita por WhatsApp y juntan para la manicure gratis. Si alguna deja de venir, te enteras antes de perderla.</p>
+      <div class="vitrina">
+        <article class="vt grande neg-plano">
+          <div class="neg-tel"><img src="/assets/img/disenos-belleza.webp" alt="" width="416" height="870" loading="lazy"></div>
+          <div><h3>"Elige tu diseño"</h3><p>Tus diseños de uñas con dibujo y precio: francesa, glitter, flores, degradado. ¿No sabe cuál? "Elige por mí" le sugiere uno.</p></div>
+        </article>
+        <div class="vt-lado">
+          <article class="vt fila"><img src="/assets/img/portal-belleza.webp" alt="" width="416" height="870" loading="lazy">
+            <div><h3>La cita, por WhatsApp</h3><p>Un toque y le abre tu chat con el mensaje listo. Sin apps de reservas.</p></div></article>
+          <article class="vt fila oscura"><div class="dado"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4v5h-4zM8 8h8l1 3v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8z"/><path d="M9.5 14h5"/></svg></div>
+            <div><h3>La sexta manicure, por la casa</h3><p>Cada visita suma monedas; los premios los decides tú.</p></div></article>
+          <article class="vt fila amarilla"><div class="dado"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+            <div><h3>Quién no volvió</h3><p>Si una clienta lleva 30 días sin venir, te avisamos para que le escribas.</p></div></article>
+        </div>
+      </div>
+      <div class="nicho neg-ventajas">
+        <h3>Lo que gana tu salón</h3>
+        <ul><li>Clientas que vuelven en vez de probar el salón de al lado.</li><li>La reseña de Google con las uñas recién hechas.</li><li>Menos mensajes preguntando precios: están en su celular.</li></ul>
+      </div>
+      <p class="neg-demos">Pruébalo: <a href="/n/demo-belleza">Salón Canela</a> · <a href="#precios" data-nicho="tab-salones">Ver precios para salones</a></p>
+    </div>
+
     <div class="neg-panel" id="otros-negocios" role="tabpanel" aria-labelledby="neg-tab-otros" hidden>
       <h3 class="neg-titulo">Veterinarias, salones de belleza, talleres y más: muy pronto.</h3>
       <p class="lead-sec">Nef se adapta a cada tipo de negocio: su portal, su catálogo y su club. Si el tuyo no está aquí, cuéntanos y lo armamos contigo.</p>
@@ -744,6 +811,8 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
       <button type="button" role="tab" aria-selected="false" aria-controls="pr-gimnasios" id="tab-gimnasios" style="--n:#7A3FF2">Gimnasios</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="pr-peluquerias" id="tab-peluquerias" style="--n:#C8312B">Peluquerías y barberías</button>
       <button type="button" role="tab" aria-selected="false" aria-controls="pr-lavaderos" id="tab-lavaderos" style="--n:#0E7C8C">Lavaderos de motos</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="pr-veterinarias" id="tab-veterinarias" style="--n:#F2765A">Veterinarias</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="pr-salones" id="tab-salones" style="--n:#C2185B">Salones de uñas y belleza</button>
     </div>
 
     <!-- Restaurantes y cafés -->
@@ -845,6 +914,56 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
         </article>
       </div>
       <div class="pr-instalacion"><div><b>Instalación</b><span>Pago único · hasta 5 puntos NFC + QR (bahías y caja) y tus servicios montados</span></div><strong>$150.000</strong></div>
+      <div class="pr-extras">
+        <div><b>Punto adicional</b><span>$15.000</span></div>
+        <div><b>Estudio estadístico trimestral</b><span>$150.000 · el primero gratis con el Plan Club</span></div>
+      </div>
+    </div>
+
+    <!-- Veterinarias -->
+    <div class="pr-panel" id="pr-veterinarias" role="tabpanel" aria-labelledby="tab-veterinarias" style="--n:#F2765A" hidden>
+      <div class="pr-nicho"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6.5" r="1.8"/><circle cx="15.5" cy="7.5" r="1.8"/><circle cx="18" cy="11.5" r="1.6"/><path d="M8 15.5c0-2.6 2-4.5 4.3-4.5s4.2 2 4.2 4.5c0 2.2-1.7 3.5-4.2 3.5S8 17.7 8 15.5z"/></svg></i><div><small>Estás viendo</small><b>Precios para veterinarias</b></div></div>
+      <div class="planes">
+        <article class="plan">
+          <h3>Plan Turnos</h3>
+          <div class="valor">$55.000 <small>/ mes</small></div>
+          <div class="anual">o $550.000 al año · pagas 10 meses</div>
+          <ul class="incluye"><li>Portal de tu veterinaria</li><li>Turno en vivo en la sala de espera</li><li>Servicios y precios con dibujos</li><li>Botón de reseña de Google</li></ul>
+        </article>
+        <article class="plan reco">
+          <span class="sello-reco">Recomendado</span>
+          <h3>Plan Club</h3>
+          <div class="valor">$95.000 <small>/ mes</small></div>
+          <div class="anual">o $950.000 al año · pagas 10 meses</div>
+          <ul class="incluye"><li>Todo lo del Plan Turnos</li><li>"El baño de la sexta visita, por la casa": monedas por visita</li><li>Un juego mientras esperan</li><li>Mascotas que no volvieron y WhatsApp listo</li><li>Caja con PIN</li></ul>
+        </article>
+      </div>
+      <div class="pr-instalacion"><div><b>Instalación</b><span>Pago único · hasta 5 puntos NFC + QR (recepción, consultorios y caja) y tus servicios montados</span></div><strong>$150.000</strong></div>
+      <div class="pr-extras">
+        <div><b>Punto adicional</b><span>$15.000</span></div>
+        <div><b>Estudio estadístico trimestral</b><span>$150.000 · el primero gratis con el Plan Club</span></div>
+      </div>
+    </div>
+
+    <!-- Salones de uñas y belleza -->
+    <div class="pr-panel" id="pr-salones" role="tabpanel" aria-labelledby="tab-salones" style="--n:#C2185B" hidden>
+      <div class="pr-nicho"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4v5h-4zM8 8h8l1 3v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8z"/><path d="M9.5 14h5"/></svg></i><div><small>Estás viendo</small><b>Precios para salones de uñas y belleza</b></div></div>
+      <div class="planes">
+        <article class="plan">
+          <h3>Plan Portal</h3>
+          <div class="valor">$45.000 <small>/ mes</small></div>
+          <div class="anual">o $450.000 al año · pagas 10 meses</div>
+          <ul class="incluye"><li>Portal de tu salón</li><li>"Elige tu diseño" con dibujos y precios</li><li>Cita por WhatsApp de un toque</li><li>Botón de reseña de Google</li></ul>
+        </article>
+        <article class="plan reco">
+          <span class="sello-reco">Recomendado</span>
+          <h3>Plan Club</h3>
+          <div class="valor">$75.000 <small>/ mes</small></div>
+          <div class="anual">o $750.000 al año · pagas 10 meses</div>
+          <ul class="incluye"><li>Todo lo del Plan Portal</li><li>"La sexta manicure, por la casa": monedas por visita</li><li>Clientas que no volvieron y WhatsApp listo</li><li>Caja con PIN</li></ul>
+        </article>
+      </div>
+      <div class="pr-instalacion"><div><b>Instalación</b><span>Pago único · hasta 5 puntos NFC + QR (puestos y caja) y tus diseños montados</span></div><strong>$150.000</strong></div>
       <div class="pr-extras">
         <div><b>Punto adicional</b><span>$15.000</span></div>
         <div><b>Estudio estadístico trimestral</b><span>$150.000 · el primero gratis con el Plan Club</span></div>
@@ -981,9 +1100,11 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     });
   }
   // Al elegir un nicho en "Tu negocio", los precios quedan en ese mismo nicho
-  var PRECIO_DE = { 'carta-3d': 'tab-negocios', gimnasios: 'tab-gimnasios', peluquerias: 'tab-peluquerias', lavaderos: 'tab-lavaderos' };
+  var PRECIO_DE = { 'carta-3d': 'tab-negocios', gimnasios: 'tab-gimnasios', peluquerias: 'tab-peluquerias', lavaderos: 'tab-lavaderos', veterinarias: 'tab-veterinarias', salones: 'tab-salones' };
+  // "Ver precios para…" desde cada panel: abre la pestaña de precios de ese nicho
+  document.querySelectorAll('a[href="#precios"][data-nicho]').forEach(function (a) { a.addEventListener('click', function () { var t = document.getElementById(a.dataset.nicho); if (t) t.click(); }); });
   negTabs.forEach(function (t) { t.addEventListener('click', function () { var id = t.getAttribute('aria-controls'); verNegocio(id); var pt = document.getElementById(PRECIO_DE[id]); if (pt) pt.click(); }); });
-  function porDireccion() { var h = location.hash.slice(1); if (['gimnasios', 'carta-3d', 'peluquerias', 'lavaderos', 'otros-negocios'].indexOf(h) >= 0) { verNegocio(h); document.getElementById('negocios').scrollIntoView(); } }
+  function porDireccion() { var h = location.hash.slice(1); if (['gimnasios', 'carta-3d', 'peluquerias', 'lavaderos', 'veterinarias', 'salones', 'otros-negocios'].indexOf(h) >= 0) { verNegocio(h); document.getElementById('negocios').scrollIntoView(); } }
   window.addEventListener('hashchange', porDireccion); porDireccion();
 
   // ── Precios: una pestaña por nicho (restaurantes, gimnasios, peluquerías, lavaderos) ──

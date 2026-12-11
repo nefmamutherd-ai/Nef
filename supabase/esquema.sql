@@ -1967,7 +1967,7 @@ alter table public.negocios add column if not exists tema text check (tema in ('
 -- Pieles para gimnasios (27/11/2026): neon (rosa claro + magenta con brillo de aviso de neón) e industrial (concreto,
 -- grafito y naranja fundido). Cualquier negocio puede elegirlas; el color de la marca lo sigue poniendo cada uno.
 alter table public.negocios drop constraint if exists negocios_tema_check;
-alter table public.negocios add constraint negocios_tema_check check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero'));
+alter table public.negocios add constraint negocios_tema_check check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero', 'veterinaria', 'belleza'));
 -- trattoria (27/11/2026): restaurante clásico italiano (verde salvia, dorado y papel crema; serif + manuscrita). Primero: demo de Los Fuertes.
 
 -- negocio_publico + tema (sigue sin nada privado)
@@ -2633,10 +2633,10 @@ alter table public.tags add column if not exists colocado_at timestamptz;
 --  aquí solo un número de etapa. El cliente ve SU turno con un token; el empleado lo avanza desde la caja (sesión con PIN).
 -- =====================================================================
 alter table public.negocios drop constraint if exists negocios_sector_check;
-alter table public.negocios add constraint negocios_sector_check check (sector in ('cafe', 'gimnasio', 'peluqueria', 'lavadero'));
+alter table public.negocios add constraint negocios_sector_check check (sector in ('cafe', 'gimnasio', 'peluqueria', 'lavadero', 'veterinaria', 'belleza'));
 alter table public.negocios drop constraint if exists negocios_tema_check;
 alter table public.negocios add constraint negocios_tema_check
-  check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero'));
+  check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero', 'veterinaria', 'belleza'));
 
 create table if not exists public.turnos (
   id          uuid primary key default gen_random_uuid(),
@@ -2732,7 +2732,7 @@ alter table public.turnos add column if not exists membresia_id uuid references 
 
 create or replace function public._turno_etapas(p_sector text)
 returns int language sql immutable as $$
-  select case p_sector when 'lavadero' then 4 when 'peluqueria' then 2 else 2 end
+  select case p_sector when 'lavadero' then 4 when 'veterinaria' then 3 when 'peluqueria' then 2 else 2 end
 $$;
 revoke execute on function public._turno_etapas(text) from public, anon, authenticated;
 
@@ -2748,7 +2748,7 @@ declare
   t public.turnos;
 begin
   select * into n from public.negocios where slug = lower(trim(p_slug)) and activo;
-  if n.id is null or n.sector not in ('peluqueria', 'lavadero') then return json_build_object('error', 'negocio'); end if;
+  if n.id is null or n.sector not in ('peluqueria', 'lavadero', 'veterinaria') then return json_build_object('error', 'negocio'); end if;
   -- Su tarjeta del club (de ESTE negocio): el turno queda a su nombre
   if coalesce(p_club, '') <> '' then
     select m.id, c.nombre into v_mem, v_nombre from public.membresias m join public.clientes c on c.id = m.cliente_id

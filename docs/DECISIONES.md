@@ -281,3 +281,19 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - Guardado: los pedidos se guardan (sirven para "lo de siempre" y el estudio) y se borran solos a los **13 meses**;
   los bloqueos de celulares, a los 7 días (`purgar_pedidos`, programado en `supabase/cron.sql` a las 3:00 a. m.).
 - La página "Tu pedido" del cliente revisa cada 8 s (antes 6) y deja de revisar al quedar entregado o cancelado.
+
+## 10/12/2026 · Nichos nuevos: veterinarias y salones de uñas/belleza
+- Jacobo pidió veterinarias "y algún otro nicho que se te ocurra". Elegí **salones de uñas y belleza**: sus clientas
+  vuelven cada 2 o 3 semanas, así que el club y "quién dejó de venir" les sirven mucho; viven de diseños (catálogo con
+  dibujos, donde "Elige por mí" sí sirve: sugiere un diseño) y de citas por WhatsApp (Nef no hace reservas).
+- **Veterinaria** (`lib/sectores/veterinaria.js`, piel `veterinaria`: coral, crema, azul noche, huellitas que caminan):
+  turno en la sala de espera con 3 etapas (En la sala → En consulta → ¡Lista para ir a casa!), club ("el baño de la
+  sexta visita"), servicios con ilustraciones propias, juego "¡Arriba, Pelusa!" (un perrito que salta sobre huesos), sin
+  "Elige por mí", en riesgo a los 75 días. Demo: Veterinaria Huellitas (/n/demo-veterinaria).
+- **Salón de belleza** (`lib/sectores/belleza.js`, piel `belleza`: negro, frambuesa y dorado, letra Cormorant, destellos):
+  botones "Elige tu diseño", "Mis visitas" (la sexta manicure) y "Pide tu cita" (WhatsApp); sin fila. En riesgo a los 30
+  días. Demo: Salón Canela (/n/demo-belleza).
+- Base: `negocios_sector_check` y las DOS reglas de temas con los nuevos; `_turno_etapas` (veterinaria = 3) y
+  `turno_tomar` acepta veterinarias. Admin: sectores y estilos nuevos.
+- Landing, en todas sus secciones: celular y burbujas de la portada (10 pantallas), demos, "Cómo funciona" (7 negocios),
+  "Tu negocio" (pestaña y panel de cada uno) y precios (pestaña de cada uno; precios PROPUESTOS en `precios.md`).

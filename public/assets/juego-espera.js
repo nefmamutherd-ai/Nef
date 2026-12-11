@@ -60,7 +60,15 @@ export function montarJuego({ campo, boton, info, forma = 'gota', clave }) {
     if (y < -20 || y > H + 20) return;
     g.save();
     if (q.roto) g.globalAlpha = Math.max(0, 1 - q.roto * 3);
-    if (forma === 'gota') {
+    if (forma === 'perrito') {
+      // Hueso: barra con dos bolitas en cada punta
+      g.fillStyle = q.tipo === 'movil' ? MARCA : '#FFFFFF';
+      g.strokeStyle = q.tipo === 'fragil' ? 'rgba(0,0,0,.25)' : TINTA;
+      g.lineWidth = 2;
+      if (q.tipo === 'fragil') g.setLineDash([4, 4]);
+      redondo(q.x + 6, y - 4, q.w - 12, 8, 4); g.fill(); g.stroke();
+      for (const [cx, dy] of [[q.x + 6, -4], [q.x + 6, 4], [q.x + q.w - 6, -4], [q.x + q.w - 6, 4]]) { g.beginPath(); g.arc(cx, y + dy, 5, 0, Math.PI * 2); g.fill(); g.stroke(); }
+    } else if (forma === 'gota') {
       // Nube de espuma: burbujas juntas
       g.fillStyle = q.tipo === 'movil' ? MARCA : '#FFFFFF';
       g.strokeStyle = q.tipo === 'fragil' ? 'rgba(0,0,0,.25)' : MARCA;
@@ -104,6 +112,12 @@ export function montarJuego({ campo, boton, info, forma = 'gota', clave }) {
       g.fill();
       g.fillStyle = 'rgba(255,255,255,.75)';
       g.beginPath(); g.ellipse(-R * 0.4, -R * 0.15, R * 0.18, R * 0.32, -0.4, 0, Math.PI * 2); g.fill();
+    } else if (forma === 'perrito') {
+      // Cabeza de perrito con orejas caídas
+      g.beginPath(); g.ellipse(-R * 0.85, -R * 0.1, R * 0.38, R * 0.7, 0.35, 0, Math.PI * 2); g.ellipse(R * 0.85, -R * 0.1, R * 0.38, R * 0.7, -0.35, 0, Math.PI * 2); g.fillStyle = TINTA; g.fill();
+      g.fillStyle = MARCA; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#FFFFFF'; g.beginPath(); g.ellipse(0, R * 0.42, R * 0.45, R * 0.32, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = TINTA; g.beginPath(); g.ellipse(0, R * 0.3, R * 0.16, R * 0.11, 0, 0, Math.PI * 2); g.fill();
     } else {
       g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
       // Bigote

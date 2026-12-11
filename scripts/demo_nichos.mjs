@@ -1,6 +1,8 @@
 // Genera supabase/demo-nichos.sql: demos de los nichos nuevos (28/11/2026). Datos inventados, solo estos negocios.
 //   /n/demo-barberia  → Barbería El Poste (peluquería/barbería): "Tu turno" + "Elige tu corte" (ilustraciones propias)
 //   /n/demo-lavadero  → Lavadero La Espuma (lavadero de motos): "¿Cómo va mi moto?" + servicios y "mientras esperas"
+//   /n/demo-veterinaria → Veterinaria Huellitas (10/12/2026): turno en la sala de espera + servicios ilustrados + club
+//   /n/demo-belleza   → Salón Canela (uñas y belleza, 10/12/2026): "Elige tu diseño" + club + cita por WhatsApp
 // Uso: node scripts/demo_nichos.mjs
 import fs from 'node:fs';
 const E = 'd0000000-0000-4000-8000-000000000001';
@@ -57,6 +59,48 @@ const NEGOCIOS = [
     premios: [['Lubricación de cadena gratis', 8000], ['Lavado sencillo gratis', 12000], ['Lavado full gratis', 22000]],
     turnos: [['Diego', 'ABC12D', 2], ['Laura', 'XYZ98E', 1], [null, 'KLM34F', 0]],
   },
+  {
+    id: 'd0000000-0000-4000-8000-0000000000f2', pre: 'f2', slug: 'demo-veterinaria', nombre: 'Veterinaria Huellitas', sector: 'veterinaria', tema: 'veterinaria',
+    color: '#F2765A', descripcion: 'Clínica de mascotas · demostración', ubicacion: 'Cedritos', tag: 'demoveterinaria', lugar: 'Recepción',
+    carta: [
+      ['Consulta y salud', [
+        ['Consulta general', 'Revisión completa, peso y recomendaciones. Con cita o por turno.', 45000, true, '/assets/demo/veterinaria/consulta.svg'],
+        ['Vacuna', 'Triple, rabia o la que le toque según su carné.', 38000, true, '/assets/demo/veterinaria/vacuna.svg'],
+        ['Desparasitación', 'Interna y externa, según su peso.', 25000, false, '/assets/demo/veterinaria/desparasitacion.svg'],
+      ]],
+      ['Baño y peluquería', [
+        ['Baño medicado', 'Champú según su piel, secado y perfume suave.', 40000, true, '/assets/demo/veterinaria/bano.svg'],
+        ['Peluquería canina', 'Corte a tijera o máquina, uñas y oídos.', 55000, false, '/assets/demo/veterinaria/peluqueria.svg'],
+      ]],
+      ['Tienda', [
+        ['Concentrado 2 kg', null, 48000], ['Snacks dentales', null, 15000], ['Collar antipulgas', null, 32000],
+      ]],
+    ],
+    premios: [['Corte de uñas gratis', 10000], ['Desparasitación gratis', 25000], ['Un baño por cuenta de la casa', 40000]],
+    turnos: [['Toby', 'Vacuna', 2], ['Luna', 'Consulta', 1], ['Max', 'Baño', 0], [null, 'Consulta', 0]],
+  },
+  {
+    id: 'd0000000-0000-4000-8000-0000000000f3', pre: 'f3', slug: 'demo-belleza', nombre: 'Salón Canela', sector: 'belleza', tema: 'belleza',
+    color: '#C2185B', descripcion: 'Uñas y belleza · demostración', ubicacion: 'Usaquén', tag: 'demobelleza', lugar: 'Puesto 2',
+    carta: [
+      ['Diseños de uñas', [
+        ['Francesa', 'La clásica: base natural y punta blanca. Nunca falla.', 35000, true, '/assets/demo/belleza/francesa.svg'],
+        ['Nude elegante', 'Tono piel, brillo suave. Para todos los días.', 32000, false, '/assets/demo/belleza/nude.svg'],
+        ['Glitter', 'Brillo en todas las uñas o solo en una.', 40000, true, '/assets/demo/belleza/glitter.svg'],
+        ['Flores pintadas a mano', 'Florecitas sobre blanco, pintadas una por una.', 48000, false, '/assets/demo/belleza/flores.svg'],
+        ['Degradado', 'De rosa a lila, en semipermanente.', 45000, false, '/assets/demo/belleza/ombre.svg'],
+        ['Rojo clásico', 'Rojo intenso en semipermanente, dura tres semanas.', 33000, false, '/assets/demo/belleza/rojo.svg'],
+      ]],
+      ['Manos y pies', [
+        ['Manicure tradicional', null, 22000], ['Pedicure spa', 'Exfoliación, masaje y esmalte.', 38000], ['Retiro de semipermanente', null, 12000],
+      ]],
+      ['Pestañas y cejas', [
+        ['Lifting de pestañas', null, 70000], ['Diseño de cejas', null, 25000],
+      ]],
+    ],
+    premios: [['Retiro de semipermanente gratis', 12000], ['Diseño de cejas gratis', 25000], ['Una manicure por cuenta de la casa', 32000]],
+    turnos: [],
+  },
 ];
 
 for (const n of NEGOCIOS) {
@@ -88,11 +132,11 @@ on conflict (id) do update set nombre = excluded.nombre, descripcion = excluded.
 insert into public.premios (id, negocio_id, nombre, valor_pesos, orden) values
 ${n.premios.map(([nom, v], i) => `  (${q(id('3', i + 1))}, ${q(n.id)}, ${q(nom)}, ${v}, ${i + 1})`).join(',\n')}
 on conflict (id) do nothing;
--- Turnos de ejemplo de HOY (se renuevan en cada carga): así la caja y la fila se ven con movimiento
+` + (n.turnos.length ? `-- Turnos de ejemplo de HOY (se renuevan en cada carga): así la caja y la fila se ven con movimiento
 delete from public.turnos where negocio_id = ${q(n.id)} and token like 'demo%';
 insert into public.turnos (negocio_id, numero, nombre, detalle, etapa, token, creado, actualizado) values
 ${n.turnos.map(([nom, det, etapa], i) => `  (${q(n.id)}, ${i + 1}, ${q(nom)}, ${q(det)}, ${etapa}, 'demo${n.pre}${i + 1}' || md5(${q(n.slug)} || ${i}), public._ahora() - interval '${(n.turnos.length - i) * 12} minutes', public._ahora())`).join(',\n')};
-`;
+` : '');
 }
 fs.writeFileSync('supabase/demo-nichos.sql', sql);
 console.log('ok');
