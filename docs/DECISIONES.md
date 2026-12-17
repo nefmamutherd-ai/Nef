@@ -342,3 +342,6 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
     sellos café oscuro con sellos terracota.
   - Decidir la "Oferta fundadores": es un descuento, y los comentarios dicen "sin descuentos". No la toqué.
 - **Al hacer el merge:** correr `esquema.sql` y `demo.sql` en las DOS bases.
+
+## 16/12/2026 — En la portada, saldo en vez de sellos
+- Jacobo: "nosotros somos de puntos, no de tarjeta". La tarjeta de sellos ("3 de 8 visitas") se cambia por el saldo del club: número grande de monedas, nivel (Tinto/Latte/Origen), barra hasta el primer premio y "Te faltan 20 monedas para tu café de la casa (2 visitas)". Mismo id `#sellos` y misma regla (club con monedas por visita); el ejemplo de las demos es bienvenida + una visita.

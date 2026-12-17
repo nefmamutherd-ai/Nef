@@ -304,6 +304,13 @@ await caso('club: inscribirse en el celular → tarjeta con 0 y bienvenida pendi
   await p.screenshot({ path: DIR + 'club-codigo.png' });
   tokenLaura = await p.evaluate((k) => localStorage.getItem(k), 'nef_club_' + slug);
   assert.match(tokenLaura, /^[0-9a-f]{32}$/);
+  // 16/12/2026: el club es de monedas → la portada muestra SU saldo con una barra (no una fila de sellos)
+  await p.goto(`${BASE}/n/${slug}`);
+  await p.waitForFunction(() => (document.querySelector('#sellos [data-nota]') || {}).textContent === 'Tu saldo · toca para ver tu tarjeta');
+  assert.equal(await p.textContent('#sellos [data-saldo]'), '0');
+  assert.match(await p.textContent('#sellos [data-falta]'), /^Te faltan \d+ monedas para tu .+ \(\d+ visitas?\)$/);
+  assert.equal(await p.locator('#sellos .pt-saldo-barra').count(), 1);
+  assert.equal(await p.locator('.pt-sellos-fila').count(), 0);
   await p.goto(`${BASE}/n/${slug}/datos`);
   assert.match(await p.textContent('main'), /Ley 1581/);
   assert.match(await p.textContent('main'), /vencen si pasas 12 meses sin visitas/);

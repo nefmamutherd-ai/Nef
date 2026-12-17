@@ -2012,20 +2012,19 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 .pt-wordmark { display: inline-flex; align-items: center; gap: 10px; }
 .pt-wordmark img { width: 34px; height: 34px; flex: none; }
 
-/* Tarjeta de sellos del club */
+/* Saldo del club en la portada (antes sellos; las clases pt-sellos se quedan por el id y las pruebas) */
 .pt a.pt-sellos, .pt-sellos { display: block; margin-top: 18px; padding: 18px 18px 16px; border-radius: var(--r-grande); background: var(--tinta); color: var(--papel); text-decoration: none; position: relative; overflow: hidden; transition: transform var(--dur-1) var(--ease); }
 .pt-sellos:active { transform: scale(.98); }
 .pt-sellos-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .pt-sellos-cabeza > span { font: 600 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 .pt-sellos-cabeza b { font: var(--peso-titulo, 600) 22px/1.1 var(--serif); }
-.pt-sellos-fila { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(28px, 1fr)); gap: 8px; margin: 16px 0 14px; padding: 0; }
-.pt-sellos-fila li { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--papel) 45%, transparent); display: grid; place-items: center; }
-.pt-sellos-fila li svg { width: 55%; height: 55%; opacity: 0; transform: scale(.4) rotate(-20deg); transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease); }
-.pt-sellos-fila li.lleno { background: var(--marca); border: 0; color: var(--sobre-marca); animation: pt-sello .5s cubic-bezier(.3, 1.6, .5, 1) both; }
-.pt-sellos-fila li.lleno svg { opacity: 1; transform: none; }
-.pt-sellos-fila li.lleno:nth-child(2) { animation-delay: .1s; } .pt-sellos-fila li.lleno:nth-child(3) { animation-delay: .2s; }
-.pt-sellos-fila li.lleno:nth-child(n+4) { animation-delay: .3s; }
-@keyframes pt-sello { from { transform: scale(1.6) rotate(-12deg); opacity: 0; } }
+.pt-saldo-num { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 12px; }
+.pt-saldo-num b { font: var(--peso-titulo, 600) 56px/1 var(--serif); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.pt-saldo-num span { font: 600 16px/1.2 var(--sans); opacity: .8; }
+.pt-saldo-barra { height: 10px; border-radius: var(--r-pildora); background: color-mix(in srgb, var(--papel) 16%, transparent); overflow: hidden; margin-bottom: 12px; }
+.pt-saldo-barra > i { display: block; height: 100%; border-radius: inherit; background: var(--marca); transform-origin: left; animation: pt-llenar .7s var(--ease) .15s both; }
+@keyframes pt-llenar { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .pt-saldo-barra > i { animation: none; } }
 .pt-sellos-texto { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; font: 500 15px/1.35 var(--sans); }
 .pt-sellos-texto b { font-weight: 700; }
 .pt-sellos-texto span { opacity: .8; }

@@ -132,21 +132,28 @@ export async function onRequestGet({ params, request, env }) {
     resena ? fila(conTag(resena.ruta), resena.icono, resena.texto, resena.detalle) : '',
   ].filter(Boolean);
 
-  // Tarjeta de sellos del club (16/12/2026): "3 de 8 visitas, te faltan 5 para tu café". Solo con monedas por visita y
-  // un premio a pocas visitas (2 a 12 sellos). Quien no es del club ve la suya vacía; en las demos, un ejemplo marcado.
+  // Saldo del club en la portada (16/12/2026; antes eran sellos y Jacobo pidió el saldo: el club de Nef es de monedas).
+  // "60 monedas · te faltan 20 para tu café de la casa" con una barra. Quien no es del club la ve en 0; en las demos, un
+  // ejemplo marcado. Solo MUESTRA: las monedas las suma la caja.
   const meta = club && club.club && Array.isArray(club.premios) && club.premios.length ? club.premios[0] : null;
   const mpv = club ? Number(club.monedas_por_visita) || 0 : 0;
-  const totalSellos = meta && mpv > 0 && club.modo === 'visita' ? Math.ceil(meta.costo / mpv) : 0;
+  const porVisita = mpv > 0 && club.modo === 'visita';
   const demo = /^demo-/.test(n.slug);
-  const hechas = demo ? Math.min(3, totalSellos - 1) : 0;
+  const metaCosto = meta ? Number(meta.costo) || 0 : 0;
+  const ejemplo = Math.min((Number(club && club.bienvenida) || 0) + (porVisita ? mpv : 0), metaCosto - (porVisita ? mpv : 1));
+  const saldo0 = demo && ejemplo > 0 ? ejemplo : 0;
   const nivel0 = club && Array.isArray(club.niveles) && club.niveles[0] ? club.niveles[0] : '';
   const premioTxt = meta ? meta.nombre.charAt(0).toLowerCase() + meta.nombre.slice(1) : '';
-  const sellos = totalSellos >= 2 && totalSellos <= 12 ? `<a class="pt-sellos pt-entra${demo ? ' ejemplo' : ''}" id="sellos" href="/n/${encodeURIComponent(n.slug)}/club"
-    data-slug="${esc(n.slug)}" data-mpv="${mpv}" data-meta="${esc(meta.costo)}" data-premio="${esc(premioTxt)}">
-    <div class="pt-sellos-cabeza"><span>Club ${esc(n.nombre)}</span><b>${nivel0 ? `Tarjeta <span data-nivel>${esc(nivel0)}</span>` : '<span data-nivel>Tu tarjeta</span>'}</b></div>
-    <ol class="pt-sellos-fila" aria-hidden="true">${Array.from({ length: totalSellos }, (_, i) => `<li${i < hechas ? ' class="lleno"' : ''}>${icono('estrella')}</li>`).join('')}</ol>
-    <p class="pt-sellos-texto"><b data-cuenta>${hechas} de ${totalSellos} visitas</b><span data-falta>Te faltan ${totalSellos - hechas} para tu ${esc(premioTxt)}</span></p>
-    <span class="pt-sellos-nota" data-nota>${demo ? 'Ejemplo de tarjeta · únete gratis' : 'Únete gratis y empieza a llenarla'}</span></a>` : '';
+  const unidad = (k) => (club && (k === 1 ? club.moneda_singular : club.moneda_plural)) || (k === 1 ? 'moneda' : 'monedas');
+  const falta0 = metaCosto - saldo0;
+  const faltaTxt = `Te faltan ${falta0} ${unidad(falta0)} para tu ${premioTxt}` + (porVisita ? ` (${Math.ceil(falta0 / mpv) === 1 ? '1 visita' : `${Math.ceil(falta0 / mpv)} visitas`})` : '');
+  const sellos = meta && metaCosto > 0 && porVisita ? `<a class="pt-sellos pt-entra${demo ? ' ejemplo' : ''}" id="sellos" href="/n/${encodeURIComponent(n.slug)}/club"
+    data-slug="${esc(n.slug)}" data-mpv="${mpv}" data-meta="${metaCosto}" data-premio="${esc(premioTxt)}" data-singular="${esc(unidad(1))}" data-plural="${esc(unidad(2))}">
+    <div class="pt-sellos-cabeza"><span>Club ${esc(n.nombre)}</span>${nivel0 ? `<b>Nivel <span data-nivel>${esc(nivel0)}</span></b>` : ''}</div>
+    <p class="pt-saldo-num"><b data-saldo>${saldo0}</b><span data-unidad>${esc(unidad(saldo0))}</span></p>
+    <div class="pt-saldo-barra" role="progressbar" aria-label="Para tu ${esc(premioTxt)}" aria-valuemin="0" aria-valuemax="${metaCosto}" aria-valuenow="${saldo0}"><i style="width:${Math.round((saldo0 / metaCosto) * 100)}%"></i></div>
+    <p class="pt-sellos-texto"><span data-falta>${esc(faltaTxt)}</span></p>
+    <span class="pt-sellos-nota" data-nota>${demo ? 'Ejemplo de saldo · únete gratis' : `Únete gratis y gana ${mpv} ${esc(unidad(mpv))} por visita`}</span></a>` : '';
 
   // Foto del local arriba (opcional, 16/12/2026) y nombre como wordmark (logo pequeño + nombre) en el tema sobrio
   const foto = fotoSegura(n.portada);
