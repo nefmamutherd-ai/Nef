@@ -123,7 +123,7 @@ ${fondoVivo(n.sector, n.tema)}
         </div>
         <div class="pt-luces abajo" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i><i style="--k:9"></i><i style="--k:10"></i></div>
         <div class="pt-bandeja" aria-hidden="true"><span>1 giro · gratis</span><i></i><span>Solo sugiere</span></div>
-        <button type="button" class="pt-palanca" id="palanca" aria-label="Bajar la palanca para girar"><i></i><b></b></button><span class="pt-palanca-pista" aria-hidden="true">Baja la palanca</span>
+        <button type="button" class="pt-palanca" id="palanca" aria-label="Bajar la palanca para girar"><span class="pt-palanca-base"></span><i></i><s></s><b></b></button><span class="pt-palanca-pista" aria-hidden="true">Baja la palanca</span>
         <div class="pt-confeti" id="confeti" aria-hidden="true"></div>
       </div>
       <button type="button" class="pt-link" id="g-girar" hidden>o toca aquí para girar</button>

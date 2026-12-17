@@ -308,6 +308,9 @@ function tono(frec, dur, tipo = 'square', vol = 0.06, despues = 0) {
   } catch { /* sin audio: sigue en silencio */ }
 }
 const sonidoPalanca = () => { tono(220, 0.12, 'sawtooth', 0.05); tono(140, 0.2, 'sawtooth', 0.045, 0.07); };
+// Palanca de verdad (16/12/2026): trinquete mientras baja y un golpe seco al tocar fondo
+const sonidoTrinquete = () => tono(1900 + Math.random() * 300, 0.018, 'square', 0.022);
+const sonidoGolpe = () => { tono(95, 0.2, 'sine', 0.16); tono(62, 0.28, 'triangle', 0.1, 0.01); tono(420, 0.05, 'square', 0.03); };
 const sonidoClic = () => tono(1300 + Math.random() * 250, 0.03, 'square', 0.035);
 // Premio: el sonido que eligió Jacobo (docs/kit, 8-bit blast de Pixabay/Freesound, uso libre); si no carga, la melodía sintetizada
 let audioPremio = null;
@@ -362,6 +365,7 @@ function confeti() {
   }
 }
 
+let giros = 0;
 function girar() {
   elegido = elegir(deSeccion(), antojo); // ← decidido aquí, antes de animar
   $('maquina').classList.remove('lista'); $('g-girar').hidden = true;
@@ -410,13 +414,23 @@ function girar() {
     if (x > 0.62) maquina.classList.add('frenando'); // sin desenfoque al frenar, para leer los platos
     if (x < 1) requestAnimationFrame(tic);
   };
-  sonidoPalanca();
+  if (!golpeReciente) sonidoPalanca();
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    rollo.style.transition = `transform ${DURA}ms cubic-bezier(.12,.75,.15,1)`;
+    rollo.style.transition = `transform ${DURA}ms cubic-bezier(.12,.75,.2,1.012)`;
     rollo.style.transform = `translateY(-${destino}px)`;
     requestAnimationFrame(tic);
   }));
-  rollo.addEventListener('transitionend', () => {
+  // Fin del giro: con transitionend y, por si no llega (celular cargado, pestaña en segundo plano), un respaldo por tiempo.
+  // Solo cuenta el último giro y una sola vez.
+  const mio = ++giros;
+  let listo = false;
+  const terminar = (e) => {
+    if (e && e.target !== rollo) return;
+    if (listo || mio !== giros) return;
+    listo = true;
+    rollo.removeEventListener('transitionend', terminar);
+    rollo.style.transition = 'none';
+    rollo.style.transform = `translateY(-${destino}px)`;
     maquina.classList.remove('girando');
     maquina.classList.add('gano');
     confeti();
@@ -427,10 +441,12 @@ function girar() {
     $('g-resultado').hidden = false;
     $('g-acciones').hidden = false;
     $('g-cambiar').hidden = false;
-  }, { once: true });
+  };
+  rollo.addEventListener('transitionend', terminar);
+  setTimeout(terminar, DURA + 700);
 }
 $('otra-vez').addEventListener('click', preparar);
-$('g-girar').addEventListener('click', girar);
+$('g-girar').addEventListener('click', () => ($('maquina').classList.contains('lista') ? tirar() : girar()));
 // La máquina lista: muestra unos platos de la sección y espera que bajen la palanca (28/11/2026, Jacobo: "si se puede
 // bajar la palanca para jugar sería severo"). El resultado se sigue decidiendo en girar(), antes de animar.
 function preparar() {
@@ -440,23 +456,122 @@ function preparar() {
   $('g-vacio').hidden = true; $('giro').hidden = false; $('g-girar').hidden = false;
   $('e-titulo').textContent = '¡Baja la palanca!';
   const rollo = $('rollo'); rollo.textContent = '';
-  [...c].sort(() => Math.random() - 0.5).slice(0, 3).forEach((p) => rollo.append(fila(p))); // tres distintos de la sección
-  rollo.style.transition = 'none'; rollo.style.transform = 'none';
+  const tres = [...c].sort(() => Math.random() - 0.5).slice(0, 3); // tres distintos de la sección
+  tres.forEach((p) => rollo.append(fila(p)));
+  // Con tres, el rodillo se ve lleno como uno de verdad: uno arriba, uno en la línea y uno abajo
+  rollo.style.transition = 'none'; rollo.style.transform = tres.length === 3 ? 'translateY(-80px)' : 'none';
   const maquina = $('maquina'); maquina.classList.remove('gano', 'frenando', 'girando'); maquina.classList.add('lista');
+  palancaLista();
 }
-// Arrastrar la palanca hacia abajo (dedo o mouse): pasada la mitad, al soltar gira; si no, vuelve a su sitio
-(function () {
-  const p = $('palanca'); let y0 = null, tiro = 0;
-  const poner = (v) => { tiro = Math.max(0, Math.min(1, v)); p.style.setProperty('--tiro', String(tiro)); };
-  p.addEventListener('pointerdown', (e) => { if (!$('maquina').classList.contains('lista')) return; y0 = e.clientY; p.setPointerCapture(e.pointerId); p.classList.add('agarrada'); });
-  p.addEventListener('pointermove', (e) => { if (y0 === null) return; poner((e.clientY - y0) / 110); });
+// Palanca de verdad (16/12/2026, Jacobo: "mira cómo baja la palanca, hazla más realista"). Gira sobre un eje al costado
+// de la máquina y se viene hacia uno en perspectiva (la bola crece al acercarse). Sigue el dedo con trinquete; al tocar
+// fondo da un golpe que sacude la máquina y arranca los rodillos; al soltarla vuelve con resorte. El resultado se sigue
+// decidiendo en girar(): la palanca solo lo dispara.
+let golpeReciente = false;
+const { tirar, palancaLista } = (function () {
+  const p = $('palanca');
+  const brazo = p.querySelector('i');
+  const bola = p.querySelector('b');
+  const maquina = $('maquina');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LARGO = 86, FOCO = 300; // largo del brazo y distancia de la "cámara" (px)
+  let t = 0, modo = 'quieto', y0 = null, movio = false, muesca = 0, cuadro = 0;
+  // t = 0 arriba (un poco echada hacia atrás), t = 1 abajo hacia uno; t < 0 = rebote hacia atrás
+  const pose = (v) => {
+    t = v;
+    const a = (-12 + v * 182) * Math.PI / 180;
+    const z = LARGO * Math.sin(a);
+    const s = FOCO / (FOCO - z);
+    const y = -LARGO * Math.cos(a) * s;
+    brazo.style.transform = `scaleX(${(0.85 + 0.25 * s).toFixed(3)}) scaleY(${(-y / 100).toFixed(4)})`;
+    bola.style.transform = `translateY(${y.toFixed(2)}px) scale(${(s * 0.92).toFixed(3)})`;
+    p.classList.toggle('cerca', z > 0);
+  };
+  const animar = (desde, hasta, ms, curva, fin) => {
+    cancelAnimationFrame(cuadro);
+    const t0 = performance.now();
+    const paso = (ahora) => {
+      const x = Math.min(1, (ahora - t0) / ms);
+      pose(desde + (hasta - desde) * curva(x));
+      if (x < 1) cuadro = requestAnimationFrame(paso); else if (fin) fin();
+    };
+    cuadro = requestAnimationFrame(paso);
+  };
+  // Vuelta con resorte: se pasa un poco hacia atrás y se asienta
+  const volver = () => {
+    modo = 'sube';
+    if (quieto) { pose(0); modo = 'quieto'; return; }
+    const desde = t, t0 = performance.now();
+    cancelAnimationFrame(cuadro);
+    const paso = (ahora) => {
+      const s = (ahora - t0) / 1000;
+      const v = desde * Math.exp(-5.2 * s) * Math.cos(8.5 * s);
+      pose(Math.max(-0.1, v));
+      if (s < 1.1) cuadro = requestAnimationFrame(paso); else { pose(0); modo = 'quieto'; invitar(); }
+    };
+    cuadro = requestAnimationFrame(paso);
+  };
+  const golpe = () => {
+    modo = 'golpe';
+    sonidoGolpe();
+    if (navigator.vibrate) navigator.vibrate(28);
+    maquina.classList.remove('golpe'); void maquina.offsetWidth; maquina.classList.add('golpe');
+    golpeReciente = true;
+    maquina.classList.remove('lista'); $('g-girar').hidden = true;
+    girar();
+    golpeReciente = false;
+    setTimeout(volver, quieto ? 0 : 110);
+  };
+  // Hasta el fondo: acelera como algo pesado que cae
+  const tirar = () => {
+    if (!maquina.classList.contains('lista') || modo === 'baja' || modo === 'golpe') return;
+    modo = 'baja';
+    if (quieto) { pose(1); golpe(); return; }
+    const desde = t;
+    animar(desde, 1, 120 + 200 * (1 - desde), (x) => x * x, golpe);
+  };
+  // Invitación: un tironcito cada tanto mientras espera
+  const invitar = () => {
+    if (quieto || modo !== 'quieto' || !maquina.classList.contains('lista')) return;
+    const t0 = performance.now();
+    const paso = (ahora) => {
+      if (modo !== 'quieto' || !maquina.classList.contains('lista')) return;
+      const c = ((ahora - t0) / 1600) % 1;
+      pose(c < 0.35 ? 0.09 * Math.sin((c / 0.35) * Math.PI) : 0);
+      cuadro = requestAnimationFrame(paso);
+    };
+    cancelAnimationFrame(cuadro);
+    cuadro = requestAnimationFrame(paso);
+  };
+  const palancaLista = () => { cancelAnimationFrame(cuadro); modo = 'quieto'; pose(0); invitar(); };
+
+  p.addEventListener('pointerdown', (e) => {
+    if (!maquina.classList.contains('lista') || modo === 'baja' || modo === 'golpe') return;
+    cancelAnimationFrame(cuadro);
+    modo = 'arrastre'; y0 = e.clientY - t * 170; movio = false; muesca = Math.floor(t * 10);
+    p.setPointerCapture(e.pointerId); p.classList.add('agarrada');
+  });
+  p.addEventListener('pointermove', (e) => {
+    if (modo !== 'arrastre') return;
+    const dy = e.clientY - y0;
+    if (Math.abs(dy) > 4) movio = true;
+    const v = Math.max(0, Math.min(1, dy / 170));
+    pose(v);
+    const m = Math.floor(v * 10);
+    if (m > muesca) sonidoTrinquete();
+    muesca = m;
+    if (v >= 1) { y0 = null; p.classList.remove('agarrada'); golpe(); } // tocó fondo: dispara sin esperar a que suelte
+  });
   const soltar = () => {
-    if (y0 === null) return; y0 = null; p.classList.remove('agarrada');
-    if (tiro > 0.5) { poner(0); $('maquina').classList.remove('lista'); $('g-girar').hidden = true; girar(); } else poner(0);
+    if (modo !== 'arrastre') return;
+    y0 = null; p.classList.remove('agarrada');
+    if (t > 0.45) { modo = 'quieto'; tirar(); } else volver();
   };
   p.addEventListener('pointerup', soltar); p.addEventListener('pointercancel', soltar);
-  // Teclado o un toque sin arrastrar: también gira
-  p.addEventListener('click', () => { if ($('maquina').classList.contains('lista') && tiro === 0) { $('maquina').classList.remove('lista'); $('g-girar').hidden = true; girar(); } });
+  // Teclado o un toque sin arrastrar: baja sola hasta el fondo
+  p.addEventListener('click', () => { if (!movio) tirar(); movio = false; });
+  pose(0);
+  return { tirar, palancaLista };
 })();
 $('g-cambiar').addEventListener('click', preguntar);
 $('e-pregunta').addEventListener('click', (e) => {

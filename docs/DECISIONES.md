@@ -345,3 +345,11 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 
 ## 16/12/2026 — En la portada, saldo en vez de sellos
 - Jacobo: "nosotros somos de puntos, no de tarjeta". La tarjeta de sellos ("3 de 8 visitas") se cambia por el saldo del club: número grande de monedas, nivel (Tinto/Latte/Origen), barra hasta el primer premio y "Te faltan 20 monedas para tu café de la casa (2 visitas)". Mismo id `#sellos` y misma regla (club con monedas por visita); el ejemplo de las demos es bienvenida + una visita.
+
+## 16/12/2026 — "Elige por mí": palanca de verdad y máquina más de juego
+- Jacobo: "mira cómo baja la palanca, hazla más realista… que se vea más de juego con la estética, pero mejor". La palanca ahora gira sobre un eje cromado al costado y se viene hacia uno en perspectiva (la bola crece); sigue el dedo con trinquete, al tocar fondo da un golpe que sacude la máquina y arranca los rodillos, y vuelve con resorte. Un toque o el teclado la bajan solos. Gabinete con grosor, letrero que se prende al girar, vidrio con reflejo, rodillo lleno en reposo y frenado con rebote. El resultado se sigue decidiendo en girar() (la palanca solo lo dispara).
+- El fin del giro ya no depende solo de `transitionend` (en las pruebas con el PC cargado no llegó y la máquina quedaba en "Girando…"): hay un respaldo por tiempo.
+- Jacobo pidió subirla sin esperar la verificación completa (la canceló); se probó a mano con toque y con arrastre, en celular y computador, en Café Luna y Los Fuertes.
+
+## 17/12/2026 — Vercel Web Analytics
+- Jacobo lo activó en Vercel. Script solo en la landing, privacidad y términos, y solo si el sitio está en `*.vercel.app` (en Cloudflare esa ruta no existe). La política de privacidad lo menciona. Para el sitio en vivo (Cloudflare) se recomienda Cloudflare Web Analytics, que se activa en el tablero sin código.

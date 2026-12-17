@@ -1371,6 +1371,48 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 #g-girar[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .pt-maquina.lista .pt-palanca-pista, .pt-maquina.lista .pt-palanca b { animation: none; } }
 
+/* ── Máquina de verdad (16/12/2026, Jacobo: "más realista la palanca y que se vea más de juego"). La palanca gira sobre un
+   eje cromado al costado (la mueve carta.js en perspectiva); el gabinete tiene grosor, letrero que se prende y vidrio. ── */
+.pt-maquina { margin-right: 38px; --piv: 150px;
+  background: radial-gradient(circle at 11px 11px, var(--dorado) 2.4px, transparent 3px), radial-gradient(circle at calc(100% - 11px) 11px, var(--dorado) 2.4px, transparent 3px),
+    radial-gradient(circle at 11px calc(100% - 11px), var(--dorado) 2.4px, transparent 3px), radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), var(--dorado) 2.4px, transparent 3px),
+    linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 26%, transparent 70%, rgba(0, 0, 0, .28)), var(--gab);
+  box-shadow: inset 0 0 0 5px var(--gab), inset 0 0 0 6px color-mix(in srgb, var(--dorado) 45%, transparent), inset 0 1.5px 0 rgba(255, 255, 255, .22),
+    0 7px 0 -1px color-mix(in srgb, var(--gab) 55%, #000), 0 24px 34px -18px rgba(0, 0, 0, .7); }
+.pt-maquina.golpe { animation: pt-golpe .26s cubic-bezier(.3, .7, .4, 1); }
+@keyframes pt-golpe { 20% { translate: 0 4px; } 45% { translate: -1px -2px; } 70% { translate: 1px 1px; } 100% { translate: 0 0; } }
+.pt-marquesina { width: fit-content; margin: 2px auto 8px; padding: 6px 14px 5px; border-radius: 0 0 10px 10px; background: rgba(0, 0, 0, .35);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dorado) 35%, transparent); text-shadow: 0 0 6px color-mix(in srgb, var(--dorado) 55%, transparent); }
+.pt-maquina.girando .pt-marquesina { animation: pt-letrero .5s steps(2) infinite; }
+.pt-maquina.gano .pt-marquesina { color: #ffe3a1; text-shadow: 0 0 10px var(--dorado), 0 0 2px #fff; }
+@keyframes pt-letrero { 50% { color: #ffe3a1; text-shadow: 0 0 10px var(--dorado); } }
+.pt-gabinete::after { content: ""; position: absolute; top: 0; bottom: 0; left: 13px; right: 13px; z-index: 3; border-radius: 12px; pointer-events: none;
+  background: linear-gradient(112deg, rgba(255, 255, 255, .26) 0 7%, rgba(255, 255, 255, .05) 16%, transparent 30%, transparent 68%, rgba(255, 255, 255, .1) 76%, transparent 84%); }
+.pt-ruleta { box-shadow: inset 0 44px 30px -30px rgba(0, 0, 0, .55), inset 0 -44px 30px -30px rgba(0, 0, 0, .55), 0 0 0 3px #0c0907, 0 0 0 4px color-mix(in srgb, var(--dorado) 40%, transparent); }
+.pt-maquina.girando .pt-palanca i, .pt-maquina.girando .pt-palanca b, .pt-maquina.lista .pt-palanca b { animation: none; }
+.pt-palanca-pista { display: none; }
+.pt-palanca { right: -48px; top: 0; bottom: 0; width: 54px; height: auto; overflow: visible; -webkit-tap-highlight-color: transparent; }
+/* Soporte cromado pegado al costado, con el eje */
+.pt-palanca-base { position: absolute; left: 0; top: calc(var(--piv) - 40px); width: 24px; height: 80px; border-radius: 0 12px 12px 0;
+  background: linear-gradient(90deg, #4a4037, #8d8173 18%, #efe7da 46%, #a99d8f 72%, #5d5247);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), inset 0 -3px 4px rgba(0, 0, 0, .35), 3px 4px 8px -3px rgba(0, 0, 0, .6); }
+.pt-palanca-base::before, .pt-palanca-base::after { content: ""; position: absolute; left: 9px; width: 5px; height: 5px; border-radius: 50%; background: #3a322b; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .3); }
+.pt-palanca-base::before { top: 7px; } .pt-palanca-base::after { bottom: 7px; }
+/* Brazo: cilindro cromado; carta.js le cambia el largo según el ángulo (el origen es el eje) */
+.pt-palanca i { left: 17px; top: calc(var(--piv) - 100px); bottom: auto; width: 10px; height: 100px; border-radius: 5px; z-index: 1; transform-origin: 50% 100%; transition: none;
+  background: linear-gradient(90deg, #6f6458, #d9d0c2 30%, #fffaf0 44%, #b3a798 66%, #5f554a); }
+/* Tapa del eje, encima del brazo */
+.pt-palanca s { position: absolute; left: 11px; top: calc(var(--piv) - 11px); width: 22px; height: 22px; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle at 38% 34%, #fffaf0 0 18%, #b9ad9f 45%, #5a5047 100%); box-shadow: 0 0 0 2px #2a231d, 0 2px 4px rgba(0, 0, 0, .5); }
+/* Bola: esfera con brillo; crece al venir hacia uno */
+.pt-palanca b { left: 2px; top: calc(var(--piv) - 20px); width: 40px; height: 40px; z-index: 3; transition: none; will-change: transform;
+  background: radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--marca) 25%, #fff) 0 9%, var(--marca) 38%, color-mix(in srgb, var(--marca) 55%, #000) 100%);
+  box-shadow: 0 8px 12px -6px rgba(0, 0, 0, .65), inset 0 -2px 3px rgba(0, 0, 0, .25); }
+.pt-palanca::after { display: none; }
+.pt-palanca.cerca s { z-index: 1; } /* viene hacia uno: la bola y el brazo tapan el eje */
+.pt-palanca.cerca i { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .pt-maquina.golpe, .pt-maquina.girando .pt-marquesina { animation: none; } }
+
 /* ═══════════════ Forja (28/11/2026): rediseño de la piel "industrial" con identidad propia de forja de herrero ═══════════════
    Jacobo: "el diseño de Forja es genérico". Antes: concreto claro + franjas de peligro (lo de cualquier gimnasio industrial).
    Ahora: el taller del herrero de noche. Carbón y acero martillado, brasa que ilumina desde abajo, chispas que suben,
