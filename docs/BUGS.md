@@ -18,3 +18,8 @@ IDs consecutivos B-001, B-002… Estado: abierto · arreglado (con commit) · de
   animaba quedaba corrida 34 px hacia abajo, con el botón fuera de la pantalla en monitores bajos.
 - Arreglo: la entrada animada excluye `.pt-hoja`, `.pt-fondo`, `.pt-toast` y `dialog`; la clase `pt-llegando` se quita al
   terminar la intro (3,2 s). Probado: abrir "Cobrar con QR" en 1366×640 y cerrar con "Cerrar".
+
+## 17/12/2026 — Dos pruebas de SQL dependen de la hora del reloj
+- `pedidos desde la mesa…` ("pero cuenta en el resumen del día") falla entre las 11:15 p. m. y la medianoche: simula "45 minutos después" con la hora real y eso cae en el día siguiente.
+- `turnos en vivo…` ("turno nuevo después de los de ejemplo") falla entre la medianoche y las 12:48 a. m.: demo-nichos.sql crea los turnos de ejemplo "hace 12 a 48 minutos", que quedan en el día anterior.
+- Arreglo: que esos casos fijen `nef.ahora` a un mediodía (como ya hacen los demás) antes de cargar los demos. Pendiente.

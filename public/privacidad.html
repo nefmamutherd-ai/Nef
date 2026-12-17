@@ -39,8 +39,9 @@
     <li><b>Cuenta del panel:</b> correo, contraseña (guardada cifrada: nadie puede leerla, ni nosotros), el negocio al que tienes acceso
     y lo que haces en el panel (por ejemplo, cambios en la carta o en los premios).</li>
     <li><b>Contacto comercial:</b> nombre, celular, nombre del negocio y lo que nos cuentes cuando nos escribes.</li>
-    <li><b>Visitas a esta página y a los portales:</b> contamos los toques y las visitas sin saber quién eres. No usamos cookies de
-    publicidad ni herramientas de rastreo de terceros. El panel guarda tu sesión en tu navegador para que no tengas que entrar cada vez.</li>
+    <li><b>Visitas a esta página y a los portales:</b> contamos los toques y las visitas sin saber quién eres. Para contar
+    las visitas de la página de Nef usamos <b>Vercel Web Analytics</b>, que no usa cookies ni guarda quién eres. No usamos cookies de
+    publicidad ni herramientas que te sigan de un sitio a otro. El panel guarda tu sesión en tu navegador para que no tengas que entrar cada vez.</li>
   </ul>
 
   <h2>Para qué los usamos</h2>
@@ -65,7 +66,7 @@
   Si tu reclamo está incompleto te pediremos lo que falte; si en dos meses no lo completas, entenderemos que desististe.</p>
 
   <h2>Dónde se guardan y cómo los cuidamos</h2>
-  <p>Usamos <b>Supabase</b> (base de datos y cuentas) y <b>Cloudflare</b> (sitio web), proveedores de nube con servidores que pueden estar
+  <p>Usamos <b>Supabase</b> (base de datos y cuentas) y <b>Cloudflare</b> y <b>Vercel</b> (sitio web), proveedores de nube con servidores que pueden estar
   fuera de Colombia, por ejemplo en Estados Unidos. Ellos actúan como encargados y protegen los datos con estándares reconocidos.
   La conexión siempre va cifrada, las contraseñas se guardan cifradas y cada negocio solo puede ver sus propios datos.</p>
 
@@ -80,5 +81,13 @@
   <p>Si esta política cambia de forma importante, publicamos la nueva versión aquí con su fecha y avisamos a los negocios por su correo.</p>
 </article>
 </main>
+<script>
+  // Vercel Web Analytics (16/12/2026, Jacobo lo activó en Vercel): solo en la copia de Vercel; en Cloudflare no carga
+  // nada (allá esa ruta no existe). Cuenta visitas sin cookies ni datos personales.
+  if (location.hostname.endsWith('.vercel.app')) {
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    const s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+  }
+</script>
 </body>
 </html>
