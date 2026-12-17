@@ -789,6 +789,18 @@ await caso('"Tócalo tú": escondido sin demos; lleva a elegir entre las demos (
   await p.close();
 });
 
+await caso('demo del café: franja "Estás viendo un demo", panel de ejemplo de solo lectura (solo demo-cafe)', async () => {
+  const r = await fetch(`${BASE}/n/demo-cafe`);
+  const h = await r.text();
+  assert.ok(h.includes('Estás viendo un demo de Nef') && h.includes('href="/n/demo-cafe/panel"'), 'franja con el botón al panel');
+  const pnl = await fetch(`${BASE}/n/demo-cafe/panel`);
+  assert.equal(pnl.status, 200);
+  const t = await pnl.text();
+  assert.ok(t.includes('Dejaron de venir') && t.includes('datos inventados') && t.includes('noindex'));
+  assert.ok(!/autom[aá]tic/i.test(t) && !/sorteo|descuento/i.test(t), 'sin promesas que no son');
+  assert.deepEqual(await ir(`/n/${slug}/panel`), [302, `${BASE}/n/${slug}`], 'otro negocio no tiene panel de ejemplo');
+});
+
 await caso('plato en 3D: carga con fundido, giro limitado, sin "Verlo en tu mesa" (apagado por ahora); sin modelo, solo la foto', async () => {
   const [n] = await api(`negocios?slug=eq.${slug}`);
   const prods = await api(`productos?negocio_id=eq.${n.id}&tipo=eq.plato&activo=eq.true&select=id,nombre&order=nombre&limit=2`);

@@ -1967,7 +1967,7 @@ alter table public.negocios add column if not exists tema text check (tema in ('
 -- Pieles para gimnasios (27/11/2026): neon (rosa claro + magenta con brillo de aviso de neón) e industrial (concreto,
 -- grafito y naranja fundido). Cualquier negocio puede elegirlas; el color de la marca lo sigue poniendo cada uno.
 alter table public.negocios drop constraint if exists negocios_tema_check;
-alter table public.negocios add constraint negocios_tema_check check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero', 'veterinaria', 'belleza'));
+alter table public.negocios add constraint negocios_tema_check check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero', 'veterinaria', 'belleza', 'especialidad'));
 -- trattoria (27/11/2026): restaurante clásico italiano (verde salvia, dorado y papel crema; serif + manuscrita). Primero: demo de Los Fuertes.
 
 -- negocio_publico + tema (sigue sin nada privado)
@@ -2636,7 +2636,7 @@ alter table public.negocios drop constraint if exists negocios_sector_check;
 alter table public.negocios add constraint negocios_sector_check check (sector in ('cafe', 'gimnasio', 'peluqueria', 'lavadero', 'veterinaria', 'belleza'));
 alter table public.negocios drop constraint if exists negocios_tema_check;
 alter table public.negocios add constraint negocios_tema_check
-  check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero', 'veterinaria', 'belleza'));
+  check (tema in ('calido', 'limpio', 'noche', 'energia', 'neon', 'industrial', 'trattoria', 'barberia', 'lavadero', 'veterinaria', 'belleza', 'especialidad'));
 
 create table if not exists public.turnos (
   id          uuid primary key default gen_random_uuid(),
@@ -3214,3 +3214,42 @@ begin
   return json_build_object('pedidos', v_p, 'bloqueos', v_b);
 end $$;
 revoke execute on function public.purgar_pedidos() from public, anon, authenticated;
+
+
+-- =====================================================================
+--  Portada con foto y tarjeta de sellos (16/12/2026, comentarios sobre el demo del café).
+--  · portada_url: foto del local arriba de la portada (opcional; https o /assets/…). Vacía = no sale.
+--  · club_publico ahora trae los niveles (nombre de la tarjeta para quien aún no es del club: "Tarjeta Tinto").
+--  · Tema "especialidad": café de especialidad (crema, café oscuro, terracota), ver tokens.css.
+-- =====================================================================
+alter table public.negocios add column if not exists portada_url text
+  check (portada_url is null or portada_url ~ '^(https://[^\s"<>]+|/assets/[A-Za-z0-9_/.-]+)$');
+
+create or replace function public.negocio_publico(p_slug text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'slug', slug, 'nombre', nombre, 'descripcion', descripcion, 'logo_url', logo_url, 'color', color,
+    'menu_url', menu_url, 'resena_url', resena_url, 'whatsapp', whatsapp, 'instagram', instagram,
+    'wifi_nombre', wifi_nombre, 'wifi_clave', wifi_clave, 'links', links,
+    'sector', sector, 'servicios', servicios, 'ubicacion_etiqueta', ubicacion_etiqueta,
+    'tiene_carta', public._tiene_carta(id), 'tema', tema,
+    'legal', json_build_object('nombre', legal_nombre, 'documento', legal_documento, 'direccion', legal_direccion, 'correo', legal_correo),
+    'historia', case when historia is null then null else json_build_object('texto', historia, 'foto', historia_foto) end,
+    'portada', portada_url
+  )
+  from public.negocios where slug = lower(trim(p_slug)) and activo and public._negocio_habilitado(id);
+$$;
+
+create or replace function public.club_publico(p_slug text)
+returns json language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'slug', n.slug, 'nombre', n.nombre, 'club', coalesce((n.servicios->>'club')::boolean, false),
+    'bienvenida', n.bienvenida, 'moneda_plural', n.moneda_plural, 'moneda_singular', n.moneda_singular,
+    'modo', n.modo_monedas, 'monedas_por_visita', n.monedas_por_visita, 'devolucion_pct', n.devolucion_pct,
+    'horas_entre_visitas', n.horas_entre_visitas, 'valor_moneda', public.valor_moneda(),
+    'premios', public._premios_json(n.id, null),
+    'niveles', (select coalesce(json_agg(x.nombre order by x.desde), '[]'::json) from jsonb_to_recordset(n.niveles) as x(nombre text, desde int))
+  )
+  from public.negocios n where n.slug = lower(trim(p_slug)) and n.activo;
+$$;
+grant execute on function public.club_publico(text) to anon, authenticated;

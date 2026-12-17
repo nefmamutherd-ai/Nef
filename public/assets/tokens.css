@@ -125,6 +125,22 @@
   --r-medio: 4px; --r-grande: 6px; --r-chico: 3px;
 }
 
+/* Café de especialidad (16/12/2026, comentarios sobre el demo de Café Luna): un café de Bogotá, no una plantilla.
+   Crema, café oscuro y terracota (verde oscuro de apoyo); nombre y títulos en serif, la interfaz en sans limpia.
+   Sin manchas ni íconos flotando (fondoVivo no pinta nada en este tema). */
+[data-tema="especialidad"] {
+  --papel: #F4EEE6; --papel-hondo: #EAE0D3; --tarjeta: #FBF8F3; --linea: #DDD0BF;
+  --tinta: #3B2A20; --tinta-2: #6A5446; --tinta-3: #8E7869;
+  --marca: #B5573A; --sobre-marca: #FBF8F3;
+  --bosque: #2F4A3A;
+  --oro: #B5573A; --oro-suave: #F3E2D6; --oro-tinta: #7A341F;
+  --ok: #2F6B47; --ok-suave: #E0EDE3; --alerta: #A23B25; --alerta-suave: #F5E0D8;
+  --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --peso-titulo: 600;
+  --r-medio: 14px; --r-grande: 18px; --r-chico: 8px;
+}
+
 [data-tema="noche"] {     /* bares, cafés de noche, coctelería: oscuro y cálido, serif elegante */
   --papel: #16120E; --papel-hondo: #221C16; --tarjeta: #1E1913; --linea: #3A2F24;
   --tinta: #F4EBDD; --tinta-2: #C2B29C; --tinta-3: #8E7F6C;

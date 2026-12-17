@@ -297,3 +297,48 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
   `turno_tomar` acepta veterinarias. Admin: sectores y estilos nuevos.
 - Landing, en todas sus secciones: celular y burbujas de la portada (10 pantallas), demos, "Cómo funciona" (7 negocios),
   "Tu negocio" (pestaña y panel de cada uno) y precios (pestaña de cada uno; precios PROPUESTOS en `precios.md`).
+
+## 16/12/2026 · Comentarios sobre el demo de Café Luna y la landing (rama `mejoras-cafe-landing`, sin publicar)
+- Trabajo en una rama aparte: Jacobo hace el merge. `desarrollo` está en vivo, así que nada de esto se ve hasta entonces.
+- **"Los favoritos" vacíos:** en el servidor las 6 fotos responden bien (11–17 KB). La causa probable es la carga
+  diferida dentro del carrusel horizontal en iPhone. Ahora cargan de una vez, y cada plato muestra su precio.
+- **Tema nuevo `especialidad`** (café de especialidad de Bogotá). Colores: crema #F4EEE6, café #3B2A20, terracota
+  #B5573A y verde #2F4A3A de apoyo. Nombre y títulos en Cormorant Garamond, la interfaz en la sans del sistema. Sin
+  manchas ni íconos flotando: `fondoVivo` no pinta nada en este tema. Los demás temas no cambian.
+- **Wordmark:** en este tema, si el negocio tiene logo, se muestra pequeño al lado del nombre en serif. Café Luna usa
+  una luna creciente (`/assets/demo/cafe-luna/luna.svg`).
+- **Foto del local** (`negocios.portada_url`, opcional; acepta https o /assets/): va de borde a borde arriba. Café Luna
+  usa una foto de Pexels, de licencia libre sin atribución obligatoria (fuente en `assets/demo/cafe-luna/FUENTES.txt`).
+  Hay que cambiarla por una propia cuando haya un café real. Por ahora solo se llena por SQL; falta el campo en el
+  panel.
+- **Tarjeta de sellos en la portada:** muestra, por ejemplo, "3 de 8 visitas · Te faltan 5 para tu café de la casa".
+  - Sale solo si el club da monedas por visita y el premio más barato queda a entre 2 y 12 visitas. Los sellos son el
+    costo de ese premio dividido por las monedas de cada visita.
+  - El nombre de la tarjeta es el del nivel: Café Luna usa Tinto → Latte → Origen. Por eso `club_publico` ahora trae
+    los niveles.
+  - Quien no es del club ve su tarjeta vacía ("Únete gratis"). En las demos se ve un ejemplo marcado "Ejemplo de
+    tarjeta".
+  - Si el celular ya tiene tarjeta, `sellos.js` la llena con su saldo y su nivel reales. Solo los muestra; las monedas
+    las sigue sumando la caja.
+- **La reseña baja cuando el botón de regalo está en la portada:** queda en una fila secundaria, lejos de "Abre tu
+  regalo". Las reseñas nunca tienen premio, y así tampoco lo parece. Donde no hay regalo (gimnasio) sigue igual. En el
+  tema `especialidad`, "Elige por mí" también baja a esa fila.
+- **Franja de demo** (todas las demos `demo-*`): "Estás viendo un demo de Nef", con "Volver a Nef"; en Café Luna
+  también "Ver el panel del dueño".
+- **Panel de ejemplo** `/n/demo-cafe/panel`: de solo lectura, con datos inventados que viven en el código (no toca la
+  base). Muestra visitas, nuevos y de siempre, quién dejó de venir con su mensaje de WhatsApp listo (sin descuentos ni
+  promesas), lo más visto, los premios canjeados y las reseñas. Otro slug vuelve a su portal.
+- **Landing:**
+  - "Así lo ves tú" usa la captura del panel de ejemplo y lleva un botón para abrirlo.
+  - Sección del fundador: por ahora con sus iniciales, hasta que Jacobo mande la foto.
+  - Textos recortados.
+  - **El 83% no tiene fuente:** no aparece en ningún estudio. Se usa el dato citable: casi la mitad de las apps se
+    desinstalan en su primer mes (AppsFlyer, informe de desinstalaciones 2025, Android: 46,1 %), con enlace a la fuente.
+  - Arreglado un `@media (max-width: 760px)` sin cerrar, del commit 3477902: en computador la animación de "Pruébalo
+    desde tu celular" no corría.
+- **Pendiente de Jacobo:**
+  - Su foto para la sección del fundador.
+  - Una imagen de la tarjeta de los posts de Instagram de Nef, para copiar ese estilo. La de ahora es una tarjeta de
+    sellos café oscuro con sellos terracota.
+  - Decidir la "Oferta fundadores": es un descuento, y los comentarios dicen "sin descuentos". No la toqué.
+- **Al hacer el merge:** correr `esquema.sql` y `demo.sql` en las DOS bases.

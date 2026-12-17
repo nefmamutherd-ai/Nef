@@ -247,3 +247,28 @@ Plan: Fase 1 → 2 → 3 → 4… según `docs/PLAN.md`. Todo en local: `git ini
 - Club con 7 premios de su carta; 2 agotados de ejemplo (Ossobuco, Spaghetti marinero); 9 clientes inventados, 5 en riesgo.
 - Renders 3D nuevos: pizza y pasta (scripts/platos_blender.py) + la hamburguesa que ya existía.
 - Pendiente: link real de reseñas; confirmar los puntos de REVISAR con el restaurante.
+
+## 2026-12-16 · Comentarios sobre el demo de Café Luna y la landing (rama `mejoras-cafe-landing`)
+- Hecho, por número del pedido:
+  1. Las fotos de los favoritos ya no esperan a que deslices, y cada plato muestra su precio.
+  2. Tema de café de especialidad.
+  3. Wordmark con luna.
+  4. Foto del local arriba.
+  5. Tarjeta de sellos con niveles Tinto, Latte y Origen.
+  6. La reseña queda lejos del regalo.
+  7. "Elige por mí" baja a una fila secundaria.
+  8. Franja de demo.
+  9. Panel de ejemplo en `/n/demo-cafe/panel`.
+  10. "Así lo ves tú".
+  11. Sección del fundador, con iniciales mientras llega la foto.
+  12. El dato sobre las apps, con fuente.
+  13. Textos recortados.
+
+  Detalle en DECISIONES (16/12).
+- No hecho, y por qué:
+  - El "83%" no se usó porque no tiene fuente; en su lugar va el dato de AppsFlyer.
+  - La foto del fundador la tiene que mandar Jacobo.
+  - El estilo exacto de la tarjeta de Instagram: no está en el repo.
+  - La "Oferta fundadores" sigue en la página: es un descuento y lo decide Jacobo.
+- Bases de datos: NO migradas todavía, porque `desarrollo` está en vivo y comparte la base de pruebas. Al hacer el
+  merge hay que correr `esquema.sql` y `demo.sql` en las dos bases.

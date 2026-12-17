@@ -1,0 +1,7 @@
+Fotos del demo de Café Luna
+
+local.webp — "Cozy Indoor Coffee Shop with Espresso Machine", Erick Ortega en Pexels (licencia Pexels: uso libre, comercial incluido, sin atribución obligatoria).
+https://www.pexels.com/photo/cozy-indoor-coffee-shop-with-espresso-machine-40231654/
+Recortada y pasada a WebP. Reemplazar por una foto propia cuando haya un café real.
+
+luna.svg — dibujada para el demo.

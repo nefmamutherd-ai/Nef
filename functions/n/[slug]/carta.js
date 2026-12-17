@@ -67,7 +67,7 @@ export async function onRequestGet({ params, request, env }) {
   const carrusel = populares.length >= 2 ? `<section class="pt-populares pt-entra" aria-label="Los favoritos">
     <h2 class="pt-versalitas">Los favoritos</h2>
     <div class="pt-carrusel">${populares.map((p) => `<button type="button" class="pt-pop" data-id="${esc(p.id)}">
-      <img src="${esc(fotoSegura(p.foto_url))}" alt="" width="300" height="300" loading="lazy" decoding="async"><b>${esc(p.nombre)}</b><span class="pt-precio">${p.precio > 0 ? pesos(p.precio) : ''}</span></button>`).join('')}</div>
+      <img src="${esc(fotoSegura(p.foto_url))}" alt="" width="300" height="300" decoding="async"><b>${esc(p.nombre)}</b><span class="pt-precio">${p.precio > 0 ? pesos(p.precio) : ''}</span></button>`).join('')}</div>
   </section>` : '';
 
   return html(`${inicioPagina(n, { titulo: `${titulo} · ${n.nombre}`, extraHead: '<script src="/api/config"></script>' })}

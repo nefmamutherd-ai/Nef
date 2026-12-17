@@ -1442,4 +1442,20 @@ await caso('interruptor: los links viejos /stats?k= siguen hasta que Jacobo los 
   await db.exec(`delete from negocios where slug in ('cafe-a', 'gym-b'); delete from clientes where id = '${cl.id}'`);
 });
 
+await caso('portada con foto, tema especialidad y niveles en las condiciones del club (16/12/2026)', async () => {
+  await db.exec('reset role;');
+  await q(`insert into negocios (slug, nombre, servicios, tema, portada_url, niveles) values ('cafe-luna-t', 'Luna', '{"base":true,"club":true}',
+    'especialidad', '/assets/demo/cafe-luna/local.webp', '[{"nombre":"Origen","desde":900},{"nombre":"Tinto","desde":0},{"nombre":"Latte","desde":300}]')`);
+  await assert.rejects(q(`update negocios set portada_url = 'javascript:alert(1)' where slug = 'cafe-luna-t'`), /check/);
+  await assert.rejects(q(`update negocios set tema = 'inventado' where slug = 'cafe-luna-t'`), /check/);
+  await como('anon');
+  const n = (await q(`select negocio_publico('cafe-luna-t') r`))[0].r;
+  assert.equal(n.portada, '/assets/demo/cafe-luna/local.webp');
+  assert.equal(n.tema, 'especialidad');
+  const c = (await q(`select club_publico('cafe-luna-t') r`))[0].r;
+  assert.deepEqual(c.niveles, ['Tinto', 'Latte', 'Origen'], 'en orden de monedas');
+  await db.exec('reset role;');
+  await db.exec(`delete from negocios where slug = 'cafe-luna-t'`);
+});
+
 console.log(`\n${ok} pruebas OK`);

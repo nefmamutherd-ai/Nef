@@ -1989,3 +1989,69 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 :is([data-tema="veterinaria"], [data-tema="belleza"]) .pt-deco { display: block; position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 :is([data-tema="veterinaria"], [data-tema="belleza"]) .pt-deco ~ main { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { [data-tema="veterinaria"] .pt-inicio .pt-portada::before { animation: none; } }
+
+/* ══ Portada con foto, wordmark, tarjeta de sellos, filas secundarias y franja de demo (16/12/2026) ══ */
+/* Franja fija arriba en las demos: que se note que es un ejemplo y volver a Nef */
+.pt-franja-demo { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px;
+  padding: 8px 12px calc(8px); padding-top: max(8px, env(safe-area-inset-top)); background: #1F1B17; color: #F4EEE6; font: 600 13px/1.2 var(--sans); }
+.pt-franja-demo nav { display: flex; gap: 8px; }
+.pt-franja-demo a { color: inherit; text-decoration: none; padding: 6px 12px; border-radius: var(--r-pildora); border: 1px solid rgba(244, 238, 230, .35); white-space: nowrap; }
+.pt-franja-demo a:first-child { background: #F4EEE6; color: #1F1B17; border-color: #F4EEE6; }
+.pt-inicio.con-franja { padding-top: 84px; }
+@media (min-width: 520px) { .pt-inicio.con-franja { padding-top: 64px; } }
+
+/* Foto del local: de borde a borde, arriba de todo */
+.pt-foto-local { margin: calc(-1 * var(--e-24)) calc(-1 * var(--e-24)) 0; position: relative; }
+.pt-inicio.con-franja .pt-foto-local { margin-top: -20px; }
+.pt-foto-local img { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 620; object-fit: cover; background: var(--papel-hondo); }
+.pt-foto-local::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(transparent, var(--papel)); pointer-events: none; }
+@media (min-width: 520px) { .pt-foto-local { margin-left: 0; margin-right: 0; } .pt-foto-local img { border-radius: 0 0 var(--r-grande) var(--r-grande); } }
+.pt-inicio.con-foto .pt-portada { margin-top: -26px; position: relative; padding-top: 0; }
+
+/* Wordmark: el logo pequeño al lado del nombre, en serif */
+.pt-wordmark { display: inline-flex; align-items: center; gap: 10px; }
+.pt-wordmark img { width: 34px; height: 34px; flex: none; }
+
+/* Tarjeta de sellos del club */
+.pt a.pt-sellos, .pt-sellos { display: block; margin-top: 18px; padding: 18px 18px 16px; border-radius: var(--r-grande); background: var(--tinta); color: var(--papel); text-decoration: none; position: relative; overflow: hidden; transition: transform var(--dur-1) var(--ease); }
+.pt-sellos:active { transform: scale(.98); }
+.pt-sellos-cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pt-sellos-cabeza > span { font: 600 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.pt-sellos-cabeza b { font: var(--peso-titulo, 600) 22px/1.1 var(--serif); }
+.pt-sellos-fila { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(28px, 1fr)); gap: 8px; margin: 16px 0 14px; padding: 0; }
+.pt-sellos-fila li { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--papel) 45%, transparent); display: grid; place-items: center; }
+.pt-sellos-fila li svg { width: 55%; height: 55%; opacity: 0; transform: scale(.4) rotate(-20deg); transition: opacity var(--dur-3) var(--ease), transform var(--dur-3) var(--ease); }
+.pt-sellos-fila li.lleno { background: var(--marca); border: 0; color: var(--sobre-marca); animation: pt-sello .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.pt-sellos-fila li.lleno svg { opacity: 1; transform: none; }
+.pt-sellos-fila li.lleno:nth-child(2) { animation-delay: .1s; } .pt-sellos-fila li.lleno:nth-child(3) { animation-delay: .2s; }
+.pt-sellos-fila li.lleno:nth-child(n+4) { animation-delay: .3s; }
+@keyframes pt-sello { from { transform: scale(1.6) rotate(-12deg); opacity: 0; } }
+.pt-sellos-texto { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; font: 500 15px/1.35 var(--sans); }
+.pt-sellos-texto b { font-weight: 700; }
+.pt-sellos-texto span { opacity: .8; }
+.pt-sellos-nota { display: inline-block; margin-top: 12px; padding: 5px 10px; border-radius: var(--r-pildora); background: color-mix(in srgb, var(--papel) 14%, transparent); font: 600 12px/1.2 var(--sans); }
+
+/* Filas secundarias (reseña, "Elige por mí"): abajo, sin competir con lo principal */
+.pt-filas { display: grid; gap: 0; margin-top: 26px; border-top: 1px solid var(--linea); }
+.pt-fila { display: flex; align-items: center; gap: 14px; padding: 14px 2px; border-bottom: 1px solid var(--linea); color: var(--tinta); text-decoration: none; }
+.pt-fila > .pt-ico { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--papel-hondo); color: var(--tinta-2); }
+.pt-fila > .pt-ico svg { width: 20px; height: 20px; }
+.pt-fila > span { flex: 1; font: 600 16px/1.25 var(--sans); }
+.pt-fila em { display: block; font: 400 13.5px/1.3 var(--sans); font-style: normal; color: var(--tinta-2); margin-top: 2px; }
+.pt-fila > .pt-flecha { color: var(--tinta-3); width: 18px; height: 18px; }
+
+/* Tema "especialidad" en la portada: serif en el nombre, botones sobrios, sin brillos */
+[data-tema="especialidad"] .pt-portada h1 { font-size: 40px; letter-spacing: -.01em; margin: 0 0 4px; }
+[data-tema="especialidad"] .pt-portada .pt-filete { display: none; }
+[data-tema="especialidad"] .pt-portada .pt-versalitas { letter-spacing: .06em; }
+[data-tema="especialidad"] .pt-boton { border-radius: var(--r-medio); min-height: 76px; box-shadow: none; }
+[data-tema="especialidad"] .pt-boton > span { font: 600 17px/1.2 var(--sans); }
+[data-tema="especialidad"] .pt-boton > .pt-ico { background: var(--papel-hondo); color: var(--tinta); border-radius: 12px; }
+[data-tema="especialidad"] .pt-boton.principal { background: var(--tinta); border-color: var(--tinta); color: var(--papel); box-shadow: none; }
+[data-tema="especialidad"] .pt-boton.principal > .pt-ico { background: color-mix(in srgb, var(--papel) 14%, transparent); color: var(--papel); }
+[data-tema="especialidad"] .pt-boton[data-icono="regalo"] > .pt-ico { background: var(--oro-suave); color: var(--marca); }
+[data-tema="especialidad"] .pt-pop img { border-radius: var(--r-medio); }
+[data-tema="especialidad"] .pt-pop b { font-size: 19px; }
+[data-tema="especialidad"] .pt-sellos { background: var(--tinta); }
+[data-tema="especialidad"] .pt-club2 h1 { font-family: var(--serif); font-weight: 600; font-size: 32px; letter-spacing: 0; }
+[data-tema="especialidad"] .pt-pase-saldo b { font-family: var(--serif); font-weight: 600; }

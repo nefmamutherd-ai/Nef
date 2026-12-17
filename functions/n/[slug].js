@@ -4,6 +4,8 @@ import { rpc, esc, urlDeBoton, html, redirigir, paginaError, urlSegura, fotoSegu
 import { paquete, botonesPortal } from '../../lib/sectores.js';
 import { inicioPagina, firma, icono, fondoVivo, TEMAS } from '../../lib/portal.js';
 
+const pesos = (v) => '$' + new Intl.NumberFormat('es-CO').format(v || 0);
+
 const mayuscula = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 // "Instalar" (27/11/2026, Jacobo: para gimnasios, por los horarios): botoncito en la esquina de arriba. En Android/Chrome
 // abre el instalador del sistema; en iPhone (Safari no tiene ese instalador) muestra los 2 pasos de "Agregar a inicio".
@@ -58,16 +60,25 @@ export async function onRequestGet({ params, request, env }) {
   if (TEMAS.includes(vista)) n = { ...n, tema: vista };
   if (/^#[0-9a-f]{6}$/i.test(colorVista || '')) n = { ...n, color: colorVista };
   const conCarta = !!(n.servicios && n.servicios.catalogo && n.tiene_carta);
-  let pop = [];
-  if (conCarta) { try { pop = (await rpc(env, 'carta_populares', { p_slug: slug })) || []; } catch { pop = []; } }
+  const conClub = !!(n.servicios && n.servicios.club);
+  const [pop, club] = await Promise.all([
+    conCarta ? rpc(env, 'carta_populares', { p_slug: slug }).then((r) => r || [], () => []) : [],
+    conClub ? rpc(env, 'club_publico', { p_slug: slug }).catch(() => null) : null,
+  ]);
 
   const pq = paquete(n.sector);
+  const tema = TEMAS.includes(n.tema) ? n.tema : pq.tema;
+  const sobrio = tema === 'especialidad';
   const q = t ? `?t=${t}` : '';
   const href = (b) => `/c/${encodeURIComponent(n.slug)}/${b}${q}`;
   const conTag = (ruta) => (ruta.startsWith('/c/') ? ruta + q : ruta);
 
   // Botones grandes (máximo 3, el primero principal)
-  const botones = botonesPortal(n).map((b, i) =>
+  // La reseña NO va junto al regalo (16/12/2026): reseñas sin premio, y que ni lo parezca. Si está el botón del regalo
+  // (club), la reseña baja a la fila de abajo; sin regalo (ej. gimnasio) se queda donde estaba.
+  const todos = botonesPortal(n);
+  const resena = todos.some((b) => b.icono === 'regalo') ? todos.find((b) => b.id === 'resena') : null;
+  const botones = todos.filter((b) => b !== resena).map((b, i) =>
     `<a class="pt-boton${i === 0 ? ' principal' : ''}" href="${esc(conTag(b.ruta))}" data-boton="${esc(b.id)}" data-icono="${esc(b.icono)}">` +
     `<i class="pt-ico">${icono(b.icono)}</i><span>${esc(b.texto)}</span>${b.detalle ? `<em>${esc(b.detalle)}</em>` : ''}${icono('flecha', ' pt-flecha')}</a>`
   );
@@ -103,31 +114,72 @@ export async function onRequestGet({ params, request, env }) {
   const carta = `/n/${encodeURIComponent(n.slug)}/carta${q}`;
   // "Elige por mí" en la portada (pedido de Jacobo): abre la tragamonedas de la carta de una
   // "Elige por mí" se puede apagar por sector (10/12/2026: el lavadero no lo usa)
-  const elige = conCarta && pq.elige_por_mi !== false ? `<a class="pt-baldosa pt-baldosa-elige" href="${esc(carta)}#elige"><i class="pt-dado">${icono('dado')}</i><span>Elige por mí</span><em>Que la suerte decida</em></a>` : '';
+  const elige = conCarta && pq.elige_por_mi !== false && !sobrio ? `<a class="pt-baldosa pt-baldosa-elige" href="${esc(carta)}#elige"><i class="pt-dado">${icono('dado')}</i><span>Elige por mí</span><em>Que la suerte decida</em></a>` : '';
   // Baldosa extra del paquete del sector (gimnasio: "Plano del gimnasio")
   const bx = pq.baldosa_extra;
   const extra = bx ? `<a class="pt-baldosa pt-baldosa-extra" href="${esc(bx.ruta.replace('{slug}', encodeURIComponent(n.slug)))}"><i class="pt-dado">${icono(bx.icono)}</i><span>${esc(bx.texto)}</span>${bx.detalle ? `<em>${esc(bx.detalle)}</em>` : ''}</a>` : '';
   const fotos = (pop || []).filter((p) => fotoSegura(p.foto_url)).slice(0, 8);
+  // Fotos de "Los favoritos" sin carga diferida (16/12/2026): en iPhone, un carrusel de lado no las pedía hasta deslizar y
+  // salían cuadros vacíos. Son pocas y livianas (~80 KB las 6). Con su precio.
   const populares = fotos.length >= 2 ? `<section class="pt-populares pt-entra" aria-label="Los favoritos"><h2 class="pt-versalitas">Los favoritos</h2>
-    <div class="pt-carrusel">${fotos.map((p) => `<a class="pt-pop" href="${esc(carta)}"><img src="${esc(fotoSegura(p.foto_url))}" alt="" width="300" height="300" loading="lazy" decoding="async"><b>${esc(p.nombre)}</b></a>`).join('')}</div></section>` : '';
-  const deco = fondoVivo(n.sector, n.tema);
+    <div class="pt-carrusel">${fotos.map((p) => `<a class="pt-pop" href="${esc(carta)}"><img src="${esc(fotoSegura(p.foto_url))}" alt="" width="300" height="300" decoding="async"><b>${esc(p.nombre)}</b>${p.precio > 0 ? `<span class="pt-precio">${esc(pesos(p.precio))}</span>` : ''}</a>`).join('')}</div></section>` : '';
+  const deco = fondoVivo(n.sector, tema);
+
+  // Lo secundario, más abajo (16/12/2026): la reseña siempre; "Elige por mí" en el tema sobrio (en los otros sigue arriba)
+  const fila = (ruta, ico, texto, detalle) => `<a class="pt-fila" href="${esc(ruta)}"><i class="pt-ico">${icono(ico)}</i><span>${esc(texto)}${detalle ? `<em>${esc(detalle)}</em>` : ''}</span>${icono('flecha', ' pt-flecha')}</a>`;
+  const secundarios = [
+    conCarta && pq.elige_por_mi !== false && sobrio ? fila(`${carta}#elige`, 'dado', 'Elige por mí', 'Si no te decides, te proponemos algo') : '',
+    resena ? fila(conTag(resena.ruta), resena.icono, resena.texto, resena.detalle) : '',
+  ].filter(Boolean);
+
+  // Tarjeta de sellos del club (16/12/2026): "3 de 8 visitas, te faltan 5 para tu café". Solo con monedas por visita y
+  // un premio a pocas visitas (2 a 12 sellos). Quien no es del club ve la suya vacía; en las demos, un ejemplo marcado.
+  const meta = club && club.club && Array.isArray(club.premios) && club.premios.length ? club.premios[0] : null;
+  const mpv = club ? Number(club.monedas_por_visita) || 0 : 0;
+  const totalSellos = meta && mpv > 0 && club.modo === 'visita' ? Math.ceil(meta.costo / mpv) : 0;
+  const demo = /^demo-/.test(n.slug);
+  const hechas = demo ? Math.min(3, totalSellos - 1) : 0;
+  const nivel0 = club && Array.isArray(club.niveles) && club.niveles[0] ? club.niveles[0] : '';
+  const premioTxt = meta ? meta.nombre.charAt(0).toLowerCase() + meta.nombre.slice(1) : '';
+  const sellos = totalSellos >= 2 && totalSellos <= 12 ? `<a class="pt-sellos pt-entra${demo ? ' ejemplo' : ''}" id="sellos" href="/n/${encodeURIComponent(n.slug)}/club"
+    data-slug="${esc(n.slug)}" data-mpv="${mpv}" data-meta="${esc(meta.costo)}" data-premio="${esc(premioTxt)}">
+    <div class="pt-sellos-cabeza"><span>Club ${esc(n.nombre)}</span><b>${nivel0 ? `Tarjeta <span data-nivel>${esc(nivel0)}</span>` : '<span data-nivel>Tu tarjeta</span>'}</b></div>
+    <ol class="pt-sellos-fila" aria-hidden="true">${Array.from({ length: totalSellos }, (_, i) => `<li${i < hechas ? ' class="lleno"' : ''}>${icono('estrella')}</li>`).join('')}</ol>
+    <p class="pt-sellos-texto"><b data-cuenta>${hechas} de ${totalSellos} visitas</b><span data-falta>Te faltan ${totalSellos - hechas} para tu ${esc(premioTxt)}</span></p>
+    <span class="pt-sellos-nota" data-nota>${demo ? 'Ejemplo de tarjeta · únete gratis' : 'Únete gratis y empieza a llenarla'}</span></a>` : '';
+
+  // Foto del local arriba (opcional, 16/12/2026) y nombre como wordmark (logo pequeño + nombre) en el tema sobrio
+  const foto = fotoSegura(n.portada);
+  const portada = foto ? `<div class="pt-foto-local"><img src="${esc(foto)}" alt="${esc(n.nombre)} por dentro" width="1000" height="620" fetchpriority="high"></div>` : '';
+  const marca = sobrio && fotoSegura(n.logo_url)
+    ? `<h1 class="pt-wordmark"><img src="${esc(fotoSegura(n.logo_url))}" alt="" width="34" height="34">${esc(n.nombre)}</h1>`
+    : `${logo}<h1>${esc(n.nombre)}</h1>`;
+
+  // Franja de demo (16/12/2026): que se note que es un ejemplo y llevar de vuelta a Nef (o al panel de ejemplo).
+  const conPanel = n.slug === 'demo-cafe';
+  const franja = demo ? `<div class="pt-franja-demo" role="note"><span>Estás viendo un demo de Nef</span><nav>${conPanel ? `<a href="/n/${encodeURIComponent(n.slug)}/panel">Ver el panel del dueño</a>` : ''}<a href="/">Volver a Nef</a></nav></div>` : '';
   // "Nuestra historia" (30/11/2026): opcional, la escribe el dueño en su panel (pestaña Catálogo). Vacía = no sale.
   const hi = n.historia && typeof n.historia.texto === 'string' && n.historia.texto.trim() ? n.historia : null;
   const fotoHi = hi && fotoSegura(hi.foto);
-  const historia = hi ? `<section class="pt-historia pt-entra" aria-labelledby="pt-historia-tit">${fotoHi ? `<img class="pt-historia-foto" src="${esc(fotoHi)}" alt="" width="96" height="96" loading="lazy" decoding="async">` : ''}
+  const historia = hi ? `<section class="pt-historia pt-entra" aria-labelledby="pt-historia-tit">${fotoHi ? `<img class="pt-historia-foto" src="${esc(fotoHi)}" alt="" width="96" height="96" decoding="async">` : ''}
     <div><h2 class="pt-versalitas" id="pt-historia-tit">Nuestra historia</h2><p>${esc(hi.texto.trim())}</p></div></section>` : '';
 
   return html(`${inicioPagina(n, { extraHead: n.descripcion ? `<meta name="description" content="${esc(n.descripcion)}">` : '' })}
+${franja}
 ${deco}
-<main class="pt-pagina pt-inicio">
-  <header class="pt-cabeza pt-portada pt-entra">${logo}<h1>${esc(n.nombre)}</h1>${lugar ? `<p class="pt-versalitas pt-lugar">${esc(lugar)}</p>` : ''}<div class="pt-filete" aria-hidden="true"><i></i></div>${n.descripcion ? `<p class="pt-versalitas">${esc(n.descripcion)}</p>` : ''}</header>
+<main class="pt-pagina pt-inicio${demo ? ' con-franja' : ''}${foto ? ' con-foto' : ''}">
+  ${portada}
+  <header class="pt-cabeza pt-portada pt-entra">${marca}${lugar ? `<p class="pt-versalitas pt-lugar">${esc(lugar)}</p>` : ''}<div class="pt-filete" aria-hidden="true"><i></i></div>${n.descripcion ? `<p class="pt-versalitas">${esc(n.descripcion)}</p>` : ''}</header>
   ${botones.length || elige || extra ? `<div class="pt-botones pt-entra">${botones.join('')}${elige}${extra}</div>` : ''}
+  ${sellos}
   ${populares}
   ${historia}
+  ${secundarios.length ? `<div class="pt-filas pt-entra">${secundarios.join('')}</div>` : ''}
   ${enlaces.length ? `<nav class="pt-enlaces pt-puntos">${enlaces.join('')}</nav>` : ''}
   ${firma()}
 </main>
 ${pq.instalable ? instalar(n) : ''}
+${sellos ? '<script type="module" src="/assets/sellos.js"></script>' : ''}
 <script>
   (function () {
     var w = document.getElementById('wifi');

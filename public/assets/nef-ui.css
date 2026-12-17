@@ -303,3 +303,28 @@ a.n-btn:not(.principal):not(.secundario):not(.fantasma) { color: var(--n-papel);
 .h-foto .n-subir :is(b, span) { display: block; }
 .h-foto img { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; }
 #form-historia textarea { width: 100%; resize: vertical; font: inherit; }
+
+/* ── Panel de ejemplo de las demos (16/12/2026, /n/demo-cafe/panel) ── */
+.n-franja-demo { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; padding: 8px 12px; background: var(--n-tinta); color: var(--n-papel); font: 600 13px/1.2 var(--n-texto); }
+.n-franja-demo nav { display: flex; gap: 8px; }
+.n-franja-demo a { text-decoration: none; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(245, 241, 234, .35); white-space: nowrap; }
+.n-franja-demo a:first-child { background: var(--n-papel); color: var(--n-tinta); }
+.n-reparto { height: 18px; border-radius: 999px; background: var(--n-tinta); overflow: hidden; margin-top: 8px; }
+.n-reparto i { display: block; height: 100%; width: var(--p); background: var(--n-mandarina); }
+.n-leyenda-dos { display: flex; justify-content: space-between; margin-top: 10px; font-size: 14px; color: var(--n-texto-2); }
+.n-leyenda-dos span:first-child b { color: #C2410C; }
+.n-horiz { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.n-horiz li { display: grid; grid-template-columns: minmax(110px, 40%) 1fr auto; align-items: center; gap: 10px; font-size: 14px; }
+.n-horiz i { display: block; height: 10px; width: calc(var(--v) * 100%); border-radius: 999px; background: var(--n-tinta); }
+.n-horiz li:first-child i { background: var(--n-mandarina); }
+.n-horiz b { font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: right; }
+.n-lista .n-cuenta { font-size: 22px; }
+.n-wa-ej { position: static; }
+.n-wa-ej > summary { list-style: none; cursor: pointer; background: #1F7A45; color: #fff; }
+.n-wa-ej > summary::-webkit-details-marker { display: none; }
+.n-lista li:has(.n-wa-ej[open]) { flex-wrap: wrap; }
+.n-wa-msj { flex-basis: 100%; width: 100%; margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--n-ok-suave); }
+.n-wa-msj small { color: var(--n-gris); font-size: 12px; }
+.n-wa-msj p { margin: 4px 0 0; }
+.n-cierre { margin-top: 16px; text-align: center; }
+.n-cierre .n-fila-botones { justify-content: center; }

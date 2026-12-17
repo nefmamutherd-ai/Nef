@@ -350,6 +350,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
   .panel .tx .lead { margin-top: 16px; }
   .ui { grid-column: 7 / span 6; padding: 28px; }
   .tn-fig { grid-column: 7 / span 6; }
+  .ui-foto { grid-column: 6 / span 7; }
   .ui .kpis { gap: 12px; margin: 20px 0; }
   .ui .kpi { padding: 16px; }
   .ui .kpi small { font-size: 13px; }
@@ -420,7 +421,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
 @keyframes cap-rubro { 0% { opacity: 0; } 2%, 13.3% { opacity: 1; } 15.5%, 100% { opacity: 0; } }
 .paso .cap .cap-rubro { position: absolute; top: 16px; left: 0; right: 0; display: grid; justify-items: center; }
 .paso .cap .cap-rubro b { grid-area: 1 / 1; padding: 3px 12px; border-radius: 999px; background: var(--blanco); font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--tinta); }
-@media (max-width: 760px) { .kpi .num { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .kpi .num { font-variant-numeric: tabular-nums; } }
 
 /* "Pruébalo desde tu celular" (10/12/2026, Jacobo: guiar la vista hacia la demo). La animación corre SIEMPRE, también con
    "reducir movimiento" (pedido explícito): es suave, pausada y sin destellos. Solo transform y opacity. */
@@ -440,6 +441,20 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
 @keyframes bp-ola { 0%, 64% { opacity: 0; transform: translateX(0); } 72% { opacity: 1; } 92%, 100% { opacity: 0; transform: translateX(6px); } }
 @keyframes bp-toque { 0%, 56% { opacity: 0; transform: translate(8px, 8px) scale(.6); } 64% { opacity: 1; transform: translate(0, 0) scale(1); } 72% { transform: scale(.85); } 86%, 100% { opacity: 0; transform: scale(1.6); } }
 .btn-prueba:hover { animation-play-state: paused; background: var(--arena); }
+/* "Así lo ves tú" y fundador (16/12/2026) */
+.ui-foto { margin: 0; }
+.ui-foto a { display: block; border-radius: 22px; overflow: hidden; border: 1px solid var(--arena); background: var(--blanco); box-shadow: 0 24px 50px -30px rgba(29, 27, 24, .45); transition: transform .2s ease; }
+.ui-foto a:hover { transform: translateY(-3px); }
+.ui-foto img { display: block; width: 100%; height: auto; }
+.ui-foto figcaption { font-size: 13px; color: var(--gris); text-align: center; margin-top: 8px; }
+#panel .tx .btn { margin-top: 20px; }
+.fundador { display: flex; align-items: center; gap: 20px; max-width: 720px; margin-inline: auto; }
+.fd-foto { flex: none; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; background: var(--mandarina-suave); display: grid; place-items: center; }
+.fd-foto img { width: 100%; height: 100%; object-fit: cover; }
+.fd-iniciales { font-size: 32px; font-weight: 800; color: var(--tinta); }
+.fd-linea { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.fd-linea2 { margin: 6px 0 0; font-size: 17px; line-height: 1.45; color: var(--texto-2); }
+.nota sup a { color: inherit; text-decoration: none; margin-left: 2px; }
 </style>
 </head>
 <body>
@@ -454,12 +469,12 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
   <header class="hero">
     <div class="tx">
       <h1><span class="pal" style="animation-delay:.05s">Clientes</span> <span class="pal" style="animation-delay:.17s">que</span> <span class="pal" style="animation-delay:.29s"><em>vuelven</em>.</span></h1>
-      <p class="lead">Un punto en la mesa, el mostrador o la recepción. Tu cliente acerca el celular, ve lo que ofreces, junta monedas y te deja la reseña. Tú sabes quién dejó de venir.</p>
+      <p class="lead">Tu cliente acerca el celular al punto de la mesa, ve lo que ofreces y junta visitas para su premio. Tú sabes quién dejó de venir.</p>
       <div class="acc">
         <a class="btn p js-wa" href="#cierre">Quiero Nef en mi negocio</a>
         <a class="btn s btn-prueba" id="demo" href="#demos"><span class="bp-cel" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg><i class="bp-ondas"><b></b><b></b></i></span>Pruébalo desde tu celular<span class="bp-dedo" aria-hidden="true"></span></a>
       </div>
-      <p class="nota">Sin apps. Funciona con NFC y con QR.</p>
+      <p class="nota">Sin apps: funciona con NFC y QR. Casi la mitad de las apps se borran en su primer mes.<sup><a href="https://www.appsflyer.com/resources/reports/app-uninstall-benchmarks-report/" target="_blank" rel="noopener" title="AppsFlyer, informe de desinstalaciones 2025 (Android)">1</a></sup></p>
     </div>
     <!-- TODO(Jacobo): reemplazar por la foto real del sticker en una mesa (WebP, 1200×1400). Mientras tanto: la captura del portal. -->
     <div class="vis" aria-hidden="true">
@@ -476,12 +491,12 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
   <section class="sec" id="demos">
     <div class="et">Demos para probar</div>
     <h2 class="t1">Así se vería tu negocio.</h2>
-    <p class="lead-sec demos-lead">Son negocios de muestra, hechos con Nef. Ábrelos o escanea su QR con tu celular: es exactamente lo que ve tu cliente cuando acerca el celular en tu negocio. Toca, pide, junta monedas.</p>
+    <p class="lead-sec demos-lead">Negocios de muestra hechos con Nef. Ábrelos o escanea su QR: es lo que ve tu cliente.</p>
     <div class="demos">
       <div class="demo-item">
         <a class="demo-card" href="/n/demo-cafe" data-demo>
           <img src="/assets/demo/calentado.webp" alt="" width="600" height="600" loading="lazy">
-          <div><small>Demo · Restaurante</small><b>Café Luna</b><span>Carta con fotos y 3D, club de monedas, "Elige por mí".</span></div>
+          <div><small>Demo · Restaurante</small><b>Café Luna</b><span>Café de especialidad: carta con fotos, tarjeta de sellos y panel del dueño.</span></div>
         </a>
         <button type="button" class="demo-qr" data-url="/n/demo-cafe" data-nombre="Café Luna" aria-label="Mostrar el QR de Café Luna"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg><span>QR</span></button>
       </div>
@@ -751,7 +766,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
       <div class="tx">
         <div class="et">Para tus clientes</div>
         <h2 class="t1">Una tarjeta para todos sus negocios Nef.</h2>
-        <p class="lead">Tu cliente junta en su celular las tarjetas de cada negocio Nef donde es socio. Cada negocio con sus propias monedas y sus propios premios: nada se mezcla.</p>
+        <p class="lead">Tu cliente guarda en su celular la tarjeta de cada negocio Nef. Cada uno con sus monedas y sus premios.</p>
         <ul class="tn-lista">
           <li><b>Un perfil que premia.</b> Si completa su nombre, correo y cumpleaños, gana monedas extra en su próxima visita. Y tú lo conoces mejor.</li>
           <li><b>Explorador Nef.</b> Con 3 visitas en 3 negocios Nef distintos, gana un bono en cada uno. Los negocios Nef se recomiendan entre sí.</li>
@@ -765,27 +780,18 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     </div>
   </section>
 
-  <!-- 4. Lo que ve el dueño -->
-  <section class="sec">
+  <!-- 4. Así lo ves tú (16/12/2026): captura del panel de ejemplo y botón para abrirlo (/n/demo-cafe/panel) -->
+  <section class="sec" id="panel">
     <div class="panel">
       <div class="tx">
-        <div class="et">Lo que ves tú</div>
-        <h2 class="t1">Tres números y una lista.</h2>
-        <p class="lead">Quién volvió, quién está en riesgo y cuántas reseñas pediste. Todos los lunes, sin abrir un Excel.</p>
+        <div class="et">Así lo ves tú</div>
+        <h2 class="t1">Tu semana en una pantalla.</h2>
+        <p class="lead">Quién volvió, quién dejó de venir y qué es lo más visto de tu carta. En el celular o en el computador.</p>
+        <a class="btn s" href="/n/demo-cafe/panel">Ver el panel de ejemplo</a>
       </div>
-      <figure class="ui">
-        <div class="bar"><img src="/assets/marca/logo-nef.svg" alt="" width="60" height="22"><span>Café Luna</span><span style="color:var(--gris)">Noviembre</span></div>
-        <div class="kpis">
-          <div class="kpi"><small>Volvieron</small><div class="num">184</div></div>
-          <div class="kpi r"><small>En riesgo</small><div class="num">12</div></div>
-          <div class="kpi"><small>Reseñas pedidas</small><div class="num">63</div></div>
-        </div>
-        <div class="lista">
-          <div><span>Laura M.</span><span>23 días sin venir</span></div>
-          <div><span>Andrés P.</span><span>21 días sin venir</span></div>
-          <div><span>Camila R.</span><span>21 días sin venir</span></div>
-        </div>
-        <figcaption class="pie">Panel de ejemplo con datos ficticios.</figcaption>
+      <figure class="ui-foto">
+        <a href="/n/demo-cafe/panel" aria-label="Abrir el panel de ejemplo"><img src="/assets/img/panel-cafe.webp" alt="Panel de Café Luna: visitas de la semana, nuevos y de siempre, y clientes que dejaron de venir con botón de WhatsApp" width="1000" height="757" loading="lazy"></a>
+        <figcaption>Panel de ejemplo con datos inventados.</figcaption>
       </figure>
     </div>
   </section>
@@ -795,7 +801,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     <div class="estudio">
       <h2>No te entregamos datos. Te entregamos <em>decisiones</em>.</h2>
       <div class="tx">
-        <p>Cada trimestre, un estudio estadístico de tus clientes: quién tiene más probabilidad de irse, si la promoción de los martes sí funcionó y a qué hora necesitas más personal.</p>
+        <p>Cada trimestre, un estudio de tus clientes: quién se puede ir y a qué hora necesitas más personal.</p>
         <p><b>Lo hace Jacobo López, matemático</b>, y te lo explica en 15 minutos, sin tecnicismos.</p>
       </div>
     </div>
@@ -993,6 +999,16 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
         <p>Sí, con el servicio de Pedidos (extra para restaurantes). El cliente pide desde la carta de su mesa y la caja lo recibe al instante, con aviso: lo aceptas, lo preparas y lo entregas. Cobras y facturas en tu caja de siempre; Nef no toca la plata. Si el cliente es del club, al marcarlo cobrado suma sus monedas.</p></details>
       <details><summary>¿Puedo verlo funcionando antes de decidir?</summary>
         <p>Sí. Escríbenos y te lo mostramos en una mesa o una máquina de tu propio negocio.</p></details>
+    </div>
+  </section>
+
+  <!-- 7b. Fundador (16/12/2026). TODO(Jacobo): poner su foto en /assets/img/fundador.webp (cuadrada, 400×400) y
+       cambiar el <span class="fd-iniciales"> por <img src="/assets/img/fundador.webp" alt="Jacobo López" width="400" height="400">. -->
+  <section class="sec fundador" aria-label="Quién está detrás">
+    <div class="fd-foto"><span class="fd-iniciales" aria-hidden="true">JL</span></div>
+    <div>
+      <p class="fd-linea">Soy Jacobo López, matemático y fundador de Nef.</p>
+      <p class="fd-linea2">Instalo Nef contigo, en tu negocio, y te explico tus números sin tecnicismos.</p>
     </div>
   </section>
 

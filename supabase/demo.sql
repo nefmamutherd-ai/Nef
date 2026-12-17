@@ -18,6 +18,13 @@ values ('d0000000-0000-4000-8000-0000000000c1', 'd0000000-0000-4000-8000-0000000
 on conflict (id) do update set slug = excluded.slug, nombre = excluded.nombre, servicios = excluded.servicios, activo = true,
   whatsapp = excluded.whatsapp, instagram = excluded.instagram, color = excluded.color;
 
+-- Café Luna como café de especialidad de Bogotá (16/12/2026, comentarios sobre el demo): tema "especialidad",
+-- terracota, wordmark con luna, foto del local arriba y tarjeta de sellos con niveles Tinto → Latte → Origen.
+update public.negocios set tema = 'especialidad', color = '#b5573a', descripcion = 'Café de especialidad · Chapinero',
+  logo_url = '/assets/demo/cafe-luna/luna.svg', portada_url = '/assets/demo/cafe-luna/local.webp',
+  niveles = '[{"nombre":"Tinto","desde":0},{"nombre":"Latte","desde":300},{"nombre":"Origen","desde":900}]'::jsonb
+where id = 'd0000000-0000-4000-8000-0000000000c1';
+
 insert into public.categorias (id, negocio_id, nombre, orden) values
   ('d0000000-0000-4000-8000-0000000c0001', 'd0000000-0000-4000-8000-0000000000c1', 'Desayunos', 1),
   ('d0000000-0000-4000-8000-0000000c0002', 'd0000000-0000-4000-8000-0000000000c1', 'Cafés', 2),
@@ -51,6 +58,10 @@ insert into public.premios (id, negocio_id, nombre, valor_pesos, orden) values
   ('d0000000-0000-4000-8000-0000000b0006', 'd0000000-0000-4000-8000-0000000000c1', 'Malteada de fresa', 14000, 6),
   ('d0000000-0000-4000-8000-0000000b0007', 'd0000000-0000-4000-8000-0000000000c1', 'Hamburguesa de la casa', 26000, 7)
 on conflict (id) do nothing;
+-- La tarjeta de sellos apunta al premio más barato: un café de la casa (80 monedas = 8 visitas de 10)
+update public.premios set nombre = 'Café de la casa', valor_pesos = 8000 where id = 'd0000000-0000-4000-8000-0000000b0001';
+update public.premios set nombre = 'Capuchino con galleta', valor_pesos = 12000 where id = 'd0000000-0000-4000-8000-0000000b0002';
+update public.premios set nombre = 'Chocolate con almojábana', valor_pesos = 10000 where id = 'd0000000-0000-4000-8000-0000000b0004';
 
 insert into public.tags (id, codigo, negocio_id, nombre) values
   ('d0000000-0000-4000-8000-0000000e0001', 'democafe', 'd0000000-0000-4000-8000-0000000000c1', 'Mesa 4')
