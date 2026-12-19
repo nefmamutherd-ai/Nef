@@ -353,3 +353,9 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 
 ## 17/12/2026 — Vercel Web Analytics
 - Jacobo lo activó en Vercel. Script solo en la landing, privacidad y términos, y solo si el sitio está en `*.vercel.app` (en Cloudflare esa ruta no existe). La política de privacidad lo menciona. Para el sitio en vivo (Cloudflare) se recomienda Cloudflare Web Analytics, que se activa en el tablero sin código.
+
+## 19/12/2026 — Redes de Nef en el pie
+- Pedido: Instagram @nef.oficiall, WhatsApp 322 473 1560 y correo nef.mamutherd@gmail.com en el pie de todas las páginas, también en los demos; íconos de trazo del color del texto; en celular el WhatsApp va primero como botón grande. No había botón flotante ni enlaces a @nef.mamutherd (el correo nef.mamutherd@gmail.com sí es el correcto).
+- Va en la landing, privacidad, términos, el panel de ejemplo y TODAS las páginas de los demos (`firma(slug)` en lib/portal.js). En el portal de un negocio REAL no va: es la página del negocio, no la de Nef.
+- Los datos legales (lib/legal.js, privacidad, términos) siguen con el WhatsApp del encargado 320 487 1882; Jacobo decide si se unifica.
+- La política de privacidad nombra Cloudflare Web Analytics (Jacobo lo activó el 19/12).

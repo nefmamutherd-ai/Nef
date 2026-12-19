@@ -183,7 +183,7 @@ ${deco}
   ${historia}
   ${secundarios.length ? `<div class="pt-filas pt-entra">${secundarios.join('')}</div>` : ''}
   ${enlaces.length ? `<nav class="pt-enlaces pt-puntos">${enlaces.join('')}</nav>` : ''}
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 ${pq.instalable ? instalar(n) : ''}
 ${sellos ? '<script type="module" src="/assets/sellos.js"></script>' : ''}

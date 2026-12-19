@@ -158,7 +158,7 @@ ${fondoVivo(n.sector, n.tema)}
     <div class="pt-toast" id="toast-pedido" role="status"></div>
   </div>` : conPedidos ? `<p class="pt-pedido-sinmesa">${esc(pz.sin_mesa)}</p>` : ''}
   <script type="application/json" id="datos-carta">${datos}</script>
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 <script type="module" src="/assets/carta.js"></script>
 ${pedir ? '<script type="module" src="/assets/pedido-carta.js"></script>' : ''}

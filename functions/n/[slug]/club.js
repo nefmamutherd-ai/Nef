@@ -135,7 +135,7 @@ ${fondoVivo(n.sector, n.tema)}
   </div>
   <div class="pt-toast" id="toast" role="status"></div>
 
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 <script type="module" src="/assets/club.js"></script>
 <script type="module" src="/assets/perfil.js"></script>

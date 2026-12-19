@@ -64,7 +64,7 @@ export async function onRequestGet({ params, request, env }) {
   <div class="pt-pedido-total"><span>Total aproximado</span><b id="p-total"></b></div>
   <p class="pt-frase pt-pedido-paga">${esc(pz.paga)}</p>
   <a class="pt-accion marca" href="${carta}">Pedir algo más</a>
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 <script type="module">
   import { rpc, pesos } from '/assets/nef-rpc.js';

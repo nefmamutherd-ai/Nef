@@ -110,7 +110,7 @@ export async function onRequestGet({ params, request, env }) {
   <label class="pt-buscar pt-buscar-maq">${icono('buscar')}<input id="buscar" type="search" placeholder="Busca una máquina" autocomplete="off" enterkeyhint="search"></label>
   <div class="pt-maquinas" id="maquinas">${filas || '<p class="pt-vacio">Aún no hay máquinas en el plano.</p>'}</div>
   <p class="pt-nota-plano">En la máquina, acerca tu celular o escanea su QR para ver cómo se usa.</p>
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 <script type="module">
   const GUIA = ${JSON.stringify(datos).replace(/</g, '\\u003c')};

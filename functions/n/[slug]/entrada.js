@@ -31,7 +31,7 @@ export async function onRequestGet({ params, request, env }) {
     <a class="pt-accion marca" href="/n/${encodeURIComponent(n.slug)}/club">Unirme</a>
   </section>
   <div class="pt-aviso alerta" id="e-error" hidden>No pudimos registrar tu entrada. Revisa tu internet e inténtalo otra vez.</div>
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 <script type="module" src="/assets/entrada.js"></script>
 </body></html>`);

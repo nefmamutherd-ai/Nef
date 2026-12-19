@@ -2,6 +2,7 @@
 // inventados pero creíbles, para que quien prueba el demo vea "así lo ves tú". No toca la base: los datos viven aquí.
 // Solo existe para demo-cafe; cualquier otro slug vuelve a su portal. El panel real es /panel (con cuenta).
 import { esc, html, redirigir } from '../../../lib/util.js';
+import { redesNef } from '../../../lib/portal.js';
 
 const NEF_WA = '573224731560';
 const wa = (texto) => `https://wa.me/${NEF_WA}?text=${encodeURIComponent(texto)}`;
@@ -104,5 +105,6 @@ export async function onRequestGet({ params, request }) {
     <div class="n-fila-botones"><a class="n-btn principal" href="${esc(wa('Hola Nef, vi el panel de ejemplo de Café Luna y quiero más información.'))}">Escríbenos por WhatsApp</a><a class="n-btn secundario" href="/n/demo-cafe">Volver al demo</a></div>
   </section>
 </main>
+<footer class="n-pie">${redesNef()}</footer>
 </body></html>`);
 }

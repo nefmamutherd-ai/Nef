@@ -117,7 +117,7 @@ export async function onRequestGet({ params, request, env }) {
     const h = hoja(document.getElementById('hoja-otras'));
     document.getElementById('otras').addEventListener('click', h.abrir);
   </script>` : ''}
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 </body></html>`);
 }

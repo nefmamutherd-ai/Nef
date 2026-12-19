@@ -2096,3 +2096,11 @@ html.pt-llegando .pt-pagina > :nth-child(n+5) { animation-delay: 1.72s; }
 [data-tema="especialidad"] .pt-sellos { background: var(--tinta); }
 [data-tema="especialidad"] .pt-club2 h1 { font-family: var(--serif); font-weight: 600; font-size: 32px; letter-spacing: 0; }
 [data-tema="especialidad"] .pt-pase-saldo b { font-family: var(--serif); font-weight: 600; }
+
+/* Demos: la firma lleva las redes de Nef (19/12/2026). Va al final de la página (no flotando) para no tapar nada */
+.pt-firma.con-redes { position: static; margin: 48px calc(var(--e-24) * -1) -64px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.pt-firma .nef-redes { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; margin-top: 8px; color: var(--tinta-2); }
+.pt-firma .nef-redes a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: inherit; text-decoration: none; font: 600 13.5px/1 var(--sans); }
+.pt-firma .nef-redes svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pt-firma .nef-redes a.wa { order: -1; flex-basis: 100%; justify-content: center; }
+.pt-firma .nef-redes a.wa span { padding: 0; }

@@ -328,3 +328,11 @@ a.n-btn:not(.principal):not(.secundario):not(.fantasma) { color: var(--n-papel);
 .n-wa-msj p { margin: 4px 0 0; }
 .n-cierre { margin-top: 16px; text-align: center; }
 .n-cierre .n-fila-botones { justify-content: center; }
+
+/* Pie con las redes de Nef (19/12/2026): íconos de trazo del color del texto, sin logos de colores */
+.n-pie { border-top: 1px solid var(--n-arena); max-width: 1120px; margin: 0 auto; padding: 18px 20px 40px; color: var(--n-tinta); }
+.nef-redes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.nef-redes a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; font: 600 14px/1 var(--n-texto); }
+.nef-redes a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.nef-redes svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 760px) { .nef-redes a.wa { order: -1; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 999px; } }

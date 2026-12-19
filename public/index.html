@@ -301,6 +301,12 @@ nav .entrar:hover { text-decoration: underline; text-underline-offset: 4px; }
 .cierre h2 { font-size: 36px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
 .cierre .btn { margin-top: 28px; width: 100%; max-width: 360px; }
 footer a { color: inherit; text-underline-offset: 3px; }
+footer .nef-redes { flex-basis: 100%; justify-content: flex-start; margin: 0 0 4px; color: var(--tinta); }
+.nef-redes { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.nef-redes a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; font-weight: 600; font-size: 15px; }
+.nef-redes a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.nef-redes svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 760px) { .nef-redes a.wa { order: -1; padding: 0 18px; border: 1.5px solid currentColor; border-radius: 999px; } }
 footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--gris); }
 
 @media (min-width: 900px) {
@@ -1017,7 +1023,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     <h2>¿Lo probamos en tu negocio?</h2>
     <a class="btn p js-wa" id="cta" href="#cierre">Escríbenos por WhatsApp</a>
   </section>
-  <footer><span>nef · un producto de Mamut Herd</span><span><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a> · <a href="/panel">Entrar</a></span><span>Bogotá, Colombia</span></footer>
+  <footer><nav class="nef-redes" aria-label="Contacto de Nef"><a href="https://www.instagram.com/nef.oficiall/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r=".4"/></svg><span>@nef.oficiall</span></a><a class="wa" href="https://wa.me/573224731560" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 19.2l1-3.3a7.6 7.6 0 1 1 2.9 2.6z"/><path d="M9.6 9.2c.2 2.3 2.2 4.3 4.6 4.8l.9-1.1 1.6.7-.4 1.4c-3.6.3-7.4-3.5-7.2-7l1.4-.4.7 1.6z"/></svg><span>322 473 1560</span></a><a href="mailto:nef.mamutherd@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/></svg><span>nef.mamutherd@gmail.com</span></a></nav><span>nef · un producto de Mamut Herd</span><span><a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a> · <a href="/panel">Entrar</a></span><span>Bogotá, Colombia</span></footer>
 </div>
 
 <script>

@@ -99,7 +99,7 @@ export async function onRequestGet({ params, request, env }) {
   </ul>
   <h2>Premios</h2>
   ${premios}
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 </body></html>`);
 }

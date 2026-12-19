@@ -44,7 +44,7 @@ export async function onRequestGet({ params, request, env }) {
   <div class="pt-barra"><a class="pt-volver" href="/n/${encodeURIComponent(n.slug)}" aria-label="Volver">${icono('volver')}</a><h1>Clases</h1><span></span></div>
   <div class="pt-dias" role="tablist" aria-label="Días de la semana">${pestanas}</div>
   ${paneles}
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 <script>
   (function () {

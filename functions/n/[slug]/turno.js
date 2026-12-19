@@ -50,7 +50,7 @@ export async function onRequestGet({ params, request, env }) {
     <a class="pt-turno-club" id="v-club" href="/n/${encodeURIComponent(n.slug)}/club" hidden>${icono('regalo')}<span><b>Mientras esperas, únete al club</b><small>Cada visita suma monedas para premios</small></span></a>
     <button type="button" class="pt-link" id="v-nuevo">Ya me atendieron · tomar otro turno</button>
   </section>
-  ${firma()}
+  ${firma(n.slug)}
 </main>
 <script type="module">
   import { rpc } from '/assets/nef-rpc.js';
