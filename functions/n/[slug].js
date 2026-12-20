@@ -1,7 +1,7 @@
 // /n/<slug> → portal del negocio (SSR). Se arma en el servidor para que cargue al instante después del toque.
 // Estructura: docs/UI.md §3 · Componentes: public/assets/portal.css · Textos y botones: lib/sectores/*.json
 import { rpc, esc, urlDeBoton, html, redirigir, paginaError, urlSegura, fotoSegura } from '../../lib/util.js';
-import { paquete, botonesPortal } from '../../lib/sectores.js';
+import { paquete, botonesPortal, botonesSecundarios } from '../../lib/sectores.js';
 import { inicioPagina, firma, icono, fondoVivo, TEMAS } from '../../lib/portal.js';
 
 const pesos = (v) => '$' + new Intl.NumberFormat('es-CO').format(v || 0);
@@ -130,6 +130,7 @@ export async function onRequestGet({ params, request, env }) {
   const secundarios = [
     conCarta && pq.elige_por_mi !== false && sobrio ? fila(`${carta}#elige`, 'dado', 'Elige por mí', 'Si no te decides, te proponemos algo') : '',
     resena ? fila(conTag(resena.ruta), resena.icono, resena.texto, resena.detalle) : '',
+    ...botonesSecundarios(n).map((b) => fila(conTag(b.ruta), b.icono, b.texto, b.detalle)),
   ].filter(Boolean);
 
   // Saldo del club en la portada (16/12/2026; antes eran sellos y Jacobo pidió el saldo: el club de Nef es de monedas).

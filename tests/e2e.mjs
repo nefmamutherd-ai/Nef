@@ -120,25 +120,42 @@ await caso('link del cliente funciona y no expone datos privados', async () => {
 });
 
 console.log('Landing');
-await caso('landing: 8 secciones, WhatsApp y sin scroll horizontal', async () => {
+// Rediseño 19/12/2026 (docs/DECISIONES.md): el inicio solo dice "Acerca el celular." y pregunta qué negocio tienes;
+// cada tipo de negocio tiene su página. La landing anterior quedó en /antiguo.
+await caso('inicio: "Acerca el celular.", 6 negocios con gimnasio primero, "Otro" a WhatsApp, un solo botón flotante, sin scroll horizontal', async () => {
   for (const [w, h, nombre] of [[390, 844, 'landing_movil.png'], [1280, 860, 'landing_escritorio.png']]) {
     const p = await ctx.newPage();
-    p.on('pageerror', (e) => errores.push('landing: ' + e.message));
+    p.on('pageerror', (e) => errores.push('inicio: ' + e.message));
     await p.setViewportSize({ width: w, height: h });
     await p.goto(BASE + '/');
-    await p.waitForLoadState('networkidle');
-    for (const sel of ['.hero', '#como-funciona', '#negocios', '#carta-3d', '#gimnasios', '.estudio', '#precios', '#preguntas', '#cierre']) assert.ok(await p.$(sel), 'falta ' + sel);
-    assert.match(await p.getAttribute('#cta', 'href'), /^https:\/\/wa\.me\/57\d{10}\?text=/);
-    assert.equal(await p.locator('.faq details').count(), 6);
-    // Tu negocio (28/11/2026): una pestaña por tipo; la de gimnasios muestra el plano
-    await p.click('#neg-tab-gimnasios');
-    assert.ok(await p.isVisible('#gimnasios .neg-plano img'), 'la pestaña Gimnasios muestra el plano');
-    assert.ok(!(await p.isVisible('#carta-3d')), 'y esconde la de restaurantes');
-    await p.click('#neg-tab-restaurantes');
+    await p.waitForLoadState('load');
+    assert.equal(await p.title(), 'Nef · Acerca el celular');
+    assert.equal((await p.textContent('h1')).trim(), 'Acerca el celular.');
+    const hrefs = await p.$$eval('.rejilla .tarjeta', (as) => as.map((a) => a.getAttribute('href')));
+    assert.deepEqual(hrefs, ['/gimnasios', '/cafes', '/barberias', '/spas', '/lavaderos', '/veterinarias'], 'gimnasio primero');
+    assert.ok(await p.$('.rejilla > .tarjeta.gym:first-child'), 'la tarjeta del gimnasio es la primera y la grande');
+    assert.equal(await p.locator('.wa-flota').count(), 1, 'un solo botón flotante de WhatsApp');
+    assert.match(await p.getAttribute('.wa-flota', 'href'), /^https:\/\/wa\.me\/573224731560\?text=/);
+    assert.ok(await p.$('footer a[href="https://www.instagram.com/nef.oficiall/"]') && await p.$('footer a[href="https://wa.me/573224731560"]') && await p.$('footer a[href="mailto:nef.mamutherd@gmail.com"]'), 'redes en el pie');
+    assert.ok(!/\$\s?\d/.test(await p.textContent('main')), 'el inicio no muestra precios');
+    // Menú: Inicio · Gimnasios · Otros negocios (desplegable) · WhatsApp
+    await p.click('.otros summary');
+    assert.ok(await p.isVisible('.otros-lista a[href="/veterinarias"]'), 'el desplegable muestra los otros negocios');
+    await p.click('h1');
+    assert.ok(!(await p.isVisible('.otros-lista')), 'se cierra al tocar afuera');
     assert.ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'scroll horizontal a ' + w);
     await p.screenshot({ path: DIR + nombre, fullPage: true });
     await p.close();
   }
+  // "Otro, no está en la lista" → WhatsApp con el mensaje listo
+  const p = await ctx.newPage();
+  await p.goto(BASE + '/');
+  await p.evaluate(() => { window.open = (u) => { window.__abierto = u; }; });
+  await p.fill('#otro-negocio', 'una papelería');
+  await p.click('#otro-form button');
+  assert.equal(await p.evaluate(() => window.__abierto),
+    'https://wa.me/573224731560?text=' + encodeURIComponent('Hola, tengo un negocio de: una papelería. Quiero saber si Nef me sirve.'));
+  await p.close();
 });
 
 // ── Agrega aquí los recorridos de cada fase nueva (carta, ruleta, club, caja…) ──
@@ -193,7 +210,7 @@ await caso('portal café: tema cálido, 1 a 3 botones de 76 px, nombre del tag',
   await p.screenshot({ path: DIR + 'portal-cafe-escritorio.png' });
   await p.close();
 });
-await caso('mismo negocio como gimnasio: tema energía y "Clases de hoy" sin tocar código', async () => {
+await caso('mismo negocio como gimnasio: tema energía; primero las máquinas y el mapa, las clases abajo (19/12/2026)', async () => {
   await api(`negocios?slug=eq.${slug}`, 'PATCH', { sector: 'gimnasio' });
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errores.push('portal gym: ' + e.message));
@@ -201,7 +218,9 @@ await caso('mismo negocio como gimnasio: tema energía y "Clases de hoy" sin toc
   await p.goto(`${BASE}/n/${slug}`);
   assert.equal(await p.getAttribute('html', 'data-tema'), 'energia');
   const textos = await p.$$eval('.pt-boton span', (s) => s.map((x) => x.textContent));
-  assert.deepEqual(textos, ['Clases de hoy', 'Mis entrenamientos', 'Déjanos tu reseña']);
+  assert.deepEqual(textos, ['Cómo se usa cada máquina', 'Encuentra tu máquina', 'Mis entrenamientos']);
+  const filas = await p.$$eval('.pt-fila span', (s) => s.map((x) => x.firstChild.textContent));
+  assert.ok(filas.includes('Clases de la semana') && filas.includes('Déjanos tu reseña'), 'clases y reseña, abajo como filas');
   await sinScrollHorizontal(p);
   await p.screenshot({ path: DIR + 'portal-gym-movil.png', fullPage: true });
   await p.close();
@@ -453,7 +472,8 @@ await caso('máquina sin video → 3D animado; plano del gimnasio: buscar una m�
   assert.equal(await p.locator('iframe.pt-video').count(), 0, 'sin video no hay reproductor vacío');
   if (n.sector === 'gimnasio') {
     await p.goto(`${BASE}/n/${slug}`);
-    assert.equal(await p.getAttribute('.pt-baldosa-extra', 'href'), `/n/${slug}/recorrido`);
+    assert.equal(await p.getAttribute('.pt-boton[data-boton="mapa"]', 'href'), `/n/${slug}/recorrido`);
+    assert.equal(await p.getAttribute('.pt-boton[data-boton="maquinas"]', 'href'), `/n/${slug}/recorrido#maquinas`);
     // "Instalar" (solo gimnasios, 27/11/2026): el portal enlaza su ficha de app, con nombre e inicio propios
     assert.equal(await p.getAttribute('link[rel=manifest]', 'href'), `/n/${slug}/app.webmanifest`);
     const ficha = await (await fetch(`${BASE}/n/${slug}/app.webmanifest`)).json();
@@ -532,7 +552,7 @@ await caso('clases de la semana: abre en hoy (hora Bogotá) y cada día en su pe
   const p = await ctx.newPage();
   await p.setViewportSize({ width: 390, height: 844 });
   await p.goto(`${BASE}/n/${slug}`);
-  await p.click('.pt-boton:has-text("Clases de hoy")');
+  await p.click('.pt-fila:has-text("Clases de la semana")');
   await p.waitForURL(new RegExp(`/n/${slug}/clases`));
   // Abre en hoy: solo las de hoy a la vista; la pestaña de mañana muestra las de mañana (semana completa, 27/11/2026)
   const vistas = () => p.$$eval('.pt-dia:not([hidden]) .pt-prod b', (b) => b.map((x) => x.textContent));
@@ -779,19 +799,39 @@ await caso('mensualidades: vencido + sin gracia apaga el toque; "Registrar pago"
   const [s2, l2] = await ir(`/t/${codigos[0]}`);
   assert.equal(s2, 302); assert.match(l2, new RegExp(`/n/${slug}`), 'pagado: vuelve al portal');
 });
-await caso('"Tócalo tú": escondido sin demos; lleva a elegir entre las demos (restaurante y gimnasio)', async () => {
-  const p = await ctx.newPage();
-  await p.goto(BASE + '/');
-  await p.waitForTimeout(800);
-  assert.equal(await p.isVisible('#demo'), false, 'sin demo-cafe el botón no aparece');
+// Rediseño 19/12/2026: reemplaza al caso de "Tócalo tú" (ese botón era de la landing anterior, que quedó en /antiguo).
+await caso('páginas por negocio: título, precios exactos, su demo y sin permanencia; "máquina" solo en /gimnasios; /antiguo sin indexar', async () => {
+  const PAGINAS = {
+    '/gimnasios': { demo: '/n/demo-gym', precios: ['$95.000', '+$70.000', '$250.000', '$150.000'], textos: ['<title>Nef · Videos por máquina y mapa para gimnasios en Bogotá</title>', 'Que los nuevos de enero sigan en marzo.', 'Fitsale', 'AgendaPro'] },
+    '/cafes': { demo: '/n/demo-cafe', precios: ['$55.000', '$95.000', '+$35.000', '$250.000'] },
+    '/barberias': { demo: '/n/demo-barberia', precios: ['$45.000', '$75.000', '$150.000'] },
+    '/lavaderos': { demo: '/n/demo-lavadero', precios: ['$45.000', '$75.000', '$150.000'] },
+    '/spas': { demo: '/n/demo-belleza', precios: ['$75.000', '$150.000'], no: ['Plan Turnos', '$45.000'] },
+    '/veterinarias': { demo: '/n/demo-veterinaria', precios: [], textos: ['Escríbenos para cotizar'] },
+  };
+  const PROHIBIDO = /que tus clientes vuelvan|clientes que vuelven|se explican? sol[oa]s?|nef\.mamutherd\/|instagram\.com\/nef\.mamutherd|autom[aá]tic|garant[ií]a|prueba gratis|descuento/i;
+  for (const [ruta, o] of Object.entries({ '/': { demo: '/gimnasios', precios: [] }, ...PAGINAS })) {
+    const r = await fetch(BASE + ruta);
+    assert.equal(r.status, 200, ruta);
+    const h = await r.text();
+    assert.ok(h.includes(`href="${o.demo}"`), `${ruta}: enlace a ${o.demo}`);
+    for (const t of [...o.precios, ...(o.textos || [])]) assert.ok(h.includes(t), `${ruta}: falta ${t}`);
+    for (const t of o.no || []) assert.ok(!h.includes(t), `${ruta}: no debe decir ${t}`);
+    if (ruta !== '/') assert.ok(h.includes('Sin permanencia'), `${ruta}: sin permanencia`);
+    if (ruta === '/veterinarias') assert.ok(!/\$\s?\d/.test(h), 'veterinarias: sin precio inventado');
+    if (ruta !== '/gimnasios') assert.ok(!/m[aá]quina/i.test(h.replace(/<a [^>]*href="\/gimnasios"[^>]*>[\s\S]*?<\/a>/g, '')), `${ruta}: habla de máquinas fuera de /gimnasios`);
+    assert.ok(!PROHIBIDO.test(h), `${ruta}: frase prohibida: ${(h.match(PROHIBIDO) || [])[0]}`);
+    assert.equal((h.match(/class="wa-flota"/g) || []).length, 1, `${ruta}: un solo botón flotante`);
+    assert.ok(h.includes('https://www.instagram.com/nef.oficiall/') && h.includes('mailto:nef.mamutherd@gmail.com'), `${ruta}: redes en el pie`);
+  }
+  const ant = await fetch(BASE + '/antiguo');
+  assert.equal(ant.status, 200);
+  assert.ok((await ant.text()).includes('<meta name="robots" content="noindex">'), '/antiguo no se indexa');
+  // El caso siguiente usa demo-cafe
   if (!(await api('negocios?slug=eq.demo-cafe')).length) await api('negocios', 'POST', { slug: 'demo-cafe', nombre: 'Café Demo' });
-  await p.reload();
-  await p.waitForTimeout(800);
-  assert.equal(await p.isVisible('#demo'), true);
-  await p.click('#demo');
-  await p.waitForTimeout(400);
-  assert.equal(await p.isVisible('#demos'), true, '"Tócalo tú" lleva a elegir la demo');
-  await p.click('#demos a[href="/n/demo-cafe"]');
+  const p = await ctx.newPage();
+  await p.goto(BASE + '/cafes');
+  await p.click('.portada a[href="/n/demo-cafe"]');
   await p.waitForURL(/\/n\/demo-cafe$/);
   await p.close();
 });

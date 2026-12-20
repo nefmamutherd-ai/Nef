@@ -359,3 +359,26 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - Va en la landing, privacidad, términos, el panel de ejemplo y TODAS las páginas de los demos (`firma(slug)` en lib/portal.js). En el portal de un negocio REAL no va: es la página del negocio, no la de Nef.
 - Los datos legales (lib/legal.js, privacidad, términos) siguen con el WhatsApp del encargado 320 487 1882; Jacobo decide si se unifica.
 - La política de privacidad nombra Cloudflare Web Analytics (Jacobo lo activó el 19/12).
+
+## 19/12/2026 — Rediseño del sitio público: "Acerca el celular." (rama `rediseno-landing`)
+- Pedido de Jacobo con un enfoque final. El inicio solo tiene el lema "Acerca el celular.", el subtítulo y "¿Qué tipo de negocio tienes?" con 7 tarjetas. El gimnasio va primero y es la más grande. "Otro" abre WhatsApp con el mensaje "Hola, tengo un negocio de: …". El inicio no muestra funciones ni precios.
+- Cada negocio tiene su página: /gimnasios, /cafes, /barberias, /spas, /lavaderos, /veterinarias.
+  - Cada una lleva su demo, sus precios exactos y "sin permanencia".
+  - Solo /gimnasios habla de máquinas. La prueba e2e lo revisa, junto con las frases prohibidas: "que tus clientes vuelvan", "se explica solo", garantías, descuentos y "automático".
+- /gimnasios no vende el calendario de clases ni la detección de socios inactivos. Dice que Nef "se suma a tu software" (Fitsale, AgendaPro, torniquete).
+- En el portal de los gimnasios (lib/sectores/gimnasio.js), lo primero que se ve es "Cómo se usa cada máquina" (video) y "Encuentra tu máquina" (mapa). "Clases de la semana" y la reseña quedan como filas secundarias al final.
+  - Para eso hay un campo `secundarios` en los paquetes de sector, con `botonesSecundarios()` en lib/sectores.js. El motor no sabe nada del gimnasio.
+- **Veterinarias:** no hay precio confirmado; los $55.000/$95.000 de la landing anterior nunca los confirmó Jacobo. Dice "Escríbenos para cotizar", con el botón de WhatsApp.
+- **Precios que no se pusieron:**
+  - El pago anual ("pagas 10 meses") y el estudio estadístico gratis no aparecen, porque son descuentos o regalos que el pedido no incluyó.
+  - Los fundadores ($150.000 de instalación) solo están en gimnasios, como pidió Jacobo.
+  - Gimnasios no dice el tope de 25 máquinas por instalación; si aplica, se agrega.
+- **Estética:** carbón #161616, crema #EEEBE5 y un solo naranja #FF5A1F. Titulares en Barlow Condensed 800 en mayúsculas, texto en Barlow y detalles en IBM Plex Mono (OFL, en /assets/fuentes).
+  - Fotos reales de Unsplash (créditos en public/assets/sitio/FUENTES.txt) y capturas reales de los demos.
+  - Sin degradados, blobs ni emojis. El logo se recoloreó al naranja nuevo (/assets/sitio/logo.svg).
+- **Contacto:**
+  - Hay un solo botón flotante de WhatsApp y las redes van en el pie de todas las páginas.
+  - En el pie también va el crédito de Mamut Herd y Jacobo López. La sección "Quién lo hace" del pedido anterior queda resumida ahí, porque el inicio no debe tener nada más.
+- La landing anterior queda en /antiguo, con noindex y sin enlaces hacia ella.
+- Las pruebas e2e de la landing (8 secciones, pestañas, "Tócalo tú") describían la página anterior y se reescribieron para la nueva. Se mantiene el mismo número de casos.
+- Las páginas son HTML estático, sin build. Se generaron con un script fuera del repo; para cambiarlas se editan los .html y /assets/sitio.css.

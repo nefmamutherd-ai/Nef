@@ -272,3 +272,20 @@ Plan: Fase 1 → 2 → 3 → 4… según `docs/PLAN.md`. Todo en local: `git ini
   - La "Oferta fundadores" sigue en la página: es un descuento y lo decide Jacobo.
 - Bases de datos: NO migradas todavía, porque `desarrollo` está en vivo y comparte la base de pruebas. Al hacer el
   merge hay que correr `esquema.sql` y `demo.sql` en las dos bases.
+
+## 2026-12-19 · Rediseño del sitio público: "Acerca el celular." (rama `rediseno-landing`, NO está en vivo)
+- **Hecho:**
+  - Inicio nuevo.
+  - 6 páginas por negocio con su demo y sus precios.
+  - Menú Inicio · Gimnasios · Otros negocios · WhatsApp.
+  - Pie con redes y Mamut Herd, y un solo botón flotante de WhatsApp.
+  - El portal del gimnasio muestra primero las máquinas y el mapa.
+  - La landing anterior está en /antiguo.
+  - Se tomaron capturas nuevas del gimnasio y del café para el sitio.
+  - Detalle en DECISIONES (19/12).
+- **Para el merge:** no hay que migrar la base de datos; son archivos estáticos y el paquete del gimnasio.
+- **Pendiente de Jacobo:**
+  - El precio de las veterinarias.
+  - Si la instalación del gimnasio tiene tope de máquinas.
+  - Su foto para el crédito.
+  - Si el WhatsApp legal (320…) se unifica con el de ventas.

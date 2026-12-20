@@ -67,7 +67,7 @@ Comandos: `/siguiente-fase`, `/revisar-seguridad`, `/cerrar-sesion` (en `.claude
 ## Estilo
 - **Pantallas solo con las clases de `public/assets/portal.css` (portales y caja) y `nef-ui.css` (superficies de Nef)**;
   reglas en `docs/UI.md`. Si falta un componente, agrégalo primero a la hoja y a `docs/diseno/componentes.html`.
-- La landing `/` (`public/index.html`) ya está hecha según `GUIA-WEB.md`: no la rehagas.
+- El sitio público (`public/index.html` + una página por negocio, estilos en `public/assets/sitio.css`) se rediseñó el 19/12/2026 (ver DECISIONES): no lo rehagas. La landing anterior está en `/antiguo`.
 - Portales de los negocios: `docs/DISENO.md` + `tokens.css` (temas por sector). Diseño **simple**:
   máximo 3 botones, un aviso a la vez, nada de chips/insignias a la vista.
 - Superficies de Nef (landing, paneles, informes): `docs/marca/MARCA.md` (clase `.nef` en `tokens.css`).

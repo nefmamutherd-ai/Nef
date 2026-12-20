@@ -1,0 +1,9 @@
+Fotos de las páginas por negocio (19/12/2026). Licencia de Unsplash: uso comercial gratis, sin atribución obligatoria
+(https://unsplash.com/license). Recortadas y pasadas a webp.
+
+gym.webp, gym-alto.webp   Ambitious Studio* | Rick Barrett · https://unsplash.com/photos/03b61PY89hs
+barberia.webp             Nathon Oski · https://unsplash.com/photos/black-leather-barber-chair-near-brown-brick-wall-EW_rqoSdDes
+spa.webp                  Giorgio Trovato · https://unsplash.com/photos/a-woman-getting-her-nails-done-at-a-nail-salon-gb6gtiTZKB8
+lavadero.webp             Pham Yen · https://unsplash.com/photos/fEUr9epg1ro
+veterinaria.webp          Alexander Mass · https://unsplash.com/photos/veterinarian-examines-a-dog-on-an-examination-table-I3KxEBS6iOc
+Café: /assets/demo/cafe-luna/local.webp (Pexels, ver su FUENTES.txt)
