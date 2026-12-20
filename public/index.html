@@ -454,12 +454,23 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
 .ui-foto img { display: block; width: 100%; height: auto; }
 .ui-foto figcaption { font-size: 13px; color: var(--gris); text-align: center; margin-top: 8px; }
 #panel .tx .btn { margin-top: 20px; }
-.fundador { display: flex; align-items: center; gap: 20px; max-width: 720px; margin-inline: auto; }
+.mamut { display: grid; gap: 32px; }
+.mh-marca { display: flex; align-items: center; gap: 14px; color: var(--tinta); }
+.mh-marca svg { width: 52px; height: auto; flex: none; }
+.mh-marca span { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; line-height: 1.5; color: var(--texto-2); }
+.mamut .t1 { margin-top: 18px; }
+.mh-quien { padding-left: 22px; border-left: 2px solid var(--mandarina); }
+.mh-persona { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.mh-persona .fd-foto { width: 72px; height: 72px; }
+.mh-persona .fd-iniciales { font-size: 24px; }
+.mh-persona b { display: block; font-family: var(--titulos); font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+.mh-persona small { display: block; margin-top: 2px; font-size: 14px; color: var(--gris); }
+.mh-quien p { margin: 14px 0 0; font-size: 17px; line-height: 1.5; color: var(--texto-2); max-width: 440px; }
+.mh-hablar { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; font-weight: 700; color: var(--tinta); text-underline-offset: 4px; }
+@media (min-width: 900px) { .mamut { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 64px; } .mamut .t1 { font-size: 52px; } }
 .fd-foto { flex: none; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; background: var(--mandarina-suave); display: grid; place-items: center; }
 .fd-foto img { width: 100%; height: 100%; object-fit: cover; }
 .fd-iniciales { font-size: 32px; font-weight: 800; color: var(--tinta); }
-.fd-linea { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
-.fd-linea2 { margin: 6px 0 0; font-size: 17px; line-height: 1.45; color: var(--texto-2); }
 .nota sup a { color: inherit; text-decoration: none; margin-left: 2px; }
 </style>
 </head>
@@ -467,7 +478,7 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
 <div class="w">
   <nav aria-label="Principal">
     <a class="logo" href="/" aria-label="Nef, inicio"><img src="/assets/marca/logo-nef.svg" alt="nef" width="96" height="36"></a>
-    <div class="links"><a href="#demos">Demos</a><a href="#como-funciona">Cómo funciona</a><a href="#negocios">Tu negocio</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a></div>
+    <div class="links"><a href="#demos">Demos</a><a href="#como-funciona">Cómo funciona</a><a href="#negocios">Tu negocio</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a><a href="#mamut">Mamut Herd</a></div>
     <div class="acc"><a class="entrar" href="/panel">Entrar</a><a class="btn s js-wa" href="#cierre">Escríbenos</a></div>
   </nav>
 
@@ -1008,13 +1019,23 @@ footer { border-top: 1px solid var(--arena); padding: 24px 0 40px; display: flex
     </div>
   </section>
 
-  <!-- 7b. Fundador (16/12/2026). TODO(Jacobo): poner su foto en /assets/img/fundador.webp (cuadrada, 400×400) y
-       cambiar el <span class="fd-iniciales"> por <img src="/assets/img/fundador.webp" alt="Jacobo López" width="400" height="400">. -->
-  <section class="sec fundador" aria-label="Quién está detrás">
-    <div class="fd-foto"><span class="fd-iniciales" aria-hidden="true">JL</span></div>
-    <div>
-      <p class="fd-linea">Soy Jacobo López, matemático y fundador de Nef.</p>
-      <p class="fd-linea2">Instalo Nef contigo, en tu negocio, y te explico tus números sin tecnicismos.</p>
+  <!-- 7b. Mamut Herd y quién lo hace (19/12/2026, Jacobo: "como en Antesala, para darle protagonismo a que hay una
+       persona detrás"). TODO(Jacobo): su foto en /assets/img/fundador.webp (cuadrada, 400×400) y cambiar el
+       <span class="fd-iniciales"> por <img src="/assets/img/fundador.webp" alt="Jacobo López" width="400" height="400">. -->
+  <section class="sec mamut" id="mamut" aria-label="Quién está detrás de Nef">
+    <div class="mh-izq">
+      <div class="mh-marca"><svg viewBox="22 18 230 182" aria-hidden="true"><path fill="currentColor" d="M30 180 L30 104 C30 76 52 58 80 58 C98 58 110 66 118 76 C128 50 142 40 158 38 C160 32 163 28 168 25 C168 31 169 35 172 38 C194 42 206 60 206 88 L206 174 C206 188 194 194 186 186 C182 182 180 178 180 170 L180 104 C180 92 170 84 158 84 C146 84 135 92 135 104 L135 180 L105 180 L105 110 C105 98 96 90 84 90 C70 90 60 98 60 110 L60 180 Z"/></svg><span>Un producto de<br>Mamut Herd</span></div>
+      <h2 class="t1">Hecho por Mamut Herd.</h2>
+      <p class="lead-sec">Una casa de productos digitales que también ayuda a negocios pequeños a crecer. Nef es uno de sus productos.</p>
+    </div>
+    <div class="mh-quien">
+      <span class="et">Quién lo hace</span>
+      <div class="mh-persona">
+        <div class="fd-foto"><span class="fd-iniciales" aria-hidden="true">JL</span></div>
+        <div><b>Jacobo López</b><small>Bogotá, Colombia · matemático</small></div>
+      </div>
+      <p>Diseña y desarrolla Nef, lo instala contigo en tu negocio y te explica tus números sin tecnicismos.</p>
+      <a class="mh-hablar js-wa" href="#cierre">Habla con Jacobo</a>
     </div>
   </section>
 
