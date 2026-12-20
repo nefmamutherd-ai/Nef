@@ -97,6 +97,21 @@ h3.tit { font-size: 28px; line-height: 1; }
   .portada-foto figure { margin: 0; }
 }
 
+/* ── Inicio: el ojo de Nef (el del logo). La pupila sigue el cursor o el dedo; si nadie lo mueve, mira solo y
+   parpadea (sitio.js). Celular: pequeño, arriba a la derecha. Con "reducir movimiento" se queda quieto. ── */
+.portada-inicio { position: relative; }
+.portada-inicio .mono { margin-bottom: 36px; }
+.ojo { position: absolute; top: -12px; right: var(--lado); width: 64px; pointer-events: none; }
+.ojo svg { display: block; width: 100%; height: auto; overflow: visible; transform-origin: 50% 50%; transition: transform .09s ease-in; }
+.ojo.parpadea svg { transform: scaleY(.08); }
+.ojo-aro { fill: none; stroke: var(--naranja); stroke-width: 7.36; }
+.ojo-pupila { fill: var(--naranja); }
+@media (min-width: 900px) {
+  .portada-inicio { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px; }
+  .portada-inicio .mono { margin-bottom: 20px; }
+  .ojo { position: static; width: clamp(220px, 26vw, 360px); margin-right: 2vw; }
+}
+
 /* ── Inicio: tipos de negocio ── */
 .negocios h2 { margin-bottom: 28px; }
 .rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

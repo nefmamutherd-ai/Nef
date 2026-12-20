@@ -22,4 +22,6 @@ IDs consecutivos B-001, B-002… Estado: abierto · arreglado (con commit) · de
 ## 17/12/2026 — Dos pruebas de SQL dependen de la hora del reloj
 - `pedidos desde la mesa…` ("pero cuenta en el resumen del día") falla entre las 11:15 p. m. y la medianoche: simula "45 minutos después" con la hora real y eso cae en el día siguiente.
 - `turnos en vivo…` ("turno nuevo después de los de ejemplo") falla entre la medianoche y las 12:48 a. m.: demo-nichos.sql crea los turnos de ejemplo "hace 12 a 48 minutos", que quedan en el día anterior.
-- Arreglo: que esos casos fijen `nef.ahora` a un mediodía (como ya hacen los demás) antes de cargar los demos. Pendiente.
+- Arreglo: que esos casos fijen `nef.ahora` a un mediodía (como ya hacen los demás) antes de cargar los demos.
+  - 20/12: **arreglado el de turnos**: fija el mediodía de hoy en Bogotá y lo suelta al final.
+  - **Pendiente** el de pedidos: usa `Date.now()` en varios pasos y hay que pasarlos a una hora base.

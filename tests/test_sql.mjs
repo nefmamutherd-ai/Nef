@@ -1097,6 +1097,9 @@ await caso('productos: A edita su carta; no lee, no crea ni mueve nada a la de B
 });
 await caso('turnos en vivo (barbería y lavadero): tomar turno, ver la fila, la caja avanza; nadie más los mueve', async () => {
   await db.exec('reset role;');
+  // Mediodía fijo (docs/BUGS.md, 17/12): los turnos de ejemplo son "de hace 12 a 48 minutos" y, entre las 12 y las
+  // 12:48 a. m., quedaban en el día anterior. La regla no cambia; solo se quita la dependencia del reloj.
+  await db.exec(`set nef.ahora = '${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' })} 12:00-05'`);
   const demo = fs.readFileSync(new URL('../supabase/demo-nichos.sql', import.meta.url), 'utf8');
   await db.exec(demo); await db.exec(demo);
   await como('anon');
@@ -1141,7 +1144,7 @@ await caso('turnos en vivo (barbería y lavadero): tomar turno, ver la fila, la 
   await db.exec('reset role;');
   await como('authenticated', DUENO_A);
   assert.equal((await q(`select count(*)::int n from turnos`))[0].n, 0, 'un dueño de otra empresa no ve turnos ajenos');
-  await db.exec('reset role;');
+  await db.exec('reset role;');  await db.exec('reset nef.ahora');
 });
 await caso('pedidos desde la mesa: solo con el punto de la mesa reciente; precios de la base; la caja acepta, entrega y cobra', async () => {
   await db.exec('reset role;');

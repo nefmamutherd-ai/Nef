@@ -382,3 +382,6 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - La landing anterior queda en /antiguo, con noindex y sin enlaces hacia ella.
 - Las pruebas e2e de la landing (8 secciones, pestañas, "Tócalo tú") describían la página anterior y se reescribieron para la nueva. Se mantiene el mismo número de casos.
 - Las páginas son HTML estático, sin build. Se generaron con un script fuera del repo; para cambiarlas se editan los .html y /assets/sitio.css.
+- (19/12, Jacobo: "aquí podrías colocar el ojito de Nef moviéndose") El inicio lleva el ojo del logo, grande a la derecha en escritorio y pequeño arriba a la derecha en celular.
+  - La pupila sigue el cursor o el dedo. Si nadie lo mueve, mira solo cada 1,7 s y parpadea cada 3 a 6 s.
+  - Solo anima mientras la pupila se mueve, y se queda quieto con "reducir movimiento".
