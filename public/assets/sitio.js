@@ -26,9 +26,10 @@
   }
 
   // El ojo de Nef en el inicio: la pupila sigue el cursor (o el dedo); si nadie lo mueve, mira solo. Parpadea cada tanto.
-  // Solo anima mientras la pupila se está moviendo (no deja un ciclo corriendo) y nada con "reducir movimiento".
+  // Solo anima mientras la pupila se está moviendo (no deja un ciclo corriendo). Se mueve también con "reducir
+  // movimiento" (20/12, Jacobo: "actívalo así se tengan las animaciones apagadas"): es pequeño y no desplaza nada.
   var ojo = document.querySelector('.ojo');
-  if (ojo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (ojo) {
     var pupila = ojo.querySelector('.ojo-pupila');
     var MAX = 15, x = 0, y = 0, tx = 0, ty = 0, ultimo = 0, corriendo = false;
     var paso = function () {

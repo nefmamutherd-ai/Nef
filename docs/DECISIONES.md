@@ -384,4 +384,5 @@ Formato: fecha · decisión · por qué. Las más recientes arriba.
 - Las páginas son HTML estático, sin build. Se generaron con un script fuera del repo; para cambiarlas se editan los .html y /assets/sitio.css.
 - (19/12, Jacobo: "aquí podrías colocar el ojito de Nef moviéndose") El inicio lleva el ojo del logo, grande a la derecha en escritorio y pequeño arriba a la derecha en celular.
   - La pupila sigue el cursor o el dedo. Si nadie lo mueve, mira solo cada 1,7 s y parpadea cada 3 a 6 s.
-  - Solo anima mientras la pupila se mueve, y se queda quieto con "reducir movimiento".
+  - Solo anima mientras la pupila se mueve.
+  - 20/12: se mueve aunque el sistema pida "reducir movimiento". El PC de Jacobo tiene las animaciones de Windows apagadas y Chrome lo reporta así; Jacobo pidió que se anime igual. Es pequeño y no desplaza nada de la página.

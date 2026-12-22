@@ -98,7 +98,7 @@ h3.tit { font-size: 28px; line-height: 1; }
 }
 
 /* ── Inicio: el ojo de Nef (el del logo). La pupila sigue el cursor o el dedo; si nadie lo mueve, mira solo y
-   parpadea (sitio.js). Celular: pequeño, arriba a la derecha. Con "reducir movimiento" se queda quieto. ── */
+   parpadea (sitio.js). Celular: pequeño, arriba a la derecha. Se mueve aunque el sistema pida "reducir movimiento". ── */
 .portada-inicio { position: relative; }
 .portada-inicio .mono { margin-bottom: 36px; }
 .ojo { position: absolute; top: -12px; right: var(--lado); width: 64px; pointer-events: none; }
